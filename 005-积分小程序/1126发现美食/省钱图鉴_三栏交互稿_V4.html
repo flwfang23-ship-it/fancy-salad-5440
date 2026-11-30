@@ -1,0 +1,5609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>省钱图鉴 · 三栏交互稿 V4（吃喝小报抽屉弹窗对照）</title>
+<style>
+
+/* =========================================================
+   1. Design Tokens · 咖啡人 (Cafeor) 极净画廊美学系统
+   ========================================================= */
+:root {
+  --canvas: #F5F5F7;
+  --canvas-glass: rgba(245, 245, 247, 0.9);
+  --surface: #FFFFFF;
+  --sand: #EFEFF2;
+  --latte: #F5F5F7;
+  --sage-tint: #EDF4EF;
+  --blush: #F6ECEA;
+  --butter-tint: #FFFFFF;
+
+  --ink: #1C1C1E;
+  --ink-2: #636366;
+  --muted: #8E8E93;
+
+  --caramel: #C97A42;
+  --caramel-soft: #FBF1E9;
+  --sage: #5B8A68;
+  --sage-soft: #EAF3EC;
+
+  --hairline: rgba(0, 0, 0, 0.05);
+  --hairline-strong: rgba(0, 0, 0, 0.09);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.03);
+  --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.12);
+
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  background: #EAEAEF;
+  padding: 18px 16px;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 0;
+  background: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:focus,
+button:focus-visible,
+input:focus,
+select:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(28, 28, 30, 0.18);
+  outline-offset: 2px;
+}
+
+.nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sticker-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgba(40, 30, 20, 0.08));
+}
+
+/* =========================================================
+   2. Responsive Shell (Desktop Frame + Mobile Full-Bleed)
+   ========================================================= */
+.workbench {
+  width: min(820px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 390px minmax(220px, 260px);
+  justify-content: center;
+  gap: 36px;
+  align-items: start;
+}
+
+.phone {
+  width: 390px;
+  height: min(844px, calc(100dvh - 36px));
+  min-height: 680px;
+  background: var(--canvas);
+  border-radius: 40px;
+  border: 6px solid #1C1C1E;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ultra-Clean Header with Pill Segmented Switcher */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px clamp(14px, 4.2vw, 18px) 12px;
+  background: var(--canvas);
+  flex: 0 0 auto;
+  z-index: 10;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(14.5px, 4.2vw, 16px);
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+
+.brand-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.seg-nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--sand);
+  width: clamp(148px, 45vw, 176px);
+  flex-shrink: 0;
+}
+
+.seg-nav-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  border-radius: 99px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: none;
+}
+
+.seg-nav[data-active="saving"] .seg-nav-thumb {
+  transform: translateX(100%);
+}
+
+.seg-nav-btn {
+  position: relative;
+  z-index: 1;
+  height: 32px;
+  font-size: clamp(11.5px, 3.3vw, 12.5px);
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.seg-nav-btn.active {
+  color: var(--ink);
+}
+
+/* Dual Independent Scroll Panes */
+#app {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.tab-pane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.22s ease, transform 0.24s ease;
+}
+
+.tab-pane.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  z-index: 2;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 16px 34px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================================
+   3. Shared Quiet Editorial Primitives
+   ========================================================= */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.section {
+  margin-bottom: 18px;
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 10px;
+}
+
+.sec-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.sec-head h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+.sec-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.quiet-link {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.15s;
+}
+
+.quiet-link:active {
+  background: var(--sand);
+}
+
+.pill-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: transform 0.14s, background 0.14s;
+}
+
+.pill-action:active {
+  transform: scale(0.96);
+  background: var(--sand);
+}
+
+.pill-action.sage {
+  background: var(--sage-tint);
+  border-color: transparent;
+  color: var(--sage);
+}
+
+.btn-primary, .btn-secondary {
+  height: 46px;
+  border-radius: 99px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.14s ease, opacity 0.14s ease, background 0.18s ease;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+.btn-primary.accent {
+  background: var(--caramel);
+}
+
+.btn-primary.subscribed {
+  background: var(--sage-tint);
+  color: var(--sage);
+}
+
+.btn-secondary {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@keyframes softBump {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.bump {
+  animation: softBump 0.3s ease;
+}
+
+/* =========================================================
+   4. TAB 1 · 生活图鉴 (Life Atlas)
+   ========================================================= */
+/* Quiet Airy Hero */
+.life-hero {
+  padding: 20px 18px;
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.life-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 64%;
+}
+
+.life-hero h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0 0 5px;
+  letter-spacing: -0.3px;
+}
+
+.life-hero p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.hero-stickers {
+  position: relative;
+  width: 108px;
+  height: 76px;
+  flex: none;
+  pointer-events: none;
+}
+
+.hero-st-1 {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  transform: rotate(7deg);
+  animation: gentleFloat 4.2s ease-in-out infinite;
+}
+
+.hero-st-2 {
+  position: absolute;
+  left: 2px;
+  bottom: -2px;
+  transform: rotate(-9deg);
+  animation: gentleFloat 4.2s ease-in-out infinite -1.8s;
+}
+
+.hero-st-3 {
+  position: absolute;
+  right: 44px;
+  top: -6px;
+  transform: rotate(-4deg);
+  opacity: 0.92;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0) rotate(6deg); }
+  50% { transform: translateY(-4px) rotate(9deg); }
+}
+
+/* 6 Coupon Stickers (3x2 Airy Grid) */
+.coupon-card {
+  padding: 16px 14px 14px;
+  margin-bottom: 18px;
+}
+
+.coupon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 12px;
+}
+
+.coupon-head b {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.coupon-head span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.coupon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.coupon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 6px 11px;
+  border-radius: var(--r-md);
+  background: var(--canvas);
+  position: relative;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.coupon-tile:active {
+  transform: scale(0.96);
+  background: var(--sand);
+}
+
+.coupon-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Direct Horizontal Following Strip */
+.follow-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 4px;
+  scrollbar-width: none;
+}
+
+.follow-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.follow-avatar-btn {
+  flex: 0 0 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.14s ease;
+}
+
+.follow-avatar-btn:active {
+  transform: scale(0.94);
+}
+
+.follow-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  position: relative;
+  border: 2px solid var(--surface);
+  box-shadow: 0 3px 10px rgba(45, 36, 28, 0.06);
+}
+
+.follow-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--sage);
+  border: 2px solid var(--canvas);
+}
+
+.follow-name {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  max-width: 60px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.follow-empty-card {
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px dashed var(--hairline-strong);
+}
+
+/* Sticky Search & Pill Filters */
+.sticky-bar {
+  position: sticky;
+  top: -4px;
+  z-index: 8;
+  margin: 0 -16px 12px;
+  padding: 8px 16px 10px;
+  background: var(--canvas-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.search-wrap {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 2px 10px rgba(45, 36, 28, 0.025);
+}
+
+.search-wrap svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.search-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.search-wrap input::placeholder {
+  color: var(--muted);
+}
+
+.search-clear {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--ink-2);
+  font-size: 14px;
+  display: none;
+  place-items: center;
+  flex: none;
+}
+
+.search-clear.show {
+  display: grid;
+}
+
+.chip-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-top: 10px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+
+/* 2-Column Persona Discovery Gallery */
+.persona-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.persona-card {
+  padding: 10px 10px 13px;
+  text-align: left;
+  min-width: 0;
+  transition: transform 0.16s ease;
+}
+
+.persona-card:active {
+  transform: scale(0.975);
+}
+
+.persona-art {
+  height: 112px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.persona-status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(4px);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.persona-status i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--caramel);
+}
+
+.persona-status.done i {
+  background: var(--sage);
+}
+
+.persona-nick {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 3px;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.persona-role {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 0 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================
+   5. TAB 2 · 省钱图鉴 (Saving Atlas)
+   ========================================================= */
+/* Editorial Hero Card */
+.saving-hero {
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.saving-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.saving-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.help-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.saving-amount {
+  font-size: clamp(32px, 9.5vw, 40px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  color: var(--ink);
+  margin: 10px 0 14px;
+  position: relative;
+  z-index: 2;
+  padding-right: clamp(82px, 24vw, 108px);
+}
+
+.saving-amount span {
+  font-size: clamp(18px, 5vw, 21px);
+  font-weight: 600;
+  margin-right: 2px;
+  color: var(--ink-2);
+}
+
+.saving-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+  padding-right: clamp(78px, 22vw, 102px);
+}
+
+.quiet-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 99px;
+  background: var(--canvas);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.quiet-pill.sage {
+  background: var(--sage-tint);
+  color: var(--sage);
+}
+
+.cat-coffee-corner {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  width: clamp(84px, 24vw, 102px);
+  height: clamp(80px, 23vw, 98px);
+  pointer-events: none;
+}
+
+/* Dual Feature Cards */
+.feature-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.feature-slot {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+}
+
+.feature-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 118px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.15s ease;
+}
+
+.feature-card:active {
+  transform: scale(0.975);
+}
+
+.feature-top {
+  width: 100%;
+  min-width: 0;
+}
+
+.feature-card h4 {
+  font-size: clamp(14px, 3.8vw, 15px);
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 4px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feature-card p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feature-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.feature-arrow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--caramel);
+  line-height: 1;
+  padding-bottom: 3px;
+  white-space: nowrap;
+}
+
+.feature-card.mystery .feature-arrow {
+  color: var(--sage);
+}
+
+.feature-icon-box {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.wax-seal-mini {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.wax-seal-mini::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(91, 138, 104, 0.45);
+  animation: slowSpin 16s linear infinite;
+}
+
+.wax-seal-core {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sage-tint);
+  color: var(--sage);
+  font-size: 14px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.wax-seal-mini.unlocked .wax-seal-core {
+  background: var(--sage);
+  color: #FFFFFF;
+}
+
+/* Centerpiece: Cafeor-Style Sticker Calendar */
+.calendar-card {
+  padding: 16px clamp(10px, 3.5vw, 16px);
+  background: var(--surface);
+  border-radius: 22px;
+}
+
+.cal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 12px;
+}
+
+.cal-month {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.cal-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-bottom: 6px;
+}
+
+.cal-week span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px 2px;
+}
+
+.cal-cell {
+  height: clamp(50px, 14.5vw, 58px);
+  padding: 4px 1px;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  border: 1.5px solid transparent;
+  min-width: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.cal-cell:active {
+  transform: scale(0.94);
+}
+
+.cal-sticker-slot {
+  width: clamp(26px, 8vw, 34px);
+  height: clamp(26px, 8vw, 34px);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.cal-sticker-slot .sticker-svg,
+.cal-sticker-slot .sticker-svg svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.cal-empty-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.cal-cell.today .cal-num {
+  color: var(--caramel);
+  font-weight: 700;
+}
+
+.cal-cell.selected {
+  background: var(--canvas);
+  border-color: var(--ink);
+}
+
+.cal-cell.selected.today {
+  border-color: var(--caramel);
+}
+
+.cal-num {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  line-height: 1;
+}
+
+.cal-cell.has-sticker .cal-num {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.cal-cell.selected .cal-num {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cal-more-badge {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 16px;
+  height: 15px;
+  padding: 0 3.5px;
+  border-radius: 99px;
+  background: #2C2C2E;
+  color: #FFFFFF;
+  font-size: 8.5px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+.cal-blank {
+  height: clamp(50px, 14.5vw, 58px);
+}
+
+/* Minimalist Meal Records */
+.records-list-card {
+  padding: 4px 16px;
+}
+
+.record-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.record-row:last-child {
+  border-bottom: 0;
+}
+
+.coaster {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--canvas);
+  display: grid;
+  place-items: center;
+}
+
+.record-main {
+  min-width: 0;
+}
+
+.record-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.record-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.record-right {
+  text-align: right;
+}
+
+.record-price {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.record-save {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--sage-tint);
+  color: var(--sage);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.date-subhead {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 12px 4px 6px;
+}
+
+.empty-state {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+
+/* Recent Savings Sticker Strip */
+.savings-strip {
+  display: flex;
+  gap: 11px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.savings-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.saving-tile {
+  flex: 0 0 124px;
+  padding: 12px 10px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  scroll-snap-align: start;
+  position: relative;
+  transition: transform 0.14s ease;
+}
+
+.saving-tile:active {
+  transform: scale(0.96);
+}
+
+.tile-coaster {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--canvas);
+  margin: 2px auto 10px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.tile-save-pill {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--sage);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tile-name {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-meal {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* =========================================================
+   6. Bottom Sheet Drawers & Specialized Views
+   ========================================================= */
+.sheet-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(31, 27, 24, 0);
+  backdrop-filter: blur(0px);
+  pointer-events: none;
+  transition: background 0.26s ease, backdrop-filter 0.26s ease;
+}
+
+.sheet-overlay.open {
+  background: rgba(31, 27, 24, 0.34);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+
+.sheet {
+  width: 100%;
+  max-height: 86%;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(104%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--shadow-float);
+}
+
+.sheet-overlay.open .sheet {
+  transform: translateY(0);
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 99px;
+  background: #DDD6CC;
+  margin: 10px auto 6px;
+  flex: 0 0 auto;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 20px 14px;
+  border-bottom: 1px solid var(--hairline);
+  flex: 0 0 auto;
+}
+
+.sheet-head h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sheet-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--ink-2);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sheet-foot {
+  flex: 0 0 auto;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  gap: 10px;
+}
+
+.sheet-foot:empty {
+  display: none;
+}
+
+.sheet-foot > button {
+  flex: 1;
+}
+
+/* Persona Drawer */
+.p-profile {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 16px;
+}
+
+.p-portrait {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  flex: none;
+}
+
+.p-meta h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 3px;
+}
+
+.p-meta p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 5px;
+}
+
+.live-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--sage);
+}
+
+.live-pulse i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sage);
+  box-shadow: 0 0 0 3px rgba(79, 122, 91, 0.22);
+  animation: pulseRing 1.6s infinite;
+}
+
+@keyframes pulseRing {
+  50% { box-shadow: 0 0 0 6px rgba(79, 122, 91, 0.04); }
+}
+
+.day-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 14px;
+  scrollbar-width: none;
+}
+
+.day-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.day-tab {
+  flex: none;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: var(--canvas);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: all 0.16s ease;
+}
+
+.day-tab.active {
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 16px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background: var(--hairline-strong);
+}
+
+.t-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 11px;
+  align-items: center;
+  padding: 11px 12px;
+  margin-bottom: 9px;
+  border-radius: var(--r-md);
+  background: var(--canvas);
+}
+
+.t-item::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage);
+  border: 2px solid var(--surface);
+}
+
+.t-item.pending {
+  background: var(--caramel-soft);
+}
+
+.t-item.pending::before {
+  background: var(--caramel);
+}
+
+.t-item.pending .coaster {
+  animation: gentleBreathe 2.2s ease-in-out infinite;
+}
+
+@keyframes gentleBreathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.8; }
+}
+
+.t-item.future {
+  opacity: 0.48;
+}
+
+.t-item.future::before {
+  background: var(--muted);
+}
+
+.t-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.copy-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.copy-btn:active {
+  transform: scale(0.96);
+  background: var(--sand);
+}
+
+.copy-btn.copied {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #FFFFFF;
+}
+
+.t-state {
+  font-size: 11.5px;
+  color: var(--caramel);
+  font-weight: 500;
+}
+
+.t-item.future .t-state {
+  color: var(--muted);
+}
+
+/* Kapi-Style Thermal Printer (吃喝小报) */
+.printer-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.printer-head {
+  width: 100%;
+  max-width: 344px;
+  background: linear-gradient(180deg, #FBFBFD 0%, #EFEFF3 100%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px 16px 12px 12px;
+  padding: 12px 16px 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  position: relative;
+  z-index: 3;
+}
+
+.printer-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.printer-brand {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ink-2);
+}
+
+.printer-led-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.printer-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage);
+  box-shadow: 0 0 0 3px rgba(91, 138, 104, 0.16);
+}
+
+.printer-led.printing {
+  background: var(--caramel);
+  box-shadow: 0 0 8px rgba(201, 122, 66, 0.65);
+  animation: ledBlink 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes ledBlink {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.printer-mouth {
+  height: 9px;
+  border-radius: 99px;
+  background: #232326;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.journal-paper-clip {
+  width: 100%;
+  max-width: 318px;
+  margin-top: -5px;
+  padding: 0 4px 12px;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+.journal-paper {
+  width: 100%;
+  background: #FFFEFB;
+  color: #262422;
+  padding: 20px 18px 22px;
+  border-left: 1px solid rgba(0, 0, 0, 0.06);
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
+  position: relative;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.journal-paper.is-printing {
+  animation: kapiFeed 1.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@keyframes kapiFeed {
+  0%   { transform: translateY(-94%); }
+  18%  { transform: translateY(-74%); }
+  24%  { transform: translateY(-74%); }
+  45%  { transform: translateY(-48%); }
+  51%  { transform: translateY(-48%); }
+  74%  { transform: translateY(-20%); }
+  80%  { transform: translateY(-20%); }
+  100% { transform: translateY(0%); }
+}
+
+.journal-paper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 7px;
+  background: radial-gradient(circle at 6px 0, transparent 5.5px, #FFFEFB 6px) repeat-x;
+  background-size: 12px 7px;
+}
+
+.jp-head {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.jp-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.jp-meta {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.jp-stickers {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 0 8px;
+}
+
+.jp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.jp-stats b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.jp-stats span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.jp-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0 2px;
+}
+
+.jp-keywords span {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--canvas);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+
+.jp-list-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.jp-items {
+  display: grid;
+  gap: 6px;
+}
+
+.jp-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.jp-item-left {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.jp-item-date {
+  font-size: 10px;
+  color: var(--muted);
+  flex: none;
+}
+
+.jp-item-name {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jp-item-price {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.jp-sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  padding: 2.5px 0;
+}
+
+.jp-sum-row.save,
+.jp-sum-row.save b {
+  color: var(--sage);
+}
+
+.jp-sum-row.total {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  padding-top: 5px;
+}
+
+.jp-quote {
+  font-family: "PingFang SC", -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  text-align: center;
+  margin: 0;
+}
+
+.jp-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.jp-barcode {
+  flex: 1;
+  min-width: 0;
+}
+
+.jp-barcode-code {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.jp-stamp {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.6px solid rgba(91, 138, 104, 0.7);
+  color: var(--sage);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: "PingFang SC", -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  transform: rotate(-12deg);
+  position: relative;
+}
+
+.jp-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px dashed rgba(91, 138, 104, 0.45);
+}
+
+/* AI Insight Receipt · 吃喝小报顶部智能分析 */
+.ai-stage {
+  position: relative;
+  margin: 2px 0 18px;
+  padding: 16px 14px 18px;
+  border-radius: 18px;
+  background-color: #EAF3FF;
+  background-image:
+    linear-gradient(rgba(76, 130, 194, 0.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(76, 130, 194, 0.10) 1px, transparent 1px);
+  background-size: 14px 14px;
+  overflow: hidden;
+}
+
+.ai-receipt {
+  position: relative;
+  width: 100%;
+  padding: 24px 18px 18px;
+  background: #FFFEFB;
+  border-left: 1px solid rgba(0, 0, 0, 0.05);
+  border-right: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 24px rgba(43, 67, 96, 0.10);
+  color: #3A322B;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.ai-receipt::before,
+.ai-receipt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: radial-gradient(circle at 6px 0, transparent 5.5px, #FFFEFB 6px) repeat-x;
+  background-size: 12px 8px;
+}
+
+.ai-receipt::before {
+  top: -7px;
+  transform: rotate(180deg);
+}
+
+.ai-receipt::after {
+  bottom: -7px;
+}
+
+.ai-notch {
+  position: absolute;
+  top: 78px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #EAF3FF;
+  border: 1px solid rgba(76, 130, 194, 0.10);
+}
+
+.ai-notch-left { left: -8px; }
+.ai-notch-right { right: -8px; }
+
+.ai-eyebrow {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #D08A45;
+  margin-bottom: 6px;
+}
+
+.ai-cloud {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.ai-cloud span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 14px;
+  border: 1px solid rgba(208, 138, 69, 0.55);
+  border-radius: 99px 99px 99px 99px / 60% 60% 40% 40%;
+  background: #FFF9F0;
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  color: #D08A45;
+}
+
+.ai-title {
+  margin: 0;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #5A3C28;
+}
+
+.ai-subtitle {
+  margin: 5px 0 12px;
+  text-align: center;
+  font-size: 10.5px;
+  color: #9A8E82;
+}
+
+.ai-dash {
+  height: 1px;
+  border-top: 1px dashed rgba(201, 122, 66, 0.45);
+  margin: 10px 0;
+}
+
+.ai-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: #7C7167;
+  margin: 3px 0;
+}
+
+.ai-meta span:last-child {
+  text-align: right;
+}
+
+.ai-line-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #9A8E82;
+  margin-bottom: 6px;
+}
+
+.ai-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  padding: 4px 0;
+}
+
+.ai-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid #E0A568;
+  flex: none;
+}
+
+.ai-line-name {
+  flex: 1;
+  min-width: 0;
+  color: #4A4038;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-line b {
+  color: #4A4038;
+  font-weight: 600;
+}
+
+.ai-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #6B6055;
+  padding: 3px 0;
+}
+
+.ai-total-row b {
+  color: #4A4038;
+}
+
+.ai-total-row.highlight {
+  display: inline-block;
+  background: #FBE6C8;
+  color: #8A5324;
+  padding: 2px 8px;
+  margin-top: 3px;
+  border-radius: 2px;
+}
+
+.ai-total-row.highlight b {
+  color: #8A5324;
+}
+
+.ai-verdict {
+  margin: 8px 0 6px;
+  font-family: "PingFang SC", -apple-system, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #6B5A4C;
+}
+
+.ai-poem {
+  font-family: "PingFang SC", -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 1.75;
+  color: #4A4038;
+}
+
+.ai-poem span {
+  display: block;
+}
+
+.ai-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.ai-code {
+  font-size: 8.5px;
+  letter-spacing: 1px;
+  color: #A99B8D;
+}
+
+.ai-stamp {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.6px solid rgba(201, 122, 66, 0.75);
+  color: #C97A42;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: "PingFang SC", -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  transform: rotate(-12deg);
+  position: relative;
+}
+
+.ai-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px dashed rgba(201, 122, 66, 0.45);
+}
+
+.btn-primary.save-image {
+  background: #2F6BFF;
+}
+
+@keyframes slowSpin {
+  to { transform: rotate(360deg); }
+}
+
+
+.manage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.manage-row:last-child {
+  border-bottom: 0;
+}
+
+.manage-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+}
+
+.manage-ava {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex: none;
+}
+
+
+.rc-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.rc-line b {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rc-line.save,
+.rc-line.save b {
+  color: var(--sage);
+}
+
+.rc-line.total {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  padding-top: 6px;
+}
+
+
+/* Step 1: Copy Search Term Modal */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(28, 28, 30, 0);
+  backdrop-filter: blur(0px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, background 0.22s ease, backdrop-filter 0.22s ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  background: rgba(28, 28, 30, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+
+.copy-modal {
+  width: 100%;
+  max-width: 312px;
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.18);
+  transform: scale(0.94) translateY(8px);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-overlay.open .copy-modal {
+  transform: scale(1) translateY(0);
+}
+
+.copy-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--ink-2);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.copy-ok-badge {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--sage-soft);
+  color: var(--sage);
+  display: grid;
+  place-items: center;
+}
+
+.copy-modal h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.copy-term-pill {
+  display: inline-block;
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copy-modal p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 10px 0 18px;
+}
+
+.platform-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.platform-btn {
+  height: 44px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.platform-btn:active {
+  transform: scale(0.96);
+}
+
+.platform-btn.meituan {
+  background: #FFD100;
+  color: #1C1C1E;
+}
+
+.platform-btn.eleme {
+  background: #0095FF;
+  color: #FFFFFF;
+}
+
+/* Step 2: WeChat Native Mini Program Modal */
+.wx-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: rgba(0, 0, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, background 0.18s ease;
+}
+
+.wx-overlay.open {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+
+.wx-modal {
+  width: 100%;
+  max-width: 300px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  transform: scale(0.95);
+  transition: transform 0.2s ease;
+}
+
+.wx-overlay.open .wx-modal {
+  transform: scale(1);
+}
+
+.wx-modal-body {
+  padding: 30px 24px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #191919;
+}
+
+.wx-modal-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.wx-btn {
+  height: 52px;
+  font-size: 16px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  background: #FFFFFF;
+}
+
+.wx-btn:active {
+  background: #F2F2F2;
+}
+
+.wx-btn.cancel {
+  color: #191919;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.wx-btn.allow {
+  color: #576B95;
+}
+
+/* Toast & Desktop Sidebar */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 80;
+  max-width: calc(100% - 40px);
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: rgba(28, 28, 30, 0.9);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  animation: toastIn 0.22s ease;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.side-note {
+  padding: 20px;
+}
+
+.side-note h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.side-note p,
+.side-note li {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.side-note p {
+  margin: 0 0 12px;
+}
+
+.side-note ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Mobile & Mini Program WebView Adaptation */
+@media (max-width: 800px) {
+  body {
+    padding: 0;
+    background: var(--canvas);
+  }
+  .workbench {
+    display: block;
+    width: 100%;
+  }
+  .side-note {
+    display: none;
+  }
+  .phone {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .app-header {
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .scroll {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .sticky-bar {
+    margin-left: calc(max(16px, env(safe-area-inset-left)) * -1);
+    margin-right: calc(max(16px, env(safe-area-inset-right)) * -1);
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .search-wrap input {
+    font-size: 16px;
+  }
+  .sheet {
+    max-height: calc(90dvh - env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 350px) {
+  .coupon-grid {
+    gap: 7px;
+  }
+  .persona-grid {
+    gap: 9px;
+  }
+  .feature-pair {
+    gap: 8px;
+  }
+  .platform-actions {
+    gap: 8px;
+  }
+  .platform-btn {
+    font-size: 12px;
+  }
+}
+
+@media print {
+  body { background: #FFFFFF !important; padding: 0 !important; }
+  .workbench { display: block !important; width: 100% !important; }
+  .side-note, .app-header, #app, .sheet-handle, .sheet-head, .sheet-foot, .modal-overlay, .wx-overlay, .toast { display: none !important; }
+  .phone { width: 100% !important; height: auto !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; }
+  .sheet-overlay { position: static !important; background: #FFFFFF !important; backdrop-filter: none !important; }
+  .sheet { max-height: none !important; box-shadow: none !important; border-radius: 0 !important; transform: none !important; }
+  .sheet-body { overflow: visible !important; padding: 0 !important; }
+  .printer-head, .journal-paper::after { display: none !important; }
+  .journal-paper-clip { max-width: 360px !important; margin: 0 auto !important; padding: 0 !important; overflow: visible !important; }
+  .journal-paper { border: 1px dashed #333 !important; box-shadow: none !important; animation: none !important; transform: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   A. 工作台外壳 —— 照「空白三栏」模板（236 / 306 / 1fr）
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  /* 工作台中性灰（取自奶茶争霸赛二期：冷灰底，不用奶黄/米黄） */
+  --wb-bg:#F3F3F4; --wb-paper:#FAFAFA; --wb-panel:#FFFFFF;
+  --wb-ink:#141414; --wb-ink2:#6B6B6B; --wb-ink3:#A3A3A3;
+  --wb-line:#F0F0F0; --wb-line2:#E7E7E7;
+  --wb-accent:#B9713F; --wb-accent2:#8E5530; --wb-soft:#F5F5F7;
+  --wb-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --wb-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+body{
+  height:100vh;
+  overflow:hidden;
+  background:var(--wb-bg);
+  font-family:var(--wb-sans);
+  color:var(--wb-ink);
+  padding:0;
+}
+.app{display:grid;grid-template-columns:236px 306px minmax(0,1fr);height:100vh}
+
+/* 第一栏 rail */
+.rail{background:var(--wb-panel);border-right:1px solid var(--wb-line);display:flex;flex-direction:column;min-height:0}
+.rail-h{padding:18px 16px 12px;border-bottom:1px solid var(--wb-line2)}
+.rail-h .k{font-size:9.5px;letter-spacing:.22em;color:var(--wb-ink3)}
+.rail-h .t{margin-top:8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.rail-h .s{margin-top:6px;font-size:10.5px;color:var(--wb-ink3)}
+.rail-body{flex:1;overflow-y:auto;padding:10px 10px 20px}
+.mode-switch{display:flex;gap:2px;margin-bottom:8px;padding:3px;background:var(--wb-bg);border-radius:7px}
+.ms{flex:1;border:0;background:transparent;font-size:11px;color:var(--wb-ink3);padding:6px 0;border-radius:5px;cursor:pointer;font-family:var(--wb-sans)}
+.ms.on{background:var(--wb-panel);color:var(--wb-ink);font-weight:800;border:1px solid var(--wb-line)}
+.rg-h{padding:12px 8px 6px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--wb-ink2)}
+.ri{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--wb-ink2)}
+.ri:hover{background:var(--wb-bg)}
+.ri.on{background:var(--wb-paper);color:var(--wb-ink);font-weight:700;border:1px solid var(--wb-line)}
+.ri .n{flex:1}
+.ri .c{font-family:var(--wb-mono);font-size:9px;color:var(--wb-ink3)}
+
+/* 第二栏 flowcol */
+.flowcol{background:var(--wb-paper);border-right:1px solid var(--wb-line);display:flex;flex-direction:column;min-height:0}
+.fc-h{padding:16px 16px 10px;border-bottom:1px solid var(--wb-line2)}
+.fc-h .t{font-size:12.5px;font-weight:800}
+.fc-h .s{margin-top:5px;font-size:10.5px;color:var(--wb-ink3);line-height:1.5}
+.fc-body{flex:1;overflow-y:auto;padding:12px 12px 24px}
+.fc-grp{padding:13px 4px 5px;font-size:9px;letter-spacing:.12em;color:var(--wb-ink3);font-weight:700}
+.step{display:flex;gap:10px;cursor:pointer;padding:7px 8px;border-radius:7px}
+.step:hover{background:var(--wb-bg)}
+.step.on{background:var(--wb-panel);border:1px solid var(--wb-line)}
+.step .idx{min-width:38px;height:21px;padding:0 6px;border-radius:6px;border:1px solid var(--wb-line);display:grid;place-items:center;font-size:9px;flex-shrink:0;color:var(--wb-ink2);white-space:nowrap;font-family:var(--wb-sans)}
+.step.on .idx{background:var(--wb-ink);border-color:var(--wb-ink);color:#fff}
+.step .t{font-size:12px;font-weight:500}
+.step .s{font-size:10px;color:var(--wb-ink3);margin-top:2px;line-height:1.45}
+.arrow{margin:0 0 0 18px;height:12px;border-left:1px dashed var(--wb-line)}
+.arrow.solid{border-left-style:solid;border-left-color:var(--line-2)}
+
+/* 第三栏 stage：手机 + 说明面板 */
+.stage{display:flex;gap:22px;align-items:center;justify-content:center;padding:22px;min-width:0;overflow:auto}
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.phone-cap{font-size:10px;color:var(--wb-ink3);letter-spacing:.12em}
+.stage .phone{
+  width:392px;
+  height:min(820px,calc(100vh - 96px));
+  min-height:0;
+  border:1px solid var(--wb-line);
+  border-radius:42px;
+  box-shadow:0 18px 50px rgba(44,38,33,.10);
+}
+.annot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px 8px;font-size:10px;color:var(--muted);flex:none;font-family:inherit}
+.annot .fl{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.annot .fl i{width:5px;height:5px;border-radius:50%;background:var(--sage);flex:none}
+.fsel{background:#fff;border:1px solid var(--hairline-strong);border-radius:8px;padding:5px 7px;font-size:9.5px;color:var(--ink-2);max-width:158px;outline:none;cursor:pointer;flex:none}
+
+/* 右侧说明面板 */
+.panel{width:284px;flex:none;background:var(--wb-panel);border:1px solid var(--wb-line);border-radius:14px;height:min(820px,calc(100vh - 96px));display:flex;flex-direction:column;overflow:hidden;align-self:center}
+.panel-h{padding:15px 16px 12px;border-bottom:1px solid var(--wb-line2)}
+.panel-h .k{font-size:9.5px;letter-spacing:.2em;color:var(--wb-ink3)}
+.panel-h .t{font-size:13px;font-weight:800;margin-top:7px}
+.panel-h .d{font-size:10.5px;color:var(--wb-ink2);margin-top:6px;line-height:1.6}
+.panel-b{flex:1;overflow-y:auto;padding:15px 16px}
+.sec{margin-bottom:17px}
+.sec h4{font-size:10px;letter-spacing:.12em;color:var(--wb-accent);font-weight:800;margin-bottom:8px}
+.rule{display:flex;gap:8px;font-size:11px;line-height:1.65;color:var(--wb-ink2);margin-bottom:7px}
+.rule i{flex:none;width:4px;height:4px;border-radius:50%;background:var(--wb-accent);margin-top:7px}
+.rule.warn i{background:#C4553C}
+.rule.warn span{color:#A8482F}
+.api{font-family:var(--wb-mono);font-size:9.5px;color:var(--wb-accent2);background:var(--wb-paper);border:1px solid var(--wb-line2);border-radius:5px;padding:5px 7px;display:inline-block;margin:0 5px 6px 0}
+.state-box{font-family:var(--wb-mono);font-size:10px;line-height:1.9;color:var(--wb-ink2);background:var(--wb-paper);border:1px solid var(--wb-line2);border-radius:8px;padding:10px 12px}
+.state-box b{color:var(--wb-accent2)}
+.panel-f{padding:11px 16px;border-top:1px solid var(--wb-line2);font-size:9.5px;color:var(--wb-ink3);line-height:1.5}
+
+@media (max-width:1360px){
+  .app{grid-template-columns:220px 288px minmax(0,1fr)}
+  .panel{display:none}
+}
+@media (max-width:1120px){
+  .app{grid-template-columns:220px minmax(0,1fr)}
+  .flowcol{display:none}
+}
+
+
+/* =========================================================
+   吃喝小报 · V3 纯色扁平 + 视觉化少字复盘样式（无渐变）
+   ========================================================= */
+.digest-hero {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  padding: 18px 16px 16px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  margin-bottom: 14px;
+}
+.digest-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.digest-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--caramel-soft);
+  color: var(--caramel);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.digest-issue-no {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.6px;
+}
+.digest-collage {
+  position: relative;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.digest-collage-ring {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: var(--canvas);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 2;
+}
+.digest-collage-mini {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--canvas);
+  border: 2px solid var(--surface);
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.digest-collage-mini.left {
+  left: calc(50% - 76px);
+  top: 24px;
+  transform: rotate(-10deg);
+}
+.digest-collage-mini.right {
+  right: calc(50% - 76px);
+  top: 24px;
+  transform: rotate(10deg);
+}
+.digest-persona-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.3px;
+  margin: 0 0 4px;
+}
+.digest-persona-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.digest-chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 13px;
+}
+.digest-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--canvas);
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+/* 饮食晴雨表：图形刻度 + 贴纸阵列 */
+.weather-card {
+  padding: 15px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 14px;
+}
+.weather-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--canvas);
+  margin-bottom: 14px;
+}
+.weather-banner.warn {
+  background: var(--caramel-soft);
+}
+.weather-banner.good {
+  background: var(--sage-soft);
+}
+.weather-icon-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.weather-headline {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 2px;
+}
+.weather-tip {
+  font-size: 11px;
+  color: var(--ink-2);
+  margin: 0;
+}
+.meter-list {
+  display: grid;
+  gap: 12px;
+}
+.meter-row {
+  display: grid;
+  gap: 6px;
+}
+.meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.meter-state {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--canvas);
+  color: var(--ink-2);
+}
+.meter-state.warn {
+  background: var(--caramel-soft);
+  color: var(--caramel);
+}
+.meter-state.good {
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+.meter-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.meter-axis-label {
+  font-size: 10px;
+  color: var(--muted);
+  flex: none;
+}
+.meter-segs {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.meter-seg {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--sand);
+}
+.meter-seg.on-good {
+  background: var(--sage);
+}
+.meter-seg.on-warn {
+  background: var(--caramel);
+}
+.meter-stickers {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.meter-sticker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 99px;
+  background: var(--canvas);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* 省钱战绩：实物换算阵列 + 双图小卡 */
+.save-visual-card {
+  padding: 15px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 14px;
+}
+.save-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--hairline);
+}
+.save-amt-num {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--sage);
+  line-height: 1.05;
+  letter-spacing: -0.6px;
+}
+.save-amt-num span {
+  font-size: 15px;
+  margin-right: 2px;
+}
+.save-cups-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.save-cups-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.save-cups-cap {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.save-sub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.save-mini-card {
+  background: var(--canvas);
+  border-radius: 15px;
+  padding: 11px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.save-mini-k {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.save-mini-v {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.save-mini-badge {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.contrast-bars {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: end;
+  height: 54px;
+  padding: 2px 6px 0;
+}
+.contrast-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 100%;
+}
+.contrast-bar {
+  width: 22px;
+  border-radius: 6px;
+  background: var(--sand);
+  min-height: 6px;
+}
+.contrast-bar.hi {
+  background: var(--sage);
+}
+.contrast-bar.lo {
+  background: #D5D5DA;
+}
+.contrast-pct {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.contrast-lbl {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* 吃喝彩蛋：可视化时间轴 + 双视觉卡片 */
+.clock-card {
+  padding: 15px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 10px;
+}
+.clock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.clock-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.clock-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--caramel);
+  background: var(--caramel-soft);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.clock-svg-wrap {
+  width: 100%;
+}
+.egg-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.egg-tile {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  padding: 13px 12px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+}
+.egg-tile-k {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--caramel);
+}
+.egg-stack-stickers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+}
+.egg-stack-stickers .sticker-svg + .sticker-svg {
+  margin-left: -14px;
+}
+.egg-tile-v {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.egg-tile-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* =========================================================
+   吃喝小报 · 抽屉弹窗版（V4 假设对照帧，纯色无渐变）
+   ========================================================= */
+.sheet-digest-wrap {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+.dg-hero {
+  background: var(--canvas);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.dg-collage {
+  position: relative;
+  width: 68px;
+  height: 62px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.dg-collage-main {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 2;
+}
+.dg-collage-sub {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--canvas);
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+.dg-collage-sub.tl { left: -2px; top: -2px; }
+.dg-collage-sub.br { right: -2px; bottom: -2px; }
+.dg-hero-info {
+  min-width: 0;
+  flex: 1;
+}
+.dg-hero-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.2px;
+  margin: 4px 0 3px;
+}
+.dg-hero-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.dg-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.dg-chip {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface);
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+
+.dg-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2px 2px -4px;
+}
+.dg-sec-head b {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.dg-sec-head span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dg-box {
+  background: var(--canvas);
+  border-radius: 18px;
+  padding: 13px 14px;
+}
+.dg-weather-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: var(--surface);
+  margin-bottom: 12px;
+}
+.dg-weather-banner.warn {
+  background: var(--caramel-soft);
+}
+.dg-weather-banner.good {
+  background: var(--sage-soft);
+}
+.dg-meter-list {
+  display: grid;
+  gap: 10px;
+}
+.dg-meter-item {
+  background: var(--surface);
+  border-radius: 13px;
+  padding: 10px 11px;
+  display: grid;
+  gap: 6px;
+}
+.dg-sticker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 99px;
+  background: var(--canvas);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.dg-save-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 11px;
+  border-bottom: 1px solid var(--hairline);
+}
+.dg-save-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.dg-mini-white {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+}
+
+.dg-clock-inner {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 11px 12px 6px;
+  margin-bottom: 8px;
+}
+.dg-egg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-h">
+      <div class="k">SAVING ATLAS</div>
+      <div class="t">省钱图鉴</div>
+      <div class="s">R1 · 三栏框架 · 2026-11-30</div>
+    </div>
+    <div class="rail-body" id="railBody"></div>
+  </aside>
+
+  <section class="flowcol">
+    <div class="fc-h"><div class="t" id="fcTitle"></div><div class="s" id="fcSub"></div></div>
+    <div class="fc-body" id="fcBody"></div>
+  </section>
+
+  <main class="stage">
+    <div class="phone-wrap">
+      <div class="phone-cap">微信小程序预览 · 省钱图鉴</div>
+      <div class="phone">
+    <header class="app-header">
+      <div class="brand-mark">
+        <span class="brand-dot" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <circle cx="8" cy="9" r="2.2" fill="#C97A42"/>
+            <circle cx="16" cy="9" r="2.2" fill="#C97A42"/>
+            <circle cx="12" cy="6.5" r="2.2" fill="#C97A42"/>
+            <path d="M7.5 14.5C7.5 12.2 9.5 10.8 12 10.8C14.5 10.8 16.5 12.2 16.5 14.5C16.5 17 14.6 18.5 12 18.5C9.4 18.5 7.5 17 7.5 14.5Z" fill="#1C1C1E"/>
+          </svg>
+        </span>
+        <span>饭小喵</span>
+      </div>
+      <span class="header-title">省钱图鉴</span>
+    </header>
+        <div class="annot">
+          <div class="fl"><i></i><span id="annotName"></span></div>
+          <select class="fsel" id="frameSel" aria-label="帧选择"></select>
+        </div>
+
+    <main id="app">
+      <section class="tab-pane active" id="pane-saving">
+        <div class="scroll" id="scroll-saving"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Sheet Drawer -->
+    <div class="sheet-overlay" id="sheetOverlay" aria-hidden="true">
+      <div class="sheet" role="dialog" aria-modal="true">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 id="sheetTitle"></h3>
+          <button class="sheet-close" data-close-sheet aria-label="关闭">×</button>
+        </div>
+        <div class="sheet-body" id="sheetBody"></div>
+        <div class="sheet-foot" id="sheetFoot"></div>
+      </div>
+    </div>
+
+    <!-- Step 1: Copy Search Term Modal -->
+    <div class="modal-overlay" id="copyModalOverlay" aria-hidden="true">
+      <div class="copy-modal" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+        <button class="copy-modal-close" data-close-copy-modal aria-label="关闭">×</button>
+        <div class="copy-ok-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h4 id="copyModalTitle">搜索词已复制</h4>
+        <div class="copy-term-pill" id="copyModalTerm"></div>
+        <p>打开外卖平台粘贴即可搜同款</p>
+        <div class="platform-actions">
+          <button class="platform-btn meituan" data-go-platform="meituan">去美团搜索</button>
+          <button class="platform-btn eleme" data-go-platform="eleme">去饿了么搜索</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: WeChat Native Mini Program Confirmation Modal -->
+    <div class="wx-overlay" id="wxModalOverlay" aria-hidden="true">
+      <div class="wx-modal" role="dialog" aria-modal="true">
+        <div class="wx-modal-body" id="wxModalText"></div>
+        <div class="wx-modal-foot">
+          <button class="wx-btn cancel" data-wx-cancel>取消</button>
+          <button class="wx-btn allow" data-wx-allow>允许</button>
+        </div>
+      </div>
+    </div>
+  </div>
+    </div>
+    <aside class="panel">
+      <div class="panel-h"><div class="k">当前场景 / 抽屉说明</div><div class="t" id="panelT"></div><div class="d" id="panelD"></div></div>
+      <div class="panel-b" id="panelB"></div>
+      <div class="panel-f">规格 v0.1 · HTML R1 · 探索中 · 最近同步 2026-11-30｜菜单只导航，打开弹层不改变首页帧</div>
+    </aside>
+  </main>
+</div>
+
+<script>
+
+/* =========================================================
+   1. Bespoke Die-Cut SVG Food & Drink Sticker Library (12 Types)
+   ========================================================= */
+function foodSticker(type, size = 36) {
+  const art = {
+    coffee: `
+      <rect x="29" y="6" width="5" height="14" rx="2.5" fill="#C67B48" transform="rotate(8 31 12)"/>
+      <path d="M18 20H46L42.5 54C42.2 56.3 40.3 58 38 58H26C23.7 58 21.8 56.3 21.5 54L18 20Z" fill="#F2E4D2"/>
+      <path d="M19.5 34H44.5L42.5 54C42.2 56.3 40.3 58 38 58H26C23.7 58 21.8 56.3 21.5 54L19.5 34Z" fill="#9A623B"/>
+      <path d="M19.5 34C24 31.5 29 36.5 34 34C38 32 41.5 35 44.5 34V39H19.5V34Z" fill="#C89164"/>
+      <rect x="25" y="24" width="6" height="6" rx="1.5" fill="#FFFDF9" opacity=".75" transform="rotate(-10 28 27)"/>
+      <rect x="33" y="25" width="5.5" height="5.5" rx="1.5" fill="#FFFDF9" opacity=".65" transform="rotate(12 36 28)"/>
+      <rect x="15" y="16" width="34" height="5.5" rx="2.75" fill="#E3D4C0"/>
+    `,
+    tea: `
+      <rect x="30" y="6" width="6" height="15" rx="2.5" fill="#5A4638" transform="rotate(-6 33 13)"/>
+      <path d="M18 21H46L42.5 54C42.2 56.3 40.3 58 38 58H26C23.7 58 21.8 56.3 21.5 54L18 21Z" fill="#E7C6A1"/>
+      <path d="M18.8 29H45.2L44.4 37H19.6L18.8 29Z" fill="#F7EAD8" opacity=".55"/>
+      <circle cx="26" cy="52" r="2.7" fill="#3B2B22"/>
+      <circle cx="32" cy="53" r="2.7" fill="#3B2B22"/>
+      <circle cx="38" cy="52" r="2.7" fill="#3B2B22"/>
+      <circle cx="29" cy="47.5" r="2.5" fill="#3B2B22"/>
+      <circle cx="35.5" cy="47.5" r="2.5" fill="#3B2B22"/>
+      <rect x="15" y="17" width="34" height="5" rx="2.5" fill="#D5B28C"/>
+    `,
+    salad: `
+      <path d="M10 34C10 47.5 19.8 56 32 56C44.2 56 54 47.5 54 34H10Z" fill="#EAE3D6"/>
+      <path d="M15 34C15 24 22 19 32 19C42 19 49 24 49 34H15Z" fill="#6F9A73"/>
+      <circle cx="23" cy="27" r="7" fill="#88B58A"/>
+      <circle cx="39" cy="26" r="7.5" fill="#5C8662"/>
+      <ellipse cx="32" cy="27" rx="7" ry="5.5" fill="#FFFDF8"/>
+      <circle cx="32" cy="27.5" r="3" fill="#F0B14A"/>
+      <circle cx="43" cy="31" r="3.5" fill="#DF6C55"/>
+      <rect x="10" y="33" width="44" height="3.5" rx="1.75" fill="#D8CEC0"/>
+    `,
+    noodle: `
+      <path d="M10 32C10 46 19.8 55 32 55C44.2 55 54 46 54 32H10Z" fill="#C9744E"/>
+      <rect x="22" y="53" width="20" height="4" rx="2" fill="#A95C3A"/>
+      <ellipse cx="32" cy="32" rx="22" ry="7" fill="#F4D398"/>
+      <path d="M17 31C20 27 25 34 29 30C33 26 38 34 42 30C44 28 46 30 47 31" stroke="#FFF4D6" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <ellipse cx="25" cy="29" rx="5" ry="3.5" fill="#FFFDF8"/>
+      <circle cx="25" cy="29" r="1.8" fill="#E8A23E"/>
+      <circle cx="38" cy="29" r="3" fill="#5B8C62"/>
+      <path d="M38 14L52 24M41 11L53 20" stroke="#7A5A42" stroke-width="2.4" stroke-linecap="round"/>
+    `,
+    bento: `
+      <rect x="10" y="16" width="44" height="34" rx="8" fill="#463A32"/>
+      <rect x="14" y="20" width="17" height="26" rx="4" fill="#FFFDF9"/>
+      <circle cx="22.5" cy="33" r="3.2" fill="#D96552"/>
+      <rect x="33" y="20" width="17" height="12" rx="4" fill="#C97E4B"/>
+      <path d="M36 24H47M36 28H45" stroke="#8C4E28" stroke-width="2" stroke-linecap="round"/>
+      <rect x="33" y="34" width="17" height="12" rx="4" fill="#82AB7C"/>
+      <circle cx="44" cy="40" r="3" fill="#F0C258"/>
+    `,
+    bread: `
+      <path d="M11 38C11 26 20 18 32 18C44 18 53 26 53 38C53 45 47 48 42 46C39 45 36 47 32 47C28 47 25 45 22 46C17 48 11 45 11 38Z" fill="#DF9E56"/>
+      <path d="M22 22C24 29 24 38 22 45M42 22C40 29 40 38 42 45" stroke="#BA7734" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M26 25C29 23 35 23 38 25" stroke="#F6CB8B" stroke-width="3" stroke-linecap="round"/>
+      <rect x="27" y="31" width="10" height="8" rx="2" fill="#FFF2B8" transform="rotate(-10 32 35)"/>
+    `,
+    sandwich: `
+      <path d="M12 44L32 17L52 44C53 45.5 52 48 50 48H14C12 48 11 45.5 12 44Z" fill="#E3B375"/>
+      <path d="M16 44L32 22L48 44H16Z" fill="#FFF8EB"/>
+      <path d="M15 39C20 36 25 41 32 38C39 35 44 40 49 38" stroke="#6E9F6E" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <rect x="20" y="40" width="24" height="3.2" rx="1.6" fill="#DF6B53"/>
+      <rect x="19" y="43.5" width="26" height="3" rx="1.5" fill="#F2C75C"/>
+    `,
+    burger: `
+      <path d="M14 31C14 20 22 15 32 15C42 15 50 20 50 31H14Z" fill="#DF9C55"/>
+      <circle cx="24" cy="21" r="1.3" fill="#FFF5DF"/>
+      <circle cx="32" cy="19" r="1.3" fill="#FFF5DF"/>
+      <circle cx="40" cy="22" r="1.3" fill="#FFF5DF"/>
+      <path d="M12 34C17 31 22 36 27 33C32 30 37 36 42 33C46 31 49 34 52 33" stroke="#6E9E6B" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <rect x="13" y="36" width="38" height="7" rx="3.5" fill="#7A4831"/>
+      <path d="M22 36L28 42L34 36H22Z" fill="#F2C350"/>
+      <path d="M14 44H50V47C50 50.5 47 52 43 52H21C17 52 14 50.5 14 47V44Z" fill="#E3A864"/>
+    `,
+    fries: `
+      <rect x="19" y="13" width="5" height="22" rx="2" fill="#F2C350" transform="rotate(-8 21 24)"/>
+      <rect x="26" y="10" width="5" height="24" rx="2" fill="#F7D26D"/>
+      <rect x="33" y="11" width="5" height="23" rx="2" fill="#EAB442"/>
+      <rect x="40" y="14" width="5" height="21" rx="2" fill="#F2C350" transform="rotate(8 42 24)"/>
+      <path d="M15 28H49L44.5 53C44.2 54.8 42.6 56 40.8 56H23.2C21.4 56 19.8 54.8 19.5 53L15 28Z" fill="#D96752"/>
+      <circle cx="32" cy="42" r="5" fill="#F6E6CE" opacity=".9"/>
+    `,
+    rice: `
+      <path d="M11 35C11 47.5 20.5 55 32 55C43.5 55 53 47.5 53 35H11Z" fill="#5B7065"/>
+      <path d="M14 35C14 23 22 18 32 18C42 18 50 23 50 35H14Z" fill="#FFFDF9"/>
+      <circle cx="25" cy="27" r="4.5" fill="#E06C53"/>
+      <circle cx="37" cy="28" r="5" fill="#F3C355"/>
+      <circle cx="31" cy="23" r="3.5" fill="#E06C53"/>
+      <circle cx="42" cy="31" r="2.2" fill="#6F9A73"/>
+    `,
+    yogurt: `
+      <path d="M13 33C13 46 21 55 32 55C43 55 51 46 51 33H13Z" fill="#EAE5DD"/>
+      <ellipse cx="32" cy="33" rx="19" ry="7" fill="#FFFDF9"/>
+      <circle cx="24" cy="31" r="4" fill="#D9656E"/>
+      <circle cx="33" cy="29" r="3.5" fill="#6D7EA8"/>
+      <circle cx="40" cy="31.5" r="3.5" fill="#D9656E"/>
+      <circle cx="29" cy="34" r="2.5" fill="#6D7EA8"/>
+      <path d="M38 22L48 13" stroke="#C69D6B" stroke-width="2.6" stroke-linecap="round"/>
+    `,
+    dessert: `
+      <ellipse cx="32" cy="50" rx="22" ry="6" fill="#EAE4DA"/>
+      <path d="M17 48L21 25C21.5 22 25 20 32 20C39 20 42.5 22 43 25L47 48H17Z" fill="#F8DD94"/>
+      <path d="M21 26C21.5 21.5 25 19.5 32 19.5C39 19.5 42.5 21.5 43 26C40 28.5 36.5 26 32 28C27.5 30 24 26.5 21 26Z" fill="#A25B32"/>
+      <circle cx="32" cy="17.5" r="3.5" fill="#D95B52"/>
+    `
+  };
+  const body = art[type] || art.coffee;
+  return `<span class="sticker-svg" style="width:${size}px;height:${size}px">
+    <svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="#FFFFFF" opacity="0.96"/>
+      ${body}
+    </svg>
+  </span>`;
+}
+
+function catCoffeeSVG() {
+  return `<svg viewBox="0 0 110 105" width="100%" height="100%" fill="none" aria-hidden="true">
+    <ellipse cx="56" cy="92" rx="36" ry="6" fill="#EFEFF2"/>
+    <path d="M28 58C28 38 40 26 57 26C74 26 86 38 86 58V86H28V58Z" fill="#E8C7A5"/>
+    <path d="M32 39L36 18L51 30M82 39L78 18L63 30" fill="#E8C7A5"/>
+    <path d="M35 37L38 24L47 31M79 37L76 24L67 31" fill="#F4DFC8"/>
+    <circle cx="47" cy="49" r="2.6" fill="#1C1C1E"/>
+    <circle cx="67" cy="49" r="2.6" fill="#1C1C1E"/>
+    <path d="M54 55C56 57.5 58 57.5 60 55" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round"/>
+    <path d="M62 62H84L81 84C80.8 85.5 79.5 86.5 78 86.5H68C66.5 86.5 65.2 85.5 65 84L62 62Z" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5"/>
+    <rect x="64" y="70" width="18" height="9" rx="2" fill="#C97A42" opacity=".9"/>
+    <rect x="60" y="59" width="26" height="4" rx="2" fill="#E5E5EA"/>
+  </svg>`;
+}
+
+function journalIconSVG() {
+  return `<svg width="40" height="40" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+    <rect x="3" y="5" width="36" height="32" rx="10" fill="#FBF1E9"/>
+    <rect x="9" y="10" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#E5D8CC" stroke-width="1.2"/>
+    <rect x="13" y="14" width="8" height="7" rx="1.8" fill="#C97A42" opacity=".88"/>
+    <path d="M24 15.5H29M24 19H29M13 25H29M13 28.5H23" stroke="#C5B9AE" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* =========================================================
+   2. Rich Curated Data
+   ========================================================= */
+const OFFERS = [
+  { id: "tea",    name: "奶茶贴贴卡", short: "奶茶贴贴", platform: "饿了么", save: 3, sticker: "tea" },
+  { id: "night",  name: "夜宵神券",   short: "夜宵神券", platform: "饿了么", save: 8, sticker: "burger" },
+  { id: "wed",    name: "周三外卖节", short: "周三外卖", platform: "美团",   save: 6, sticker: "bento" },
+  { id: "black",  name: "黑色星期五", short: "黑色周五", platform: "京东",   save: 8, sticker: "fries" },
+  { id: "coffee", name: "早咖补贴",   short: "早咖补贴", platform: "美团",   save: 5, sticker: "coffee" },
+  { id: "salad",  name: "轻食神券",   short: "轻食神券", platform: "饿了么", save: 5, sticker: "salad" }
+];
+
+const INITIAL_RECORDS = [
+  { id: 1,  day: "今天", date: "11月26日", meal: "下午茶", name: "生椰拿铁",     category: "咖啡", source: "美团",         time: "15:24", amount: 16,   save: 5,  sticker: "coffee" },
+  { id: 2,  day: "今天", date: "11月26日", meal: "午餐",   name: "鸡胸肉轻食饭", category: "轻食", source: "饿了么",       time: "12:16", amount: 23.8, save: 12, sticker: "salad" },
+  { id: 3,  day: "昨天", date: "11月25日", meal: "下午茶", name: "少糖奶茶",     category: "茶饮", source: "京东",         time: "16:08", amount: 12,   save: 3,  sticker: "tea" },
+  { id: 4,  day: "昨天", date: "11月25日", meal: "晚餐",   name: "牛肉汤面",     category: "面食", source: "美团", time: "19:10", amount: 21,   save: 0,  sticker: "noodle" },
+  { id: 5,  day: "周二", date: "11月24日", meal: "晚餐",   name: "菌菇汤面",     category: "面食", source: "饿了么",       time: "19:02", amount: 18,   save: 0,  sticker: "noodle" },
+  { id: 6,  day: "周二", date: "11月24日", meal: "早餐",   name: "豆浆三明治",   category: "早餐", source: "饿了么", time: "08:36", amount: 11,   save: 0,  sticker: "sandwich" },
+  { id: 7,  day: "周一", date: "11月23日", meal: "晚餐",   name: "牛肉汤面",     category: "面食", source: "美团", time: "19:10", amount: 21,   save: 0,  sticker: "noodle" },
+  { id: 8,  day: "周一", date: "11月23日", meal: "午餐",   name: "牛肉能量碗",   category: "轻食", source: "美团",         time: "12:31", amount: 26,   save: 6,  sticker: "salad" },
+  { id: 9,  day: "周日", date: "11月22日", meal: "下午茶", name: "热燕麦拿铁",   category: "咖啡", source: "饿了么", time: "15:48", amount: 18,   save: 0,  sticker: "coffee" },
+  { id: 10, day: "周日", date: "11月22日", meal: "早餐",   name: "吐司鸡蛋",     category: "早餐", source: "美团",         time: "08:12", amount: 13.5, save: 5,  sticker: "bread" },
+  { id: 11, day: "周六", date: "11月21日", meal: "晚餐",   name: "番茄鸡蛋盖饭", category: "正餐", source: "饿了么",       time: "18:54", amount: 20,   save: 0,  sticker: "rice" },
+  { id: 12, day: "周六", date: "11月21日", meal: "午餐",   name: "照烧鸡肉饭",   category: "正餐", source: "美团",         time: "12:20", amount: 22,   save: 6,  sticker: "bento" },
+  { id: 13, day: "周四", date: "11月19日", meal: "下午茶", name: "焦糖布丁",     category: "甜点", source: "美团",         time: "16:15", amount: 15,   save: 4,  sticker: "dessert" },
+  { id: 14, day: "周二", date: "11月17日", meal: "早餐",   name: "浆果酸奶碗",   category: "轻食", source: "美团", time: "08:25", amount: 19,   save: 0,  sticker: "yogurt" },
+  { id: 15, day: "周日", date: "11月15日", meal: "午餐",   name: "和牛芝士堡",   category: "简餐", source: "饿了么",       time: "12:40", amount: 34,   save: 8,  sticker: "burger" }
+];
+
+const PEOPLE = [
+  { id: "white",  nickname: "林知夏", roleLine: "精致白领 · 运营",   keywords: "咖啡 下午茶 可颂", emoji: "👩🏻‍💼", picking: true,  bg: "#F6ECE4", group: "职场日常", menuKey: "white" },
+  { id: "energy", nickname: "周野",   roleLine: "高精力派 · 产品",   keywords: "早起 轻食 藜麦",   emoji: "🏃🏻‍♀️", picking: true,  bg: "#EAF1E8", group: "活力生活", menuKey: "energy" },
+  { id: "night",  nickname: "陈屿",   roleLine: "深夜加班 · 开发",   keywords: "晚归 咖啡 宵夜",   emoji: "👨🏻‍💻", picking: true,  bg: "#E9EFF3", group: "深夜食堂", menuKey: "night" },
+  { id: "fit",    nickname: "许棠",   roleLine: "健身自律 · 教练",   keywords: "训练餐 蛋白",      emoji: "💪🏻",   picking: false, bg: "#F1ECF4", group: "自律饮食", menuKey: "fit" },
+  { id: "p05",    nickname: "沈予安", roleLine: "通勤早鸟 · 策划",   keywords: "早餐 咖啡 三明治", emoji: "👩🏻‍🦰", picking: false, bg: "#F5ECE2", group: "职场日常", menuKey: "white" },
+  { id: "p06",    nickname: "顾言",   roleLine: "会议连轴 · 商务",   keywords: "工作餐 便当",      emoji: "👨🏻‍💼", picking: true,  bg: "#ECEFE7", group: "职场日常", menuKey: "energy" },
+  { id: "p07",    nickname: "唐可",   roleLine: "创意自由 · 设计",   keywords: "面包 拿铁 下午茶", emoji: "👩🏻‍🎨", picking: true,  bg: "#F4EAF0", group: "职场日常", menuKey: "white" },
+  { id: "p08",    nickname: "陆闻舟", roleLine: "出差飞行 · 顾问",   keywords: "简餐 冰美式",      emoji: "🧳",   picking: true,  bg: "#EAEFF4", group: "职场日常", menuKey: "night" },
+  { id: "p09",    nickname: "苏蔓",   roleLine: "精算通勤 · 财务",   keywords: "低糖 家常午餐",    emoji: "👩🏻‍💻", picking: false, bg: "#F5EFE4", group: "职场日常", menuKey: "fit" },
+  { id: "p10",    nickname: "叶星遥", roleLine: "远程办公 · 编辑",   keywords: "居家咖啡 轻食",    emoji: "🧑🏻‍🎤", picking: true,  bg: "#F4ECE4", group: "职场日常", menuKey: "white" },
+  { id: "p13",    nickname: "白露",   roleLine: "元气晨跑 · 教师",   keywords: "晨跑 酸奶碗",      emoji: "🥣",   picking: false, bg: "#ECF3E8", group: "活力生活", menuKey: "energy" },
+  { id: "p14",    nickname: "江屿",   roleLine: "户外探索 · 摄影",   keywords: "徒步 能量饭",      emoji: "🧗🏻",   picking: true,  bg: "#E9F0E7", group: "活力生活", menuKey: "energy" },
+  { id: "p15",    nickname: "夏禾",   roleLine: "骑行通勤 · 运营",   keywords: "高蛋白 便携餐",    emoji: "🚴🏻‍♀️", picking: false, bg: "#F4EFE2", group: "活力生活", menuKey: "fit" },
+  { id: "p17",    nickname: "林小满", roleLine: "轻盈生活 · 插画",   keywords: "沙拉 牛油果",      emoji: "🥑",   picking: true,  bg: "#EBF3E8", group: "活力生活", menuKey: "fit" },
+  { id: "p19",    nickname: "温以宁", roleLine: "瑜伽日常 · 教练",   keywords: "谷物碗 轻食",      emoji: "🧘🏻‍♀️", picking: true,  bg: "#F1EAF3", group: "活力生活", menuKey: "fit" },
+  { id: "p20",    nickname: "秦朗",   roleLine: "午休快走 · 产品",   keywords: "冰美式 快手餐",    emoji: "🚶🏻‍♂️", picking: false, bg: "#E8F1EE", group: "活力生活", menuKey: "white" },
+  { id: "p22",    nickname: "顾南星", roleLine: "夜猫设计 · 美术",   keywords: "深夜面食 夜宵",    emoji: "🌙",   picking: true,  bg: "#ECEEF5", group: "深夜食堂", menuKey: "night" },
+  { id: "p23",    nickname: "周既白", roleLine: "晚班医护 · 护士",   keywords: "夜班便当 热饮",    emoji: "🩺",   picking: true,  bg: "#E8F1F0", group: "深夜食堂", menuKey: "night" },
+  { id: "p24",    nickname: "孟然",   roleLine: "夜间剪辑 · 视频",   keywords: "咖啡 简餐 外卖",   emoji: "🎧",   picking: false, bg: "#F0ECF4", group: "深夜食堂", menuKey: "night" },
+  { id: "p26",    nickname: "许墨",   roleLine: "深夜码字 · 作者",   keywords: "奶茶 甜点 汤面",   emoji: "✍🏻",   picking: true,  bg: "#F4ECE5", group: "深夜食堂", menuKey: "night" },
+  { id: "p31",    nickname: "叶知秋", roleLine: "清爽饮食 · 主理",   keywords: "谷物碗 时蔬",      emoji: "🥦",   picking: true,  bg: "#EAF2E8", group: "自律饮食", menuKey: "fit" },
+  { id: "p32",    nickname: "沈嘉禾", roleLine: "蛋白控 · 教练",     keywords: "鸡胸肉 牛肉饭",    emoji: "🥚",   picking: false, bg: "#EFF2E6", group: "自律饮食", menuKey: "fit" },
+  { id: "p37",    nickname: "苏见微", roleLine: "早餐研究 · 咖啡师", keywords: "手冲 贝果 吐司",   emoji: "🥯",   picking: false, bg: "#F5ECE3", group: "自律饮食", menuKey: "white" },
+  { id: "p38",    nickname: "谢临川", roleLine: "规律三餐 · 建筑师", keywords: "家常菜 汤面",      emoji: "🍲",   picking: false, bg: "#ECEFE7", group: "自律饮食", menuKey: "energy" }
+];
+
+const PERSONA_DAYS = [
+  { key: "today", label: "今天" },
+  { key: "d1",    label: "昨天" },
+  { key: "d2",    label: "前天" },
+  { key: "d3",    label: "大前天" },
+  { key: "d4",    label: "11.22" }
+];
+
+const PERSONA_MENUS = {
+  white: {
+    today: [["早餐","08:20","火腿芝士可颂","bread","done"],["午餐","12:16","照烧鸡肉饭","bento","done"],["下午茶","15:30","正在挑选下午茶","coffee","pending"],["晚餐","19:10","尚未开始","noodle","future"]],
+    d1:    [["早餐","08:35","浆果酸奶碗","yogurt","done"],["午餐","12:28","番茄肥牛饭","rice","done"],["下午茶","15:42","冰美式","coffee","done"],["晚餐","19:26","菌菇鸡汤面","noodle","done"]],
+    d2:    [["早餐","08:10","全麦鸡蛋三明治","sandwich","done"],["午餐","12:05","照烧鸡腿饭","bento","done"],["下午茶","16:02","生椰拿铁","coffee","done"],["晚餐","19:40","牛肉汤面","noodle","done"]],
+    d3:    [["早餐","08:45","黄油可颂","bread","done"],["午餐","12:32","牛肉能量碗","salad","done"],["下午茶","15:18","少糖奶茶","tea","done"],["晚餐","19:12","番茄滑蛋饭","rice","done"]],
+    d4:    [["早餐","08:30","火腿可颂","bread","done"],["午餐","12:20","香煎鸡排便当","bento","done"],["下午茶","15:50","燕麦拿铁","coffee","done"],["晚餐","19:05","焦糖布丁","dessert","done"]]
+  },
+  energy: {
+    today: [["早餐","07:10","鸡蛋全麦吐司","bread","done"],["午餐","12:05","鸡胸肉藜麦碗","salad","done"],["下午茶","15:20","正在挑选补给","yogurt","pending"],["晚餐","18:50","尚未开始","bento","future"]],
+    d1:    [["早餐","07:05","浆果酸奶碗","yogurt","done"],["午餐","12:10","牛肉能量碗","salad","done"],["下午茶","15:05","无糖拿铁","coffee","done"],["晚餐","19:00","照烧鸡腿饭","bento","done"]],
+    d2:    [["早餐","07:20","全麦三明治","sandwich","done"],["午餐","12:00","鸡胸肉藜麦饭","salad","done"],["下午茶","15:30","酸奶水果杯","yogurt","done"],["晚餐","18:55","清蒸鱼便当","bento","done"]],
+    d3:    [["早餐","06:55","燕麦酸奶碗","yogurt","done"],["午餐","12:18","牛肉蔬菜碗","salad","done"],["下午茶","15:10","冰美式","coffee","done"],["晚餐","18:45","番茄鸡蛋饭","rice","done"]],
+    d4:    [["早餐","07:15","鸡蛋吐司","bread","done"],["午餐","12:15","藜麦鸡肉碗","salad","done"],["下午茶","15:00","酸奶碗","yogurt","done"],["晚餐","18:40","香煎鸡排饭","bento","done"]]
+  },
+  night: {
+    today: [["早餐","09:10","冰美式配吐司","sandwich","done"],["午餐","12:50","照烧鸡肉饭","bento","done"],["下午茶","16:30","正在找一杯咖啡","coffee","pending"],["晚餐","20:10","尚未开始","noodle","future"]],
+    d1:    [["早餐","09:30","拿铁配可颂","coffee","done"],["午餐","13:05","招牌牛肉堡","burger","done"],["晚餐","20:35","烤肉拌饭","rice","done"],["夜宵","23:20","黄金脆薯","fries","done"]],
+    d2:    [["早餐","09:00","培根蛋三明治","sandwich","done"],["午餐","12:45","黄焖鸡米饭","rice","done"],["晚餐","20:10","酸汤肥牛面","noodle","done"],["夜宵","22:50","少糖奶茶","tea","done"]],
+    d3:    [["早餐","09:20","大杯冰美式","coffee","done"],["午餐","13:10","芝士牛肉堡","burger","done"],["晚餐","20:40","牛肉汤面","noodle","done"],["夜宵","23:30","焦糖布丁","dessert","done"]],
+    d4:    [["早餐","09:15","火腿吐司","bread","done"],["午餐","12:55","照烧鸡肉便当","bento","done"],["晚餐","20:20","番茄牛腩面","noodle","done"],["夜宵","23:05","脆薯条","fries","done"]]
+  },
+  fit: {
+    today: [["早餐","07:30","全麦鸡蛋吐司","bread","done"],["午餐","12:20","鸡胸肉轻食碗","salad","done"],["下午茶","15:40","正在挑选补给","yogurt","pending"],["晚餐","19:00","尚未开始","bento","future"]],
+    d1:    [["早餐","07:20","希腊酸奶碗","yogurt","done"],["午餐","12:15","三文鱼便当","bento","done"],["下午茶","15:30","冰美式","coffee","done"],["晚餐","18:55","鸡胸肉蔬菜碗","salad","done"]],
+    d2:    [["早餐","07:40","牛油果三明治","sandwich","done"],["午餐","12:10","鸡胸肉轻食碗","salad","done"],["下午茶","15:15","无糖冷萃","coffee","done"],["晚餐","19:05","健康便当","bento","done"]],
+    d3:    [["早餐","07:10","浆果酸奶杯","yogurt","done"],["午餐","12:00","牛肉藜麦碗","salad","done"],["下午茶","15:25","冰美式","coffee","done"],["晚餐","18:50","轻食能量碗","salad","done"]],
+    d4:    [["早餐","07:35","全麦三明治","sandwich","done"],["午餐","12:25","三文鱼糙米饭","bento","done"],["下午茶","15:40","酸奶碗","yogurt","done"],["晚餐","18:45","轻食蔬菜碗","salad","done"]]
+  }
+};
+
+
+/* =========================================================
+   3. Application State
+   ========================================================= */
+const now = new Date();
+const todayKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+
+const state = {
+  tab: "saving",
+  following: ["white", "energy", "night", "fit"],
+  claimedOffers: [],
+  lifeFilter: "全部",
+  lifeQuery: "",
+  selectedDate: "11月26日",
+  mealFilter: "全部",
+  records: INITIAL_RECORDS.map(r => ({ ...r })),
+  couponCount: 18,
+  useCount: 12,
+  expected: 86.5,
+  activeSheet: null,
+  wxTargetPlatform: null
+};
+
+/* =========================================================
+   4. Utilities
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const money = n => Number(n || 0).toFixed(2);
+const shortMoney = n => money(n).replace(/\.00$/, "");
+
+function dateISO(dateText) {
+  const m = (dateText || "").match(/(\d+)月(\d+)日/);
+  return m ? `2026-${String(Number(m[1])).padStart(2,"0")}-${String(Number(m[2])).padStart(2,"0")}` : "";
+}
+
+function dayLabel(d) {
+  if (d === 26) return "今天";
+  if (d === 25) return "昨天";
+  return ["周日","周一","周二","周三","周四","周五","周六"][new Date(2026, 10, d).getDay()];
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const old = $(".toast");
+  if (old) old.remove();
+  clearTimeout(toastTimer);
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  $(".phone").appendChild(el);
+  toastTimer = setTimeout(() => el.remove(), 2000);
+}
+
+/* =========================================================
+   5. TAB 1 · 生活图鉴 (Mount + Partial DOM Updates)
+   ========================================================= */
+function renderCouponGridHTML() {
+  return OFFERS.map((o, i) => `
+    <button class="coupon-tile" data-offer="${i}">
+      ${foodSticker(o.sticker, 44)}
+      <span class="coupon-name">${o.name}</span>
+    </button>
+  `).join("");
+}
+
+function renderFollowStripHTML() {
+  const list = state.following.map(id => PEOPLE.find(p => p.id === id)).filter(Boolean);
+  if (!list.length) {
+    return `<div class="follow-empty-card">还没有订阅生活主角，点击下方卡片去认识一下</div>`;
+  }
+  return `<div class="follow-strip">
+    ${list.map(p => `
+      <button class="follow-avatar-btn" data-open-person="${p.id}">
+        <span class="follow-circle" style="background:${p.bg}">
+          ${p.emoji}
+          ${p.picking ? '<span class="follow-dot"></span>' : ""}
+        </span>
+        <span class="follow-name">${p.nickname}</span>
+      </button>
+    `).join("")}
+  </div>`;
+}
+
+function renderPersonaGridHTML() {
+  const q = state.lifeQuery.trim().toLowerCase();
+  const list = PEOPLE.filter(p => {
+    const matchGroup = state.lifeFilter === "全部" || p.group === state.lifeFilter;
+    const matchQuery = !q || `${p.nickname} ${p.roleLine} ${p.keywords} ${p.group}`.toLowerCase().includes(q);
+    return matchGroup && matchQuery;
+  });
+  if (!list.length) {
+    return `<div class="empty-state" style="grid-column:1 / -1">没有找到匹配的生活主角</div>`;
+  }
+  return list.map(p => `
+    <button class="persona-card card" data-open-person="${p.id}">
+      <div class="persona-art" style="background:${p.bg}">
+        <span class="persona-status ${p.picking ? "" : "done"}"><i></i>${p.picking ? "选餐中" : "已更新"}</span>
+        ${p.emoji}
+      </div>
+      <div class="persona-nick">${p.nickname}</div>
+      <div class="persona-role">${p.roleLine}</div>
+    </button>
+  `).join("");
+}
+
+/* =========================================================
+   6. TAB 2 · 省钱图鉴 (Mount + Partial DOM Updates)
+   ========================================================= */
+function renderSavingHeroHTML(animate = false) {
+  return `
+    <div class="saving-label-row">
+      <span class="saving-label">本月预计优惠</span>
+      <button class="help-btn" data-open-rule aria-label="估算说明">?</button>
+    </div>
+    <div class="saving-amount nums"><span>¥</span>${money(state.expected)}</div>
+    <div class="saving-pills">
+      <span class="quiet-pill nums ${animate ? "bump" : ""}">领券 ${state.couponCount}</span>
+      <span class="quiet-pill sage nums ${animate ? "bump" : ""}">使用 ${state.useCount}</span>
+    </div>
+    <div class="cat-coffee-corner">${catCoffeeSVG()}</div>
+  `;
+}
+
+
+function renderStickerCalendarHTML() {
+  const byDay = {};
+  state.records.forEach(r => {
+    const n = Number((r.date.match(/(\d+)日/) || [])[1]);
+    if (n) (byDay[n] ||= []).push(r);
+  });
+
+  let cells = Array.from({ length: 6 }, () => '<span class="cal-blank"></span>').join("");
+  for (let d = 1; d <= 30; d++) {
+    const items = byDay[d] || [];
+    const dateStr = `11月${d}日`;
+    const isToday = d === 26;
+    const isSel = state.selectedDate === dateStr;
+    const cls = ["cal-cell", items.length ? "has-sticker" : "", isToday ? "today" : "", isSel ? "selected" : ""].filter(Boolean).join(" ");
+    const highlight = items[0];
+    cells += `
+      <button class="${cls}" data-select-date="${dateStr}">
+        <span class="cal-sticker-slot">
+          ${highlight ? foodSticker(highlight.sticker, 34) : '<span class="cal-empty-dot"></span>'}
+          ${items.length > 1 ? `<span class="cal-more-badge nums">+${items.length - 1}</span>` : ""}
+        </span>
+        <span class="cal-num nums">${d}</span>
+      </button>
+    `;
+  }
+
+  return `
+    <div class="cal-top">
+      <span class="cal-month nums">2026年 11月</span>
+      <div class="cal-top-actions">
+        ${state.selectedDate !== "11月26日" ? '<button class="quiet-link" data-jump-today>回到今天</button>' : ""}
+
+      </div>
+    </div>
+    <div class="cal-week">${["一","二","三","四","五","六","日"].map(w => `<span>${w}</span>`).join("")}</div>
+    <div class="cal-grid">${cells}</div>
+  `;
+}
+
+function renderRecordsBlockHTML() {
+  let rows = state.selectedDate
+    ? state.records.filter(r => r.date === state.selectedDate)
+    : state.records.slice();
+  if (state.mealFilter !== "全部") rows = rows.filter(r => r.meal === state.mealFilter);
+  rows.sort((a, b) => dateISO(b.date).localeCompare(dateISO(a.date)) || b.time.localeCompare(a.time));
+
+  const groups = {};
+  rows.forEach(r => {
+    const key = `${r.day} · ${r.date}`;
+    (groups[key] ||= []).push(r);
+  });
+
+  const meals = ["全部", "早餐", "午餐", "下午茶", "晚餐"];
+  const listHTML = rows.length
+    ? Object.entries(groups).map(([k, items]) => `
+        ${!state.selectedDate ? `<div class="date-subhead nums">${k}</div>` : ""}
+        <div class="card records-list-card" style="margin-bottom:10px">
+          ${items.map(r => `
+            <div class="record-row">
+              <div class="coaster">${foodSticker(r.sticker, 32)}</div>
+              <div class="record-main">
+                <div class="record-name">${r.name}</div>
+                <div class="record-meta nums">${r.meal} · ${r.source} · ${r.time}</div>
+              </div>
+              <div class="record-right">
+                <div class="record-price nums">¥${money(r.amount)}</div>
+                ${r.save > 0 ? `<span class="record-save nums">-¥${shortMoney(r.save)}</span>` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("")
+    : `<div class="empty-state">这一天还没有吃喝记录</div>`;
+
+  return `
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <h3 class="nums">${state.selectedDate || "全部记录"}</h3>
+        <span class="sec-count nums">${rows.length} 笔</span>
+      </div>
+      </div>
+    <div class="chip-row" style="padding:0 0 10px">
+      ${meals.map(m => `<button class="chip ${state.mealFilter === m ? "active" : ""}" data-meal-filter="${m}">${m}</button>`).join("")}
+    </div>
+    ${listHTML}
+  `;
+}
+
+function renderSavingsStripHTML() {
+  const used = state.records.filter(r => r.save > 0).slice(0, 8);
+  const cnt = $("#usedCount");
+  if (cnt) cnt.textContent = used.length;
+  if (!used.length) return `<div class="empty-state" style="width:100%">暂无优惠使用记录</div>`;
+  return used.map(r => `
+    <button class="saving-tile" data-open-used="${r.id}">
+      <div class="tile-coaster">
+        ${foodSticker(r.sticker, 46)}
+        <span class="tile-save-pill nums">省 ¥${shortMoney(r.save)}</span>
+      </div>
+      <div class="tile-name">${r.name}</div>
+      <div class="tile-meal">${r.meal} · ${r.source}</div>
+    </button>
+  `).join("");
+}
+
+
+function mountSavingTab() {
+  const usedCount = state.records.filter(r => r.save > 0).length;
+  $("#scroll-saving").innerHTML = `
+    <section class="saving-hero card" id="savingHero">${renderSavingHeroHTML(false)}</section>
+
+    <section class="feature-pair">
+      <div class="feature-slot">
+        <button class="feature-card journal" data-open-report>
+          <div class="feature-top">
+            <h4>账单小票</h4>
+            <p>本月吃喝凭证</p>
+          </div>
+          <div class="feature-bottom">
+            <span class="feature-arrow">展开 ›</span>
+            <span class="feature-icon-box">${journalIconSVG()}</span>
+          </div>
+        </button>
+      </div>
+      <div class="feature-slot" id="mysteryWrap">${renderMysteryCardHTML()}</div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <h3>近期优惠使用</h3>
+        </div>
+        <button class="pill-action" data-go="c-bill-month">全部 ›</button>
+        </div>
+      <div class="savings-strip" id="savingsStrip">${renderSavingsStripHTML()}</div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <h3>我的吃喝日历</h3>
+      </div>
+      <div class="card calendar-card" id="calCard">${renderStickerCalendarHTML()}</div>
+    </section>
+
+    <section class="section" id="recordsBlock">${renderRecordsBlockHTML()}</section>
+
+  `;
+}
+
+function updateSavingHeroLocal(animate = false) {
+  const el = $("#savingHero");
+  if (el) el.innerHTML = renderSavingHeroHTML(animate);
+}
+
+function updateCalAndRecordsLocal() {
+  const cal = $("#calCard");
+  const rec = $("#recordsBlock");
+  if (cal) cal.innerHTML = renderStickerCalendarHTML();
+  if (rec) rec.innerHTML = renderRecordsBlockHTML();
+}
+
+/* =========================================================
+   7. Bottom Sheet Engine & All Drawers
+   ========================================================= */
+function openSheet({ title, body = "", foot = "", meta = null }) {
+  state.activeSheet = meta;
+  $("#sheetTitle").textContent = title;
+  $("#sheetBody").innerHTML = body;
+  $("#sheetFoot").innerHTML = foot;
+  $("#sheetBody").scrollTop = 0;
+  const ov = $("#sheetOverlay");
+  ov.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => ov.classList.add("open"));
+}
+
+function closeSheet() {
+  const ov = $("#sheetOverlay");
+  ov.classList.remove("open");
+  ov.setAttribute("aria-hidden", "true");
+  state.activeSheet = null;
+}
+
+function openOfferSheet(idx) {
+  const o = OFFERS[idx];
+  if (!o) return;
+  const claimed = state.claimedOffers.includes(o.id);
+  openSheet({
+    title: o.name,
+    body: `
+      <div style="text-align:center;padding:10px 0 6px">
+        <div style="margin-bottom:14px">${foodSticker(o.sticker, 72)}</div>
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:14px">
+          <span class="quiet-pill">${o.platform}</span>
+          <span class="quiet-pill sage nums">预设省 ¥${o.save}</span>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-2);line-height:1.65;margin:0">
+          领取仅增加领券次数，实际使用后将按预设金额计入本月预计优惠。
+        </p>
+      </div>
+    `,
+    foot: `<button class="btn-primary ${claimed ? "subscribed" : "accent"}" data-claim-offer="${o.id}">${claimed ? "✓ 已领取 · 再领一张" : "立即领取"}</button>`,
+    meta: { type: "offer", id: o.id }
+  });
+}
+
+function openRuleSheet() {
+  openSheet({
+    title: "预计优惠说明",
+    body: `
+      <div style="padding:4px 0">
+        <p style="font-size:13.5px;line-height:1.7;color:var(--ink);margin:0 0 10px">
+          <strong>预计优惠 = 优惠使用次数 × 单次预设金额</strong>
+        </p>
+        <p style="font-size:12.5px;line-height:1.7;color:var(--ink-2);margin:0">
+          领券不会直接增加金额，记录实际使用后才会估算计入。该数字仅作个人日常回顾参考，不代表真实支付差额。
+        </p>
+      </div>
+    `,
+    foot: `<button class="btn-primary" data-close-sheet>知道了</button>`,
+    meta: { type: "rule" }
+  });
+}
+
+function openFollowingSheet() {
+  const list = state.following.map(id => PEOPLE.find(p => p.id === id)).filter(Boolean);
+  openSheet({
+    title: `我的订阅 (${list.length})`,
+    body: list.length
+      ? list.map(p => `
+          <div class="manage-row">
+            <button class="manage-btn" data-open-person="${p.id}">
+              <span class="manage-ava" style="background:${p.bg}">${p.emoji}</span>
+              <div>
+                <div style="font-size:14px;font-weight:600">${p.nickname}</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${p.roleLine}</div>
+              </div>
+            </button>
+            <button class="pill-action" data-unfollow="${p.id}">取消订阅</button>
+          </div>
+        `).join("")
+      : `<div class="empty-state">还没有订阅任何生活主角</div>`,
+    foot: `<button class="btn-secondary" data-close-sheet>完成</button>`,
+    meta: { type: "following" }
+  });
+}
+
+function renderPersonaTimelineHTML(p, dayKey) {
+  const menus = PERSONA_MENUS[p.id] || PERSONA_MENUS[p.menuKey] || PERSONA_MENUS.white;
+  const rows = menus[dayKey] || menus.today;
+  return `<div class="timeline">
+    ${rows.map(([meal, time, name, sticker, status]) => `
+      <div class="t-item ${status}">
+        <div class="coaster">${foodSticker(sticker, 30)}</div>
+        <div style="min-width:0">
+          <div class="t-title">${name}</div>
+          <div class="t-sub nums">${meal} · ${time}</div>
+        </div>
+        ${status === "done"
+          ? `<button class="copy-btn" data-copy-term="${name}">复制搜索词</button>`
+          : status === "pending"
+            ? `<span class="t-state">选餐中</span>`
+            : `<span class="t-state">未开始</span>`}
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+function openPersonSheet(id, dayKey = "today") {
+  const p = PEOPLE.find(x => x.id === id);
+  if (!p) return;
+  const isSub = state.following.includes(id);
+  openSheet({
+    title: "每日轨迹",
+    body: `
+      <div class="p-profile">
+        <div class="p-portrait" style="background:${p.bg}">${p.emoji}</div>
+        <div class="p-meta">
+          <h4>${p.nickname}</h4>
+          <p>${p.roleLine}</p>
+          <span class="live-pulse"><i></i>今日轨迹更新中</span>
+        </div>
+      </div>
+      <div class="day-tabs" id="personaDayTabs">
+        ${PERSONA_DAYS.map(d => `<button class="day-tab ${d.key === dayKey ? "active" : ""}" data-p-day="${d.key}">${d.label}</button>`).join("")}
+      </div>
+      <div id="personaTimelineWrap">${renderPersonaTimelineHTML(p, dayKey)}</div>
+    `,
+    foot: `<button class="btn-primary ${isSub ? "subscribed" : ""}" data-toggle-sub="${p.id}">${isSub ? "✓ 已订阅" : "＋ 订阅 TA"}</button>`,
+    meta: { type: "person", id, dayKey }
+  });
+}
+
+function switchPersonaDayLocal(dayKey) {
+  if (!state.activeSheet || state.activeSheet.type !== "person") return;
+  const p = PEOPLE.find(x => x.id === state.activeSheet.id);
+  if (!p) return;
+  state.activeSheet.dayKey = dayKey;
+  document.querySelectorAll("#personaDayTabs .day-tab").forEach(b => {
+    b.classList.toggle("active", b.dataset.pDay === dayKey);
+  });
+  const wrap = $("#personaTimelineWrap");
+  if (wrap) wrap.innerHTML = renderPersonaTimelineHTML(p, dayKey);
+}
+
+function journalBarcodeSVG() {
+  const bars = [2,1,3,1,1,2,3,1,2,1,1,3,2,1,2,2,1,3,1,2,1,1,2,3,1,2,1,2];
+  let x = 0;
+  const rects = bars.map((w, i) => {
+    const r = i % 2 === 0 ? `<rect x="${x}" y="0" width="${w * 2}" height="28" fill="#262422"/>` : "";
+    x += w * 2 + 1.5;
+    return r;
+  }).join("");
+  return `<svg viewBox="0 0 ${Math.ceil(x)} 28" width="100%" height="26" preserveAspectRatio="none" aria-hidden="true">${rects}</svg>`;
+}
+
+function buildAiInsightHTML(records) {
+  const totalAmt = records.reduce((s, r) => s + Number(r.amount || 0), 0);
+  const totalSave = records.reduce((s, r) => s + Number(r.save || 0), 0);
+  const usedCount = records.filter(r => Number(r.save || 0) > 0).length;
+
+  const catMap = {};
+  records.forEach(r => {
+    const key = r.category || "其他";
+    catMap[key] = (catMap[key] || 0) + Number(r.amount || 0);
+  });
+  const detailCats = ["面食", "轻食", "咖啡"];
+  const catRows = detailCats.map(name => [name, catMap[name] || 0]);
+  const topCat = catRows.slice().sort((a, b) => b[1] - a[1])[0][0] || "日常";
+
+  const mealMap = {};
+  records.forEach(r => {
+    mealMap[r.meal] = (mealMap[r.meal] || 0) + 1;
+  });
+  const topMealEntry = Object.entries(mealMap).sort((a, b) => b[1] - a[1])[0];
+  const topMeal = topMealEntry ? topMealEntry[0] : "三餐";
+
+  const poemMap = {
+    "咖啡": [
+      "午后的风裹着食物的香气",
+      "细碎的热量漫过胸腔",
+      "甜与咸在味蕾上轻轻碰撞",
+      "这一天的满足都藏在烟火里"
+    ],
+    "茶饮": [
+      "午后的风裹着食物的香气",
+      "细碎的热量漫过胸腔",
+      "甜与咸在味蕾上轻轻碰撞",
+      "这一天的满足都藏在烟火里"
+    ],
+    "轻食": [
+      "把轻盈放进日常的三餐",
+      "一口清爽，一口踏实",
+      "忙碌被慢慢嚼碎咽下",
+      "好好吃饭，就是温柔的自律"
+    ],
+    "面食": [
+      "热气从碗沿慢慢升起来",
+      "把一天的疲惫轻轻按住",
+      "熟悉的味道落进胃里",
+      "踏实感，有时候只需要一碗面"
+    ],
+    "正餐": [
+      "米饭与热菜在盘中相遇",
+      "认真吃一顿，是生活的底气",
+      "把奔波搁在餐桌之外",
+      "今天也被好好喂饱了"
+    ],
+    "简餐": [
+      "不必隆重的那一餐",
+      "也值得被认真对待",
+      "简单的味道落在胃里",
+      "日子就这样稳稳往前"
+    ],
+    "甜点": [
+      "一点甜，落在疲惫的缝隙里",
+      "像给今天盖了枚小印章",
+      "甜与咸在味蕾上轻轻碰撞",
+      "这一天的满足都藏在烟火里"
+    ],
+    "早餐": [
+      "清晨的第一口被好好接住",
+      "热气和光一起落进碗里",
+      "一天从从容容地开始",
+      "好好吃饭，是最小的温柔"
+    ],
+    "其他": [
+      "午后的风裹着食物的香气",
+      "细碎的热量漫过胸腔",
+      "甜与咸在味蕾上轻轻碰撞",
+      "这一天的满足都藏在烟火里"
+    ]
+  };
+  const poem = poemMap[topCat] || poemMap["其他"];
+
+  const verdictMap = {
+    "午餐": "午餐最舍得，下午茶最会盘算。你不是不省钱，是只在值得的时候出手。",
+    "下午茶": "下午茶出现得最勤。那一杯，像是给忙碌日常留的短暂停键。",
+    "晚餐": "晚餐落在一天的最后，热汤与主食把疲惫轻轻按住。",
+    "早餐": "早餐稳稳出现，你把一天的第一口气照顾得很好。"
+  };
+  const verdict = verdictMap[topMeal] || `全部 ${records.length} 笔里，${usedCount} 笔用上了优惠，省下的都是实打实的小确幸。`;
+
+  const stampMap = {
+    "咖啡": "慢慢<br>来",
+    "茶饮": "慢慢<br>来",
+    "轻食": "轻盈<br>一点",
+    "面食": "热乎<br>刚好",
+    "甜点": "微甜<br>加分"
+  };
+  const stamp = stampMap[topCat] || "认真<br>干饭";
+
+  const rowsHTML = records.map(r => {
+    const shortDate = r.date.replace("月", ".").replace("日", "");
+    return `
+      <div class="ai-line">
+        <span class="ai-dot"></span>
+        <span class="ai-line-name">${shortDate} ${r.name}</span>
+        <b class="nums">¥${money(r.amount)}</b>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <section class="ai-stage" aria-label="AI 智能分析">
+      <div class="ai-receipt">
+        <span class="ai-notch ai-notch-left"></span>
+        <span class="ai-notch ai-notch-right"></span>
+        <div class="ai-eyebrow">请查收你的吃喝智能分析</div>
+        <div class="ai-cloud"><span>KEEP YOUR MOMENTS</span></div>
+        <h4 class="ai-title">本月账单</h4>
+        <p class="ai-subtitle">AI 读完了你全部 ${records.length} 笔吃喝</p>
+        <div class="ai-dash"></div>
+        <div class="ai-meta"><span>记录人：你</span><span>生成时间：2026-11-26 09:45</span></div>
+        <div class="ai-meta"><span>流水号：FM-${String(records.length).padStart(2, "0")}-${usedCount}</span><span>收银员：饭小喵</span></div>
+        <div class="ai-dash"></div>
+        <div class="ai-line-head"><span>订单明细</span><span>金额</span></div>
+        ${rowsHTML}
+        <div class="ai-dash"></div>
+        <div class="ai-total-row"><span>记录笔数</span><b class="nums">${records.length} 笔</b></div>
+        <div class="ai-total-row highlight"><span>消费总计</span><b class="nums">¥${money(totalAmt)}</b></div>
+        <div class="ai-dash"></div>
+        <p class="ai-verdict">我翻了翻记录：${verdict}</p>
+        <div class="ai-poem">${poem.map(line => `<span>${line}</span>`).join("")}</div>
+        <div class="ai-foot">
+          <span class="ai-code nums">MEOW-AI-20261126</span>
+          <span class="ai-stamp">${stamp}</span>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function openReportSheet() {
+  const records = state.records;
+  openSheet({
+    title: "账单小票",
+    body: `${buildAiInsightHTML(records)}`,
+    foot: `<button class="btn-primary save-image" data-print-now>保存图片</button>`,
+    meta: { type: "report" }
+  });
+}
+
+
+
+
+
+function openUsedDetailSheet(id) {
+  const r = state.records.find(x => String(x.id) === String(id));
+  if (!r) return;
+  openSheet({
+    title: "优惠使用详情",
+    body: `
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <div class="coaster" style="width:54px;height:54px">${foodSticker(r.sticker, 40)}</div>
+        <div>
+          <div style="font-size:15px;font-weight:700">${r.name}</div>
+          <div class="nums" style="font-size:12px;color:var(--muted);margin-top:3px">${r.date} · ${r.meal} · ${r.time}</div>
+        </div>
+      </div>
+      <div style="padding:14px 16px;border-radius:16px;background:var(--canvas)">
+        <div class="rc-line"><span>订单来源</span><b>${r.source}</b></div>
+        <div class="rc-line"><span>实付金额</span><b class="nums">¥${money(r.amount)}</b></div>
+        <div class="rc-line save"><span>本次预计优惠</span><b class="nums">-¥${money(r.save)}</b></div>
+      </div>
+    `,
+    foot: `<button class="btn-secondary" data-close-sheet>关闭</button>`,
+    meta: { type: "used" }
+  });
+}
+
+
+
+/* =========================================================
+   8. Clipboard Helper & Two-Step Search Modals
+   ========================================================= */
+function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  let ok = false;
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none";
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+
+function openCopyModal(term) {
+  copyToClipboard(term);
+  const termEl = $("#copyModalTerm");
+  if (termEl) termEl.textContent = term;
+  const ov = $("#copyModalOverlay");
+  if (!ov) return;
+  ov.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => ov.classList.add("open"));
+}
+
+function closeCopyModal() {
+  const ov = $("#copyModalOverlay");
+  if (!ov) return;
+  ov.classList.remove("open");
+  ov.setAttribute("aria-hidden", "true");
+}
+
+function openWxModal(platform) {
+  closeCopyModal();
+  state.wxTargetPlatform = platform;
+  const textEl = $("#wxModalText");
+  if (textEl) {
+    textEl.textContent = platform === "meituan"
+      ? "即将打开“美团丨外卖团购特价美食酒店电影”小程序"
+      : "即将打开“饿了么丨外卖美食超市生鲜”小程序";
+  }
+  const ov = $("#wxModalOverlay");
+  if (!ov) return;
+  ov.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => ov.classList.add("open"));
+}
+
+function closeWxModal() {
+  const ov = $("#wxModalOverlay");
+  if (!ov) return;
+  ov.classList.remove("open");
+  ov.setAttribute("aria-hidden", "true");
+}
+
+/* =========================================================
+   9. Global Event Delegation (Zero Scroll-Jump)
+   ========================================================= */
+document.addEventListener("click", e => {
+  const t = e.target;
+
+  // Close sheet
+  if (t.id === "sheetOverlay" || t.closest("[data-close-sheet]")) {
+    closeSheet();
+    return;
+  }
+
+  // Step 1 Copy Modal controls
+  if (t.id === "copyModalOverlay" || t.closest("[data-close-copy-modal]")) {
+    closeCopyModal();
+    return;
+  }
+
+  const goPlat = t.closest("[data-go-platform]");
+  if (goPlat) {
+    openWxModal(goPlat.dataset.goPlatform);
+    return;
+  }
+
+  // Step 2 WeChat Native Modal controls
+  if (t.id === "wxModalOverlay" || t.closest("[data-wx-cancel]")) {
+    closeWxModal();
+    return;
+  }
+
+  if (t.closest("[data-wx-allow]")) {
+    const plat = state.wxTargetPlatform;
+    closeWxModal();
+    toast(plat === "meituan" ? "正在打开美团小程序…" : "正在打开饿了么小程序…");
+    return;
+  }
+
+  // Coupon tiles & claim
+  const offerBtn = t.closest("[data-offer]");
+  if (offerBtn) {
+    openOfferSheet(Number(offerBtn.dataset.offer));
+    return;
+  }
+
+  const claimBtn = t.closest("[data-claim-offer]");
+  if (claimBtn) {
+    const id = claimBtn.dataset.claimOffer;
+    if (!state.claimedOffers.includes(id)) state.claimedOffers.push(id);
+    state.couponCount += 1;
+    updateCouponGridLocal();
+    updateSavingHeroLocal(true);
+    closeSheet();
+    toast("已领取，领券次数 +1");
+    return;
+  }
+
+  // Life Atlas search & filters
+  const grp = t.closest("[data-life-group]");
+  if (grp) {
+    state.lifeFilter = grp.dataset.lifeGroup;
+    updateLifeGridLocal();
+    return;
+  }
+
+  if (t.closest("#lifeSearchClear")) {
+    state.lifeQuery = "";
+    const inp = $("#lifeSearch");
+    if (inp) { inp.value = ""; inp.focus(); }
+    updateLifeGridLocal();
+    return;
+  }
+
+  // Following & Persona drawer
+  if (t.closest("[data-open-following]")) { openFollowingSheet(); return; }
+
+  const unfollow = t.closest("[data-unfollow]");
+  if (unfollow) {
+    state.following = state.following.filter(x => x !== unfollow.dataset.unfollow);
+    updateFollowStripLocal();
+    openFollowingSheet();
+    toast("已取消订阅");
+    return;
+  }
+
+  const person = t.closest("[data-open-person]");
+  if (person) { openPersonSheet(person.dataset.openPerson); return; }
+
+  const pDay = t.closest("[data-p-day]");
+  if (pDay) { switchPersonaDayLocal(pDay.dataset.pDay); return; }
+
+  const copyBtn = t.closest("[data-copy-term]");
+  if (copyBtn) { openCopyModal(copyBtn.dataset.copyTerm); return; }
+
+  const subBtn = t.closest("[data-toggle-sub]");
+  if (subBtn) {
+    const id = subBtn.dataset.toggleSub;
+    if (state.following.includes(id)) {
+      state.following = state.following.filter(x => x !== id);
+      subBtn.classList.remove("subscribed");
+      subBtn.textContent = "＋ 订阅 TA";
+      toast("已取消订阅");
+    } else {
+      state.following.unshift(id);
+      subBtn.classList.add("subscribed");
+      subBtn.textContent = "✓ 已订阅";
+      toast("已订阅，动态已加入顶部追更栏");
+    }
+    updateFollowStripLocal();
+    return;
+  }
+
+  // Saving Atlas sheets & actions
+  if (t.closest("[data-open-rule]")) { openRuleSheet(); return; }
+  if (t.closest("[data-open-report]")) { openReportSheet(); return; }
+
+  const usedTile = t.closest("[data-open-used]");
+  if (usedTile) { openUsedDetailSheet(usedTile.dataset.openUsed); return; }
+
+  // Sticker calendar & meal filters (local update, zero scroll jump)
+  const dBtn = t.closest("[data-select-date]");
+  if (dBtn) {
+    state.selectedDate = dBtn.dataset.selectDate;
+    updateCalAndRecordsLocal();
+    return;
+  }
+
+  if (t.closest("[data-jump-today]")) {
+    state.selectedDate = "11月26日";
+    updateCalAndRecordsLocal();
+    return;
+  }
+
+  if (t.closest("[data-toggle-all-dates]")) {
+    state.selectedDate = state.selectedDate ? null : "11月26日";
+    updateCalAndRecordsLocal();
+    return;
+  }
+
+  const mBtn = t.closest("[data-meal-filter]");
+  if (mBtn) {
+    state.mealFilter = mBtn.dataset.mealFilter;
+    updateCalAndRecordsLocal();
+    return;
+  }
+
+  if (t.closest("[data-print-now]")) {
+    window.print();
+    return;
+  }
+});
+
+document.addEventListener("input", e => {
+  if (e.target.id === "lifeSearch") {
+    state.lifeQuery = e.target.value;
+    updateLifeGridLocal();
+  }
+});
+
+/* Initial Mount */
+mountSavingTab();
+
+
+/* =========================================================
+   三栏帧框架 · 省钱图鉴 V1（框架期）
+   ---------------------------------------------------------
+   红线一：唯一导航 rail + 流程/页面 两个 tab
+   红线二：ROUTES / PAGE_TREE / FLOWS / frameSel / go(key) / data-go
+   ========================================================= */
+
+const ROUTES = {
+  'c-home-today': { id: 'C01', n: '首页 · 今天（默认 11.26）', kind: 'home' },
+  'c-home-empty': { id: 'C02', n: '首页 · 缺省（0 单）', kind: 'home' },
+  'c-bill-month': { id: 'C03', n: '本月记录', kind: 'home' },
+  'c-album':      { id: 'C04', n: '相册', kind: 'home' },
+  'c-bill-month-empty': { id: 'C06', n: '本月记录 · 空态', kind: 'home' },
+  'c-album-empty':      { id: 'C07', n: '相册 · 空态', kind: 'home' },
+  's-rule':           { id: 'S01', n: '预计优惠说明', kind: 'sheet' },
+  's-report':         { id: 'S02', n: '账单小票', kind: 'sheet' },
+  's-report-empty':   { id: 'S06', n: '账单小票 · 缺省', kind: 'sheet' },
+  's-used-detail':    { id: 'S03', n: '优惠使用详情', kind: 'sheet' },
+  's-copy-ok':        { id: 'S04', n: '搜索词已复制', kind: 'sheet' },
+  's-open-app':            { id: 'S05', n: '打开外部小程序', kind: 'sheet' },
+  's-digest-drawer':       { id: 'S07', n: '吃喝小报', kind: 'sheet' },
+  's-digest-drawer-empty': { id: 'S08', n: '吃喝小报 · 空态', kind: 'sheet' }
+};
+
+const PAGE_TREE = [{
+  g: '本期页面',
+  items: [{
+    id: 'p01',
+    tag: 'P01',
+    n: '省钱图鉴',
+    desc: '以本月预计优惠、吃喝日历与近期优惠构成的单页',
+    groups: [
+      { g: '页面状态帧', frames: [
+        { id: 'c-home-today', n: '首页 · 今天（默认 11.26）' },
+        { id: 'c-home-empty', n: '首页 · 缺省（0 单）' }
+      ]},
+      { g: '弹层 · 口径与双卡', frames: [
+        { id: 's-rule', n: '预计优惠说明' },
+        { id: 's-report', n: '账单小票' },
+        { id: 's-report-empty', n: '账单小票 · 缺省' },
+        { id: 's-digest-drawer', n: '吃喝小报' },
+        { id: 's-digest-drawer-empty', n: '吃喝小报 · 空态' }
+      ]},
+      { g: '弹层 · 记录与领券', frames: [
+        { id: 's-used-detail', n: '优惠使用详情' },
+        { id: 's-copy-ok', n: '搜索词已复制' },
+        { id: 's-open-app', n: '打开外部小程序' }
+      ]}
+    ]
+  }, {
+    id: 'p02',
+    tag: 'P02',
+    n: '本月记录',
+    desc: '从首页日历下方「本月」入口进入，看本月全部吃喝记录',
+    groups: [
+      { g: '页面帧', frames: [
+        { id: 'c-bill-month', n: '本月记录列表' },
+        { id: 'c-bill-month-empty', n: '本月记录 · 空态' }
+      ]}
+    ]
+  }, {
+    id: 'p03',
+    tag: 'P03',
+    n: '相册',
+    desc: '从首页日历下方「相册」入口进入，按月回顾吃喝照片',
+    groups: [
+      { g: '页面帧', frames: [
+        { id: 'c-album', n: '月度相册' },
+        { id: 'c-album-empty', n: '相册 · 空态' }
+      ]}
+    ]
+  }]
+}];
+
+const FLOWS = [{
+  group: '主流程',
+  flows: [
+    {
+      id: 'F-N', summary: '新用户交互', goal: '第一单之前，把新用户会看到的空态全部走一遍，确认不会露假数据', start: '新用户首次进入省钱图鉴',
+      steps: [
+        { sec: '缺省 1 · 首页', t: '首页', s: '0 单：预计优惠 ¥0.00，双卡与日历均为空', k: 'c-home-empty' },
+        { sec: '缺省 2 · 顶部双卡', t: '账单小票', s: '还没有记录，先给出引导文案', k: 's-report-empty' },
+        { t: '吃喝小报', s: '本月共省 ¥0.00，各维度为空', k: 's-digest-drawer-empty' },
+        { sec: '缺省 3 · 历史功能', t: '本月记录', s: '本月 0 笔，按天为空并给出空状态', k: 'c-bill-month-empty' },
+        { t: '相册', s: '还没有照片', k: 'c-album-empty' }
+      ]
+    },
+    {
+      id: 'F-E', summary: '领券去平台', goal: '从优惠使用详情领券，复制搜索词后唤起美团 / 饿了么小程序', start: '打开省钱图鉴首页',
+      steps: [
+        { t: '首页 · 今天', s: '从近期优惠使用或吃喝小报进入', k: 'c-home-today' },
+        { t: '优惠使用详情', s: '点任一项，底部按钮为「领券」', k: 's-used-detail' },
+        { t: '搜索词已复制', s: '居中确认框，点「确认」继续', k: 's-copy-ok' },
+        { t: '打开外部小程序', s: '微信确认框「即将打开美团/饿了么」，点「允许」', k: 's-open-app' },
+        { t: '跳转', s: '允许后跳转到对应平台（演示态只提示）', k: 's-open-app' }
+      ]
+    }
+  ]
+}, {
+  group: '支线',
+  flows: [
+    {
+      id: 'F-A', summary: '看懂省了多少', goal: '从本月总额一路看到单笔订单，先解释口径再看明细', start: '打开省钱图鉴首页',
+      steps: [
+        { t: '首页 · 今天', s: '本月预计优惠、领券与使用次数', k: 'c-home-today' },
+        { t: '预计优惠说明', s: '点金额右侧「?」查看估算口径', k: 's-rule' },
+        { t: '优惠使用详情', s: '点近期优惠任一项，看订单来源与金额', k: 's-used-detail' }
+      ]
+    },
+    {
+      id: 'F-C', summary: '看吃喝小报', goal: '从首页吃喝小报卡唤起抽屉弹窗，看吃喝人设、晴雨表、战绩与彩蛋', start: '打开省钱图鉴首页',
+      steps: [
+        { t: '首页 · 今天', s: '「账单小票 / 吃喝小报」双卡', k: 'c-home-today' },
+        { t: '吃喝小报', s: '底部抽屉弹窗：人设、晴雨表、战绩、彩蛋', k: 's-digest-drawer' }
+      ]
+    },
+    {
+      id: 'F-D', summary: '看账单小票', goal: '看最近吃喝的生活观察，并可保存分享', start: '打开省钱图鉴首页',
+      steps: [
+        { t: '首页 · 今天', s: '点「账单小票」卡片', k: 'c-home-today' },
+        { t: '账单小票', s: 'AI 观察文案，可保存图片', k: 's-report' }
+      ]
+    }
+  ]
+}];
+
+const CHANGELOG = {
+  'c-home-today': {
+    tag: 'new',
+    entry: ['打开省钱图鉴默认落到今天（11.26）', '已有本月吃喝记录'],
+    items: [
+      { t: 'new', s: '本月预计优惠 hero：金额 + 领券/使用次数 + 口径入口' },
+      { t: 'new', s: '账单小票 / 吃喝小报双卡，分别对应凭证与报告两个维度' },
+      { t: 'new', s: '近期优惠 + 贴纸日历 + 本月/相册双入口' },
+      { t: 'del', s: '「近期优惠使用」标题右侧不再显示用券计数' },
+      { t: 'mod', s: '原「当日记录 + 餐次筛选」区改为「本月 / 相册」两个入口，对齐线上日历图鉴' },
+      { t: 'del', s: '底部「优惠使用分析」区块与今日神秘印记整块逻辑下架' }
+    ],
+    api: ['本月预计优惠：GET /saving/summary?month=2026-11', '本月记录：GET /records?month=2026-11'],
+    risk: ['预计优惠是估算值，不等于真实支付差额，必须保留「?」口径说明'],
+    todo: ['「本月」里的店铺数暂按来源平台去重，待接店铺字段']
+  },
+  'c-home-empty': {
+    tag: 'new',
+    entry: ['新用户首次进入', '本月一条记录都没有'],
+    items: [
+      { t: 'new', s: '页面缺省态：预计优惠 ¥0.00，领券与使用次数为 0' },
+      { t: 'new', s: '双卡降级：吃喝小报显示本月 0 笔吃喝，账单小票回到默认引导' },
+      { t: 'new', s: '日历无任何贴纸，本月 0 笔外卖 · 0 家店铺，相册 0 张' },
+      { t: 'new', s: '近期优惠使用显示「暂无优惠使用记录」' }
+    ],
+    api: ['本月预计优惠：GET /saving/summary?month=2026-11', '本月记录：GET /records?month=2026-11'],
+    risk: ['空态不能出现假数据或残留数字，任何区块都要有兜底文案'],
+    todo: ['空态的引导文案与首个记录入口待定']
+  },
+  'c-bill-month': {
+    tag: 'new',
+    entry: ['首页日历下方「本月」卡片', '首页「近期优惠使用」标题右侧「全部 ›」'],
+    items: [
+      { t: 'new', s: '顶部汇总本月笔数、用券笔数与共省' },
+      { t: 'new', s: '下方按天聚合，每天一行，右侧为当天实付与省额' },
+      { t: 'new', s: '顶部「全部 / 仅看用券」切换' },
+      { t: 'new', s: '左上「‹ 返回」回到首页' }
+    ],
+    api: ['本月记录：GET /records?month=2026-11', '用券记录：GET /records?month=2026-11&used=1'],
+    risk: ['只展示当前自然月，跨月数据不在本页'],
+    todo: ['是否需要支持切换月份']
+  },
+  'c-bill-month-empty': {
+    tag: 'new',
+    entry: ['新用户本月没有任何记录'],
+    items: [
+      { t: 'new', s: '汇总区笔数 / 用券 / 共省均为 0' },
+      { t: 'new', s: '列表区显示「本月暂无记录」' }
+    ],
+    api: ['本月记录：GET /records?month=2026-11'],
+    risk: ['不能出现示例数据或残留数字'],
+    todo: ['空态是否给「去记录第一笔」按钮待定']
+  },
+  'c-album-empty': {
+    tag: 'new',
+    entry: ['新用户还没有任何照片'],
+    items: [
+      { t: 'new', s: '标题计数为 0，主体显示「还没有照片」' }
+    ],
+    api: ['相册：GET /records/photos?group=month'],
+    risk: ['空态不显示月份分组头'],
+    todo: ['空态插画待补']
+  },
+  'c-album': {
+    tag: 'new',
+    entry: ['首页日历下方「相册」卡片'],
+    items: [
+      { t: 'new', s: '按月份分组的照片墙，每月一组、三列网格' },
+      { t: 'new', s: '每格为当天一餐的贴纸 + 名称 + 日期' },
+      { t: 'new', s: '左上「‹ 返回」回到首页' }
+    ],
+    api: ['相册：GET /records/photos?group=month'],
+    risk: ['本轮只有 11 月一组数据，分组能力待真实多月份数据验证'],
+    todo: ['是否需要月份切换器与照片详情']
+  },
+  's-rule': {
+    tag: 'new',
+    entry: ['首页金额右侧「?」按钮'],
+    items: [
+      { t: 'new', s: '说明「预计优惠 = 使用次数 × 单次预设金额」' },
+      { t: 'new', s: '声明领券不直接增加金额，实际使用后才估算计入' }
+    ],
+    api: [],
+    risk: ['金额口径变化时必须同步此弹层与首页数字'],
+    todo: []
+  },
+  's-report': {
+    tag: 'mod',
+    entry: ['首页「账单小票」卡片'],
+    items: [
+      { t: 'mod', s: '入口名称改为「账单小票」，弹层内容暂沿用现有小报观察文案' },
+      { t: 'new', s: '底部「保存图片」为演示态，不生成真实图片' }
+    ],
+    api: ['账单小票：GET /records/report?month=2026-11'],
+    risk: ['入口名与内容暂不一致，后续小票内容接入后需统一'],
+    todo: ['小票内容形态待定']
+  },
+  's-report-empty': {
+    tag: 'mod',
+    entry: ['新用户还没有任何记录时点「账单小票」'],
+    items: [
+      { t: 'new', s: '空态：一句话说明记录后才有内容' },
+      { t: 'new', s: '不显示任何 AI 观察文案，避免编造' }
+    ],
+    api: ['账单小票：GET /records/report?month=2026-11'],
+    risk: ['空态必须有，且不能复用有数据时的文案'],
+    todo: ['是否给「去记录」引导按钮待定']
+  },
+  's-used-detail': {
+    tag: 'new',
+    entry: ['首页近期优惠使用区点任一项', '该笔记录存在预估优惠金额'],
+    items: [
+      { t: 'new', s: '展示贴纸、餐次、时间、来源与实付金额' },
+      { t: 'new', s: '单列「本次预计优惠」，与首页口径一致' }
+    ],
+    api: ['订单详情：GET /records/{id}'],
+    risk: ['详情字段只读，不提供编辑或删除'],
+    todo: []
+  },
+  's-copy-ok': {
+    tag: 'new',
+    entry: ['优惠使用详情底部「领券」'],
+    items: [
+      { t: 'new', s: '点「领券」先复制搜索词，弹出居中确认框「搜索词已复制」' },
+      { t: 'new', s: '点「确认」进入下一步；不点则停留在本框' }
+    ],
+    api: ['复制搜索词：客户端本地剪贴板', '搜索词：GET /coupon/{id}/keyword'],
+    risk: ['剪贴板写入可能被系统拦截，失败需给出失败态'],
+    todo: ['复制失败的兜底提示待定']
+  },
+  's-open-app': {
+    tag: 'new',
+    entry: ['「搜索词已复制」确认后'],
+    items: [
+      { t: 'new', s: '微信标准确认框：即将打开「美团 / 饿了么」小程序，取消 / 允许' },
+      { t: 'new', s: '按该笔记录的来源决定唤起哪个平台' },
+      { t: 'new', s: '点「允许」跳转，演示态只提示已跳转' }
+    ],
+    api: ['唤起小程序：wx.navigateToMiniProgram'],
+    risk: ['未安装或无授权时唤起失败，需要有失败提示'],
+    todo: ['唤起失败后的承接页待定']
+  },
+  's-digest-drawer': {
+    tag: 'new',
+    entry: ['首页双卡右侧「吃喝小报」'],
+    items: [
+      { t: 'new', s: '不发生页面跳转，在首页之上从底部平滑拉起 86% 高度抽屉弹窗' },
+      { t: 'new', s: '适配抽屉空间：顶部人设改为紧凑横排拼贴，打开首屏即可同时看到人设与饮食晴雨表' },
+      { t: 'new', s: '白底抽屉配浅灰圆角模块与纯白内卡，延续无渐变、图形化少字与无底部订单入口原则' },
+      { t: 'new', s: '点击遮罩或右上「×」即刻收起回到首页，心理负担比跳转独立页更轻，且与左侧「账单小票」抽屉交互统一' }
+    ],
+    api: ['吃喝小报洞察：GET /saving/digest?month=2026-11'],
+    risk: ['内容若未来扩展出历史月份切换或更复杂图表，抽屉纵向滚动空间会偏局促'],
+    todo: ['确认最终采用独立页还是抽屉弹窗（与左侧「账单小票」是否统一为双抽屉）']
+  },
+  's-digest-drawer-empty': {
+    tag: 'new',
+    entry: ['新用户 0 单态点击「吃喝小报」（抽屉假设方案）'],
+    items: [
+      { t: 'new', s: '背景保持首页 0 单空态，底部拉起极简引导抽屉，不展示假数据' }
+    ],
+    api: ['吃喝小报洞察：GET /saving/digest?month=2026-11'],
+    risk: ['0 单时绝不触发人设或饮食提醒'],
+    todo: []
+  }
+};
+
+const FW = { mode: 'page', page: 'p01', flowId: 'F-C', step: 1, home: 'c-home-today', sheet: null, usedId: null, usedOnly: false, claimSource: null };
+const $q = s => document.querySelector(s);
+const TAG_TEXT = { new: '新增', mod: '修改', unchanged: '未修改' };
+
+function currentFlow() {
+  const g = FLOWS.find(x => x.flows.some(f => f.id === FW.flowId));
+  return (g ? g.flows.find(f => f.id === FW.flowId) : FLOWS[0].flows[0]);
+}
+
+/* ---------- 第一栏 rail ---------- */
+function renderRail() {
+  const el = $q('#railBody');
+  let html = `
+    <div class="mode-switch">
+      <button class="ms ${FW.mode === 'flow' ? 'on' : ''}" data-act="mode" data-mode="flow">流程</button>
+      <button class="ms ${FW.mode === 'page' ? 'on' : ''}" data-act="mode" data-mode="page">页面</button>
+    </div>`;
+  if (FW.mode === 'flow') {
+    FLOWS.forEach(g => {
+      html += `<div class="rg-h">${g.group}</div>`;
+      g.flows.forEach(f => {
+        html += `<div class="ri ${f.id === FW.flowId ? 'on' : ''}" data-act="flow" data-id="${f.id}">
+          <span class="n">${f.summary}</span><span class="c">${f.steps.length}步</span>
+        </div>`;
+      });
+    });
+  } else {
+    PAGE_TREE.forEach(g => {
+      html += `<div class="rg-h">${g.g}</div>`;
+      g.items.forEach(it => {
+        html += `<div class="ri ${FW.page === it.id ? 'on' : ''}" data-act="page" data-id="${it.id}">
+          <span class="n">${it.n}</span><span class="c">${pageFrameCount(it)}帧</span>
+        </div>`;
+      });
+    });
+  }
+  el.innerHTML = html;
+}
+
+/* ---------- 第二栏 flowcol ---------- */
+function renderFlowCol() {
+  if (FW.mode === 'page') { renderPageFrames(); return; }
+  const f = currentFlow();
+  $q('#fcTitle').textContent = f.summary;
+  $q('#fcSub').textContent = f.goal;
+  let html = '';
+  f.steps.forEach((st, i) => {
+    if (st.sec) html += `<div class="fc-grp">${st.sec}</div>`;
+    html += `<div class="step ${i === FW.step ? 'on' : ''}" data-act="step" data-idx="${i}">
+      <div class="idx">${stepKind(st.k)}</div>
+      <div><div class="t">${st.t}</div><div class="s">${st.s}</div></div>
+    </div>`;
+    const next = f.steps[i + 1];
+    if (next && !next.sec) html += '<div class="arrow"></div>';
+  });
+  $q('#fcBody').innerHTML = html;
+}
+
+function renderPageFrames() {
+  const p = pageNode(FW.page);
+  $q('#fcTitle').textContent = `${p.tag} ${p.n}`;
+  $q('#fcSub').textContent = p.desc;
+  let n = 0, html = '';
+  p.groups.forEach(g => {
+    html += `<div class="fc-grp">${g.g}</div>`;
+    g.frames.forEach(fr => {
+      n += 1;
+      const on = (FW.sheet || FW.home) === fr.id;
+      html += `<div class="step ${on ? 'on' : ''}" data-go="${fr.id}">
+        <div class="idx">${pad2(n)}</div>
+        <div><div class="t">${fr.n}</div></div>
+      </div>`;
+    });
+  });
+  $q('#fcBody').innerHTML = html;
+}
+
+function pageNode(id) {
+  const list = PAGE_TREE.flatMap(g => g.items);
+  return list.find(p => p.id === id) || list[0];
+}
+function pageFrameCount(p) { return p.groups.reduce((n, g) => n + g.frames.length, 0); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function stepKind(k) {
+  if (ROUTES[k].kind !== 'sheet') return '场景';
+  return ROUTES[k].n.includes('占位') ? '占位' : '抽屉';
+}
+
+/* ---------- 第三栏 inspector ---------- */
+/* ---------- 第三栏 说明面板 ---------- */
+function renderPanel() {
+  const key = FW.sheet || FW.home;
+  const r = ROUTES[key];
+  const c = CHANGELOG[key] || { tag: 'unchanged', entry: [], items: [], api: [], risk: [], todo: [] };
+  const flow = currentFlow();
+  const stepKey = flow.steps[FW.step] ? flow.steps[FW.step].k : null;
+  const inFlow = FW.mode === 'flow' && stepKey === key;
+
+  $q('#panelT').textContent = `${r.id} ${r.n}`;
+  const curPg = pageOfFrame(key) || pageNode(FW.page);
+  $q('#panelD').textContent = inFlow
+    ? `${TAG_TEXT[c.tag]} · ${flow.summary} · 第 ${FW.step + 1} 步`
+    : `${TAG_TEXT[c.tag]} · ${curPg.tag} ${curPg.n}${FW.sheet ? ' · 抽屉弹层' : ''}`;
+
+  const rules = arr => (arr || []).map(x => `<div class="rule"><i></i><span>${x}</span></div>`).join('');
+  let html = '<div class="sec"><h4>交互</h4>';
+  html += (c.entry || []).map(x => `<div class="rule"><i></i><span>入口：${x}</span></div>`).join('');
+  html += (c.items || []).length
+    ? c.items.map(i => `<div class="rule"><i></i><span><b>[${i.t}]</b> ${i.s}</span></div>`).join('')
+    : '<div class="rule"><i></i><span>本次未改动，沿用一期方案</span></div>';
+  html += '</div>';
+
+  if ((c.api || []).length) {
+    html += `<div class="sec"><h4>接口</h4>${c.api.map(a => `<span class="api">${a}</span>`).join('')}</div>`;
+  }
+  if ((c.risk || []).length) {
+    html += `<div class="sec"><h4>口径 / 风险</h4>${(c.risk || []).map(x => `<div class="rule warn"><i></i><span>${x}</span></div>`).join('')}</div>`;
+  }
+  if ((c.todo || []).length) {
+    html += `<div class="sec"><h4>待确认</h4>${rules(c.todo)}</div>`;
+  }
+  html += `<div class="sec"><h4>当前状态</h4><div class="state-box">`
+    + `frame = <b>${key}</b><br>`
+    + `railMode = <b>${FW.mode}</b><br>`
+    + `home = <b>${FW.home}</b><br>`
+    + `sheet = <b>${FW.sheet || 'null'}</b><br>`
+    + `selectedDate = <b>${state.selectedDate || 'null'}</b><br>`
+    + `mealFilter = <b>${state.mealFilter}</b><br>`
+    + `records = <b>${state.records.length}</b>`
+    + `</div></div>`;
+
+  $q('#panelB').innerHTML = html;
+}
+
+function renderAnnot() {
+  $q('#annotName').textContent = ROUTES[FW.sheet || FW.home].n;
+}
+
+function renderFrameSel() {
+  const sel = $q('#frameSel');
+  if (!sel) return;
+  sel.innerHTML = Object.keys(ROUTES)
+    .map(k => `<option value="${k}" ${k === (FW.sheet || FW.home) ? 'selected' : ''}>${ROUTES[k].id} · ${ROUTES[k].n}</option>`)
+    .join('');
+}
+
+function syncChrome() {
+  renderRail();
+  renderFlowCol();
+  renderAnnot();
+  renderFrameSel();
+  renderPanel();
+}
+
+/* ---------- 手机画面 ---------- */
+function renderHomeFrame() {
+  const emptyPage = {
+    'c-bill-month-empty': () => renderOrdersPageHTML(),
+    'c-album-empty': () => renderAlbumPageHTML()
+  }[FW.home];
+  if (emptyPage) {
+    const backup = {
+      records: state.records,
+      expected: state.expected,
+      couponCount: state.couponCount,
+      useCount: state.useCount
+    };
+    state.records = [];
+    state.expected = 0;
+    state.couponCount = 0;
+    state.useCount = 0;
+    const sc = $q('#scroll-saving');
+    if (sc) { sc.innerHTML = emptyPage(); sc.scrollTop = 0; }
+    Object.assign(state, backup);
+    return;
+  }
+  if (FW.home === 'c-bill-month' || FW.home === 'c-album') {
+    const sc = $q('#scroll-saving');
+    if (sc) {
+      sc.innerHTML = FW.home === 'c-album' ? renderAlbumPageHTML() : renderOrdersPageHTML();
+      sc.scrollTop = 0;
+    }
+    return;
+  }
+  if (FW.home === 'c-home-empty') {
+    const backup = {
+      records: state.records,
+      expected: state.expected,
+      couponCount: state.couponCount,
+      useCount: state.useCount
+    };
+    state.records = [];
+    state.expected = 0;
+    state.couponCount = 0;
+    state.useCount = 0;
+    state.selectedDate = '11月26日';
+    state.mealFilter = '全部';
+    mountSavingTab();
+    Object.assign(state, backup);
+    const sc0 = $q('#scroll-saving');
+    if (sc0) sc0.scrollTop = 0;
+    return;
+  }
+  if (FW.home === 'c-home-today') { state.selectedDate = '11月26日'; state.mealFilter = '全部'; }
+  mountSavingTab();
+  const sc = $q('#scroll-saving');
+  if (sc) sc.scrollTop = 0;
+}
+
+/* 本月记录页：本月全部吃喝订单，支持「仅看用券」 */
+function renderOrdersPageHTML() {
+  const all = [...state.records];
+  const usedOnly = !!FW.usedOnly;
+  const rows = (usedOnly ? all.filter(r => Number(r.save || 0) > 0) : all).sort((a, b) =>
+    dateISO(b.date).localeCompare(dateISO(a.date)) || String(b.time || '').localeCompare(String(a.time || ''))
+  );
+  const usedCnt = all.filter(r => Number(r.save || 0) > 0).length;
+  const totalSave = rows.reduce((s, r) => s + Number(r.save || 0), 0);
+  const byDay = {};
+  rows.forEach(r => (byDay[r.date] ||= []).push(r));
+  const days = Object.keys(byDay).sort((a, b) => dateISO(b).localeCompare(dateISO(a)));
+  const lines = days.map(date => {
+    const items = byDay[date];
+    const amt = items.reduce((s, r) => s + Number(r.amount || 0), 0);
+    const save = items.reduce((s, r) => s + Number(r.save || 0), 0);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F0F0F0">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:#1C1C1E">${date}</div>
+        <div style="font-size:10.5px;color:#8A8A8E;margin-top:3px">${items.length} 笔 · ${items.map(r => r.name).slice(0, 2).join('、')}${items.length > 2 ? ' 等' : ''}</div>
+      </div>
+      <div style="text-align:right;flex:none">
+        <div class="nums" style="font-size:12.5px;font-weight:700;color:#1C1C1E">¥${money(amt)}</div>
+        <div class="nums" style="font-size:10.5px;color:${save > 0 ? '#5F8A6B' : '#B8B8BC'};margin-top:3px">${save > 0 ? `省 ¥${money(save)}` : '—'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="section" style="padding-top:6px">
+    <button class="pill-action" data-go="c-home-today" style="margin-bottom:10px">‹ 返回</button>
+    <div class="sec-head"><h3>本月记录</h3><span class="sec-count nums">2026 年 11 月</span></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="pill-action ${usedOnly ? '' : 'sage'}" data-used-filter="all">全部</button>
+      <button class="pill-action ${usedOnly ? 'sage' : ''}" data-used-filter="used">仅看用券</button>
+    </div>
+    <div class="card" style="padding:14px">
+      <div style="display:flex;text-align:center">
+        <div style="flex:1"><div style="font-size:10.5px;color:#8A8A8E">笔数</div><div class="nums" style="font-size:19px;font-weight:800;margin-top:4px">${rows.length}</div></div>
+        <div style="flex:1;border-left:1px solid #F0F0F0"><div style="font-size:10.5px;color:#8A8A8E">用券</div><div class="nums" style="font-size:19px;font-weight:800;margin-top:4px">${usedCnt}</div></div>
+        <div style="flex:1;border-left:1px solid #F0F0F0"><div style="font-size:10.5px;color:#8A8A8E">共省</div><div class="nums" style="font-size:19px;font-weight:800;color:#5F8A6B;margin-top:4px">¥${money(totalSave)}</div></div>
+      </div>
+    </div>
+    <div class="sec-head" style="margin-top:16px"><h3>按天</h3></div>
+    <div class="card" style="padding:2px 14px 6px">${lines || `<div style="padding:18px 0;text-align:center;font-size:11.5px;color:#A3A3A3">${usedOnly ? '本月还没有用券记录' : '本月暂无记录'}</div>`}</div>
+  </div>`;
+}
+
+/* 相册页：按月分组的照片墙 */
+function renderAlbumPageHTML() {
+  const groups = {};
+  state.records.forEach(r => {
+    const m = String(r.date || '').replace(/\d+日/, '') || '未知';
+    (groups[m] ||= []).push(r);
+  });
+  const months = Object.keys(groups);
+  const blocks = months.map(m => {
+    const items = groups[m];
+    const cells = items.map(r =>
+      `<div style="background:#fff;border:1px solid #F0F0F0;border-radius:10px;overflow:hidden">
+        <div style="height:56px;display:flex;align-items:center;justify-content:center;background:#F7F5F1">${typeof foodSticker === 'function' ? foodSticker(r.sticker, 34) : ''}</div>
+        <div style="padding:6px 6px 7px">
+          <div style="font-size:10px;font-weight:600;color:#1C1C1E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</div>
+          <div style="font-size:9px;color:#A3A3A3;margin-top:2px">${r.date}</div>
+        </div>
+      </div>`
+    ).join('');
+    return `<div style="margin-top:14px">
+      <div class="sec-head" style="margin:0 0 8px"><h3>${m}</h3><span class="sec-count nums">${items.length} 张</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${cells}</div>
+    </div>`;
+  }).join('');
+  return `<div class="section" style="padding-top:6px">
+    <button class="pill-action" data-go="c-home-today" style="margin-bottom:10px">‹ 返回</button>
+    <div class="sec-head"><h3>相册</h3><span class="sec-count nums">${state.records.length} 张</span></div>
+    ${blocks || '<div class="card" style="padding:24px;text-align:center;font-size:11.5px;color:#A3A3A3">还没有照片</div>'}
+  </div>`;
+}
+
+/* 首页记录区：替换为「本月 / 相册」两个入口（对齐线上日历图鉴底部） */
+function renderRecordsBlockHTML() {
+  const cnt = state.records.length;
+  const shops = new Set(state.records.map(r => r.source)).size;
+  return `<div style="display:flex;gap:10px">
+    <button data-go="c-bill-month" style="flex:1;min-width:0;text-align:left;background:#fff;border:1px solid #EFEFEF;border-radius:16px;padding:13px 14px;position:relative;min-height:102px">
+      <div style="font-size:11px;color:#8A8A8E;letter-spacing:.5px">本月</div>
+      <div class="nums" style="font-size:26px;font-weight:800;color:#1C1C1E;line-height:1.05;margin-top:5px">${cnt}<span style="font-size:11px;font-weight:600;color:#6B6B6B;margin-left:4px">笔外卖</span></div>
+      <div style="font-size:10.5px;color:#8A8A8E;margin-top:5px">${shops} 家店铺</div>
+      <svg style="position:absolute;right:12px;bottom:11px" width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M6 11h20l-1.9 13.2A3 3 0 0 1 21.1 27h-10.2a3 3 0 0 1-3-2.8L6 11z" fill="#E8564A"/>
+        <path d="M11 11V8.6a5 5 0 0 1 10 0V11" stroke="#B93B30" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button data-go="c-album" style="flex:1;min-width:0;text-align:left;background:#FAFAFA;border:1px solid #F0F0F0;border-radius:16px;padding:13px 14px;position:relative;min-height:102px">
+      <div style="font-size:11px;color:#8A8A8E;letter-spacing:.5px">相册</div>
+      <div style="font-size:12.5px;font-weight:600;color:#1C1C1E;margin-top:8px">按月回顾</div>
+      <div style="font-size:10.5px;color:#8A8A8E;margin-top:4px">${cnt} 张照片</div>
+      <span style="position:absolute;right:12px;bottom:11px;width:42px;height:32px;display:block">
+        <span style="position:absolute;left:0;top:5px;width:30px;height:22px;background:#F1EADF;border:1px solid #E4DBCB;border-radius:3px;transform:rotate(-8deg);display:block"></span>
+        <span style="position:absolute;left:9px;top:0;width:30px;height:22px;background:#fff;border:1px solid #E6E6E6;border-radius:3px;transform:rotate(7deg);display:block"></span>
+        <span style="position:absolute;left:4px;top:8px;width:32px;height:23px;background:#EDE6D9;border:1px solid #DED4C2;border-radius:3px;display:block"></span>
+      </span>
+    </button>
+  </div>`;
+}
+
+/* 第二张卡：吃喝小报（入口 → 趣味历史生活复盘页） */
+function renderMysteryCardHTML() {
+  const hasData = state.records.length > 0;
+  return `
+    <button class="feature-card coupon" data-go="s-digest-drawer">
+      <div class="feature-top">
+        <h4>吃喝小报</h4>
+        <p>${hasData ? "本月吃喝判词与彩蛋" : "暂无吃喝画像"}</p>
+      </div>
+      <div class="feature-bottom">
+        <span class="feature-arrow">查看 ›</span>
+        <span class="feature-icon-box">
+          <span class="wax-seal-mini ${hasData ? "unlocked" : ""}"><span class="wax-seal-core">报</span></span>
+        </span>
+      </div>
+    </button>
+  `;
+}
+
+/* 吃喝小报页（V3）：纯色无渐变 + 图形化表达 + 极简文案 + 无底部订单入口 */
+function renderClockTimelineSVG(rows) {
+  const slots = [
+    { label: "早", h: 8,  x: 24 },
+    { label: "午", h: 12, x: 104 },
+    { label: "下午", h: 16, x: 184 },
+    { label: "晚", h: 20, x: 264 }
+  ];
+  const minH = 7;
+  const maxH = 22;
+  const xStart = 18;
+  const xEnd = 282;
+
+  /* 按半小时桶堆叠圆点，形成直观的饭点热力堆叠图 */
+  const buckets = {};
+  rows.forEach(r => {
+    const parts = String(r.time || "12:00").split(":");
+    const h = Number(parts[0] || 12) + Number(parts[1] || 0) / 60;
+    const clamped = Math.max(minH, Math.min(maxH, h));
+    const bKey = Math.round(clamped * 2) / 2;
+    (buckets[bKey] ||= []).push(r);
+  });
+
+  const dotsSVG = Object.entries(buckets).map(([bk, items]) => {
+    const hVal = Number(bk);
+    const cx = xStart + ((hVal - minH) / (maxH - minH)) * (xEnd - xStart);
+    return items.map((r, idx) => {
+      const cy = 48 - idx * 11;
+      const fill = r.meal === "下午茶" ? "#C97A42" : r.meal === "午餐" ? "#5B8A68" : "#1C1C1E";
+      return `<circle cx="${cx.toFixed(1)}" cy="${cy}" r="4.2" fill="${fill}" opacity="${idx === 0 ? "0.92" : "0.72"}"/>`;
+    }).join("");
+  }).join("");
+
+  const ticksSVG = slots.map(s => {
+    const cx = xStart + ((s.h - minH) / (maxH - minH)) * (xEnd - xStart);
+    return `
+      <line x1="${cx.toFixed(1)}" y1="54" x2="${cx.toFixed(1)}" y2="59" stroke="#D1D1D6" stroke-width="1.2"/>
+      <text x="${cx.toFixed(1)}" y="71" text-anchor="middle" font-size="9.5" fill="#8E8E93" font-family="PingFang SC, -apple-system, sans-serif">${s.label}</text>
+    `;
+  }).join("");
+
+  return `<svg viewBox="0 0 300 76" width="100%" height="76" aria-hidden="true">
+    <line x1="${xStart}" y1="56" x2="${xEnd}" y2="56" stroke="#E5E5EA" stroke-width="2" stroke-linecap="round"/>
+    ${dotsSVG}
+    ${ticksSVG}
+  </svg>`;
+}
+
+function renderWeatherIconSVG(tone) {
+  if (tone === "warn") {
+    return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <circle cx="14" cy="14" r="11" fill="#FBF1E9"/>
+      <path d="M9.5 17.5C9.5 14.5 11.5 12.5 14 12.5C16.5 12.5 18.5 14.5 18.5 17.5" stroke="#C97A42" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="10.5" cy="11.5" r="1.4" fill="#C97A42"/>
+      <circle cx="17.5" cy="11.5" r="1.4" fill="#C97A42"/>
+      <path d="M14 6.5V8.5M7.5 8.5L9 10M20.5 8.5L19 10" stroke="#C97A42" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`;
+  }
+  return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <circle cx="14" cy="14" r="11" fill="#EAF3EC"/>
+    <circle cx="14" cy="14" r="5" fill="#5B8A68"/>
+    <path d="M14 5.5V7M14 21V22.5M5.5 14H7M21 14H22.5M8 8L9.2 9.2M18.8 18.8L20 20M20 8L18.8 9.2M9.2 18.8L8 20" stroke="#5B8A68" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+
+
+/* 吃喝小报 · 抽屉弹窗内容渲染（白底抽屉内采用浅灰模块 + 白色内卡，纯色无渐变、少字图形化、无底部订单入口） */
+function renderDigestDrawerBodyHTML(forceEmpty = false) {
+  const rows = forceEmpty ? [] : (state.records || []);
+
+  if (!rows.length) {
+    return `<div class="sheet-digest-wrap">
+      <div class="dg-box" style="padding:34px 16px;text-align:center">
+        <div style="width:68px;height:68px;border-radius:50%;background:var(--surface);margin:0 auto 12px;display:grid;place-items:center">
+          ${foodSticker("coffee", 44)}
+        </div>
+        <div style="font-size:14px;font-weight:700;color:var(--ink)">本月小报待解锁</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:5px">记下几顿吃喝后自动生成</div>
+      </div>
+    </div>`;
+  }
+
+  const used = rows.filter(r => Number(r.save || 0) > 0);
+  const totalSave = used.reduce((s, r) => s + Number(r.save || 0), 0);
+
+  const countBySticker = {};
+  const countByMeal = {};
+  const saveByMeal = {};
+  const totalByMeal = {};
+  const countByName = {};
+  const saveBySrc = {};
+
+  rows.forEach(r => {
+    const st = r.sticker || "coffee";
+    const meal = r.meal || "正餐";
+    const src = r.source || "其他";
+    const sv = Number(r.save || 0);
+
+    countBySticker[st] = (countBySticker[st] || 0) + 1;
+    countByMeal[meal] = (countByMeal[meal] || 0) + 1;
+    totalByMeal[meal] = (totalByMeal[meal] || 0) + 1;
+    if (sv > 0) {
+      saveByMeal[meal] = (saveByMeal[meal] || 0) + 1;
+      saveBySrc[src] = (saveBySrc[src] || 0) + sv;
+    }
+    countByName[r.name] = (countByName[r.name] || 0) + 1;
+  });
+
+  const heavyCount = (countBySticker.burger || 0) + (countBySticker.fries || 0);
+  const sweetDrinkCount = (countBySticker.coffee || 0) + (countBySticker.tea || 0) + (countBySticker.dessert || 0);
+  const lightCount = (countBySticker.salad || 0) + (countBySticker.yogurt || 0);
+
+  const topMealEntry = Object.entries(countByMeal).sort((a, b) => b[1] - a[1])[0] || ["午餐", 1];
+  const topSrcEntry = Object.entries(saveBySrc).sort((a, b) => b[1] - a[1])[0];
+  const bestSaveOrder = used.slice().sort((a, b) => Number(b.save || 0) - Number(a.save || 0))[0];
+  const topDishEntry = Object.entries(countByName).sort((a, b) => b[1] - a[1])[0] || [rows[0].name, 1];
+  const topDishRecord = rows.find(r => r.name === topDishEntry[0]) || rows[0];
+
+  let personaTitle = "认真干饭收藏家";
+  let personaSub = "三餐有节奏，省钱有章法";
+  let heroStickers = [topDishRecord.sticker || "coffee", "salad", "noodle"];
+  if ((countByMeal["下午茶"] || 0) >= 3 && used.length >= 4) {
+    personaTitle = "午后续命精算师";
+    personaSub = "三点准时续命 · 绝不原价买单";
+    heroStickers = ["coffee", "tea", "salad"];
+  } else if (heavyCount >= 2) {
+    personaTitle = "快乐碳水鉴赏家";
+    personaSub = "炸物快乐拉满 · 肠胃请求放假";
+    heroStickers = ["burger", "fries", "coffee"];
+  } else if (lightCount >= 3) {
+    personaTitle = "轻盈自律生活家";
+    personaSub = "轻食控场 · 干净又精明";
+    heroStickers = ["salad", "yogurt", "coffee"];
+  }
+
+  let weatherTone = "good";
+  let weatherHeadline = "饮食结构清爽均衡";
+  let weatherTip = "荤素搭配不错，继续保持";
+  if (heavyCount >= 2) {
+    weatherTone = "warn";
+    weatherHeadline = "最近吃的有点油腻";
+    weatherTip = "炸鸡汉堡偏多，建议清淡两天";
+  } else if (sweetDrinkCount >= 4) {
+    weatherTone = "warn";
+    weatherHeadline = "咖啡奶茶喝得有点勤";
+    weatherTip = "午后续命虽爽，最近记得少糖";
+  } else if (lightCount >= 3) {
+    weatherTone = "good";
+    weatherHeadline = "近期吃得很轻盈";
+    weatherTip = "轻食酸奶在线，状态很舒服";
+  }
+
+  const oilLevel = heavyCount >= 3 ? 5 : heavyCount === 2 ? 4 : heavyCount === 1 ? 2 : 1;
+  const oilState = oilLevel >= 4 ? { text: "偏油腻", tone: "warn" } : { text: "偏清爽", tone: "good" };
+  const sweetLevel = sweetDrinkCount >= 5 ? 5 : sweetDrinkCount === 4 ? 4 : sweetDrinkCount >= 2 ? 3 : 1;
+  const sweetState = sweetLevel >= 4 ? { text: "偏高频", tone: "warn" } : { text: "适度", tone: "good" };
+
+  const renderSegs = (level, tone) => Array.from({ length: 5 }, (_, i) => {
+    const cls = i < level ? (tone === "warn" ? "on-warn" : "on-good") : "";
+    return `<span class="meter-seg ${cls}"></span>`;
+  }).join("");
+
+  const oilTags = [
+    ...(countBySticker.burger ? [{ st: "burger", n: countBySticker.burger }] : []),
+    ...(countBySticker.fries ? [{ st: "fries", n: countBySticker.fries }] : []),
+    ...(countBySticker.salad ? [{ st: "salad", n: countBySticker.salad }] : []),
+    ...(countBySticker.noodle ? [{ st: "noodle", n: countBySticker.noodle }] : [])
+  ].slice(0, 3);
+
+  const drinkTags = [
+    ...(countBySticker.coffee ? [{ st: "coffee", n: countBySticker.coffee }] : []),
+    ...(countBySticker.tea ? [{ st: "tea", n: countBySticker.tea }] : []),
+    ...(countBySticker.dessert ? [{ st: "dessert", n: countBySticker.dessert }] : [])
+  ].slice(0, 3);
+
+  const cupsEq = Math.max(1, Math.min(5, Math.floor(totalSave / 15)));
+  const cupsSVG = Array.from({ length: cupsEq }, () => foodSticker("coffee", 24)).join("");
+  const teaRate = totalByMeal["下午茶"] ? Math.round(((saveByMeal["下午茶"] || 0) / totalByMeal["下午茶"]) * 100) : 0;
+  const dinnerRate = totalByMeal["晚餐"] ? Math.round(((saveByMeal["晚餐"] || 0) / totalByMeal["晚餐"]) * 100) : 0;
+
+  const repeatCount = Math.min(3, topDishEntry[1]);
+  const repeatStickers = Array.from({ length: repeatCount }, () => foodSticker(topDishRecord.sticker, 34)).join("");
+  const sweetStickers = ["coffee", "tea", "dessert"]
+    .filter(k => countBySticker[k] > 0)
+    .slice(0, 3)
+    .map(k => foodSticker(k, 32))
+    .join("") || foodSticker("coffee", 32);
+
+  return `<div class="sheet-digest-wrap">
+    <!-- 1. 紧凑横排人设卡（首屏直接露出下方晴雨表） -->
+    <div class="dg-hero">
+      <div class="dg-collage">
+        <span class="dg-collage-sub tl">${foodSticker(heroStickers[1], 20)}</span>
+        <span class="dg-collage-main">${foodSticker(heroStickers[0], 42)}</span>
+        <span class="dg-collage-sub br">${foodSticker(heroStickers[2], 20)}</span>
+      </div>
+      <div class="dg-hero-info">
+        <span class="digest-badge">✦ 本月吃喝人设</span>
+        <div class="dg-hero-title">${personaTitle}</div>
+        <p class="dg-hero-sub">${personaSub}</p>
+        <div class="dg-chip-row">
+          <span class="dg-chip nums">${rows.length} 顿</span>
+          <span class="dg-chip">${topMealEntry[0]}最多</span>
+          ${topSrcEntry ? `<span class="dg-chip">${topSrcEntry[0]}最省</span>` : ""}
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 饮食晴雨表（视觉刻度条 + 食物贴纸） -->
+    <div class="dg-sec-head">
+      <b>饮食晴雨表</b>
+      <span>只看体感</span>
+    </div>
+    <div class="dg-box">
+      <div class="dg-weather-banner ${weatherTone}">
+        <div class="weather-icon-circle">${renderWeatherIconSVG(weatherTone)}</div>
+        <div style="min-width:0;flex:1">
+          <div class="weather-headline">${weatherHeadline}</div>
+          <div class="weather-tip">${weatherTip}</div>
+        </div>
+      </div>
+      <div class="dg-meter-list">
+        <div class="dg-meter-item">
+          <div class="meter-head">
+            <span>油腻度</span>
+            <span class="meter-state ${oilState.tone}">${oilState.text}</span>
+          </div>
+          <div class="meter-bar-wrap">
+            <span class="meter-axis-label">清爽</span>
+            <div class="meter-segs">${renderSegs(oilLevel, oilState.tone)}</div>
+            <span class="meter-axis-label">油腻</span>
+          </div>
+          <div class="meter-stickers">
+            ${oilTags.map(it => `<span class="dg-sticker-pill nums">${foodSticker(it.st, 18)} ×${it.n}</span>`).join("")}
+          </div>
+        </div>
+        <div class="dg-meter-item">
+          <div class="meter-head">
+            <span>咖啡与糖分</span>
+            <span class="meter-state ${sweetState.tone}">${sweetState.text}</span>
+          </div>
+          <div class="meter-bar-wrap">
+            <span class="meter-axis-label">克制</span>
+            <div class="meter-segs">${renderSegs(sweetLevel, sweetState.tone)}</div>
+            <span class="meter-axis-label">高频</span>
+          </div>
+          <div class="meter-stickers">
+            ${drinkTags.map(it => `<span class="dg-sticker-pill nums">${foodSticker(it.st, 18)} ×${it.n}</span>`).join("")}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 省钱战绩（咖啡杯实物阵列 + 双图对比） -->
+    <div class="dg-sec-head">
+      <b>省钱战绩</b>
+      <span class="nums">${used.length} 笔用券</span>
+    </div>
+    <div class="dg-box">
+      <div class="dg-save-top">
+        <div>
+          <div style="font-size:10.5px;color:var(--muted);margin-bottom:2px">本月共省</div>
+          <div class="save-amt-num nums" style="font-size:25px"><span>¥</span>${money(totalSave)}</div>
+        </div>
+        <div class="save-cups-box">
+          <div class="save-cups-row">${cupsSVG}</div>
+          <span class="save-cups-cap nums">≈ ${cupsEq} 杯拿铁</span>
+        </div>
+      </div>
+      <div class="dg-save-grid">
+        <div class="dg-mini-white">
+          <span class="save-mini-k">单笔最省</span>
+          ${bestSaveOrder ? foodSticker(bestSaveOrder.sticker, 40) : foodSticker("salad", 40)}
+          <div class="save-mini-v">${bestSaveOrder ? bestSaveOrder.name : "—"}</div>
+          <span class="save-mini-badge nums">${bestSaveOrder ? `省 ¥${shortMoney(bestSaveOrder.save)}` : "暂无"}</span>
+        </div>
+        <div class="dg-mini-white">
+          <span class="save-mini-k">用券反差</span>
+          <div class="contrast-bars" style="height:50px">
+            <div class="contrast-col">
+              <span class="contrast-pct nums">${teaRate}%</span>
+              <span class="contrast-bar hi" style="height:${Math.max(8, Math.round(teaRate * 0.30))}px"></span>
+              <span class="contrast-lbl">下午茶</span>
+            </div>
+            <div class="contrast-col">
+              <span class="contrast-pct nums">${dinnerRate}%</span>
+              <span class="contrast-bar lo" style="height:${Math.max(8, Math.round(dinnerRate * 0.30))}px"></span>
+              <span class="contrast-lbl">晚餐</span>
+            </div>
+          </div>
+          <span class="save-mini-v" style="font-size:10.5px;color:var(--ink-2)">下午茶最精明</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 吃喝彩蛋（时间点阵 + 双视觉小卡，无底部订单入口） -->
+    <div class="dg-sec-head">
+      <b>吃喝彩蛋</b>
+      <span>一眼看懂习惯</span>
+    </div>
+    <div class="dg-box">
+      <div class="dg-clock-inner">
+        <div class="clock-head" style="margin-bottom:6px">
+          <span class="clock-title" style="font-size:12px">干饭生物钟</span>
+          <span class="clock-tag">午后与晚间集中</span>
+        </div>
+        <div class="clock-svg-wrap">${renderClockTimelineSVG(rows)}</div>
+      </div>
+      <div class="dg-egg-grid">
+        <div class="dg-mini-white">
+          <span class="egg-tile-k">本命安全牌</span>
+          <div class="egg-stack-stickers" style="height:40px">${repeatStickers}</div>
+          <div class="egg-tile-v" style="font-size:12px">${topDishEntry[0]}</div>
+          <span class="egg-tile-sub nums">返场 ${topDishEntry[1]} 次</span>
+        </div>
+        <div class="dg-mini-white">
+          <span class="egg-tile-k">微甜时刻</span>
+          <div class="egg-stack-stickers" style="height:40px">${sweetStickers}</div>
+          <div class="egg-tile-v" style="font-size:12px">下午茶续命</div>
+          <span class="egg-tile-sub nums">${sweetDrinkCount} 次小甜</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openDigestDrawerSheet(forceEmpty = false) {
+  const ov = $q('#sheetOverlay');
+  if (ov) ov.classList.remove('open');
+  openSheet({
+    title: '吃喝小报 · 11月',
+    body: renderDigestDrawerBodyHTML(forceEmpty),
+    foot: '',
+    meta: { type: forceEmpty ? 'digest-drawer-empty' : 'digest-drawer' }
+  });
+}
+
+function closeSheetQuiet() {
+  const ov = $q('#sheetOverlay');
+  if (!ov) return;
+  ov.classList.remove('open');
+  ov.setAttribute('aria-hidden', 'true');
+  if (typeof state !== 'undefined') state.activeSheet = null;
+}
+
+const SHEET_OPENERS = {
+  's-rule': () => openRuleSheet(),
+  's-report': () => {
+    if (typeof openReportSheet === 'function') openReportSheet();
+    else openPlaceholderSheet('吃喝小报', '最近吃喝观察', '占位');
+  },
+  's-report-empty': () => openSheet({
+    title: '账单小票',
+    body: `<div style="padding:26px 10px;text-align:center">
+      <div style="font-size:13px;color:#1C1C1E">还没有吃喝记录</div>
+      <div style="font-size:11px;color:#A3A3A3;margin-top:8px;line-height:1.7">记下第一顿，这里就会有你的生活切片</div>
+    </div>`,
+    foot: `<button class="btn-secondary" data-close-sheet>知道了</button>`,
+    meta: { type: 'empty' }
+  }),
+  's-used-detail': () => {
+    if (!FW.usedId) {
+      const r = state.records.find(x => x.save > 0);
+      FW.usedId = r ? r.id : null;
+    }
+    if (FW.usedId) openUsedDetailSheet(FW.usedId);
+    else openPlaceholderSheet('优惠使用详情', '暂无优惠使用记录', '本期没有可查看的用券订单。');
+  },
+  's-copy-ok': () => openWxDialog({
+    title: '搜索词已复制',
+    confirmText: '确认',
+    onConfirm: () => go('s-open-app'),
+    onCancel: () => { FW.sheet = null; syncChrome(); }
+  }),
+  's-open-app': () => openWxDialog({
+    title: `即将打开"${FW.claimSource || '美团'}｜外卖团购特价美食酒店电影"小程序`,
+    cancelText: '取消',
+    confirmText: '允许',
+    onConfirm: () => {
+      toast(`已跳转${FW.claimSource || '美团'}（演示态，不打开外链）`);
+      FW.sheet = null;
+      syncChrome();
+    },
+    onCancel: () => { FW.sheet = null; syncChrome(); }
+  }),
+  's-digest-drawer': () => openDigestDrawerSheet(false),
+  's-digest-drawer-empty': () => openDigestDrawerSheet(true)
+};
+
+/* 微信风格的居中确认框（仅用于领券链路） */
+function openWxDialog({ title, confirmText = '确认', cancelText = null, onConfirm, onCancel }) {
+  const old = document.getElementById('wxDialog');
+  if (old) old.remove();
+  const host = document.querySelector('.phone') || document.body;
+  if (host !== document.body) host.style.position = 'relative';
+  const mask = document.createElement('div');
+  mask.id = 'wxDialog';
+  mask.style.cssText = host === document.body
+    ? 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999'
+    : 'position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999';
+  mask.innerHTML = `<div style="width:272px;background:#fff;border-radius:12px;overflow:hidden;text-align:center">
+    <div style="padding:22px 22px;font-size:14.5px;line-height:1.55;color:#1C1C1E">${title}</div>
+    <div style="display:flex;border-top:1px solid #E6E6E6">
+      ${cancelText ? `<button data-wx-cancel style="flex:1;height:50px;border:0;border-right:1px solid #E6E6E6;background:#fff;font-size:15px;color:#333">${cancelText}</button>` : ''}
+      <button data-wx-ok style="flex:1;height:50px;border:0;background:#fff;font-size:15px;color:#576B95;font-weight:600">${confirmText}</button>
+    </div>
+  </div>`;
+  host.appendChild(mask);
+  const close = () => mask.remove();
+  mask.querySelector('[data-wx-ok]').onclick = () => { close(); onConfirm && onConfirm(); };
+  const cancel = mask.querySelector('[data-wx-cancel]');
+  if (cancel) cancel.onclick = () => { close(); onCancel && onCancel(); };
+  if (!cancelText) mask.onclick = e => { if (e.target === mask) { close(); onCancel && onCancel(); } };
+}
+
+/* 优惠使用详情：底部按钮改为「领券」 */
+function openUsedDetailSheet(id) {
+  const r = state.records.find(x => String(x.id) === String(id));
+  if (!r) return;
+  openSheet({
+    title: '优惠使用详情',
+    body: `
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <div class="coaster" style="width:54px;height:54px">${foodSticker(r.sticker, 40)}</div>
+        <div>
+          <div style="font-size:15px;font-weight:700">${r.name}</div>
+          <div class="nums" style="font-size:12px;color:var(--muted);margin-top:3px">${r.date} · ${r.meal} · ${r.time}</div>
+        </div>
+      </div>
+      <div style="padding:14px 16px;border-radius:16px;background:var(--canvas)">
+        <div class="rc-line"><span>订单来源</span><b>${r.source}</b></div>
+        <div class="rc-line"><span>实付金额</span><b class="nums">¥${money(r.amount)}</b></div>
+        <div class="rc-line save"><span>本次预计优惠</span><b class="nums">-¥${money(r.save)}</b></div>
+      </div>
+    `,
+    foot: `<button class="btn-primary" data-claim-coupon="${r.id}">领券</button>`,
+    meta: { type: 'used' }
+  });
+}
+
+function openPlaceholderSheet(title, headline, body) {
+  openSheet({
+    title,
+    body: `<div class="ph-block"><span class="ph-tag">重构中 · 本期占位</span><p>${headline}</p><p class="ph-sub">${body}</p></div>`,
+    foot: `<button class="btn-secondary" data-close-sheet>知道了</button>`,
+    meta: { type: 'placeholder' }
+  });
+}
+
+function openFrameSheet(key) {
+  if (key === 's-digest-drawer') {
+    FW.home = 'c-home-today';
+  } else if (key === 's-digest-drawer-empty') {
+    FW.home = 'c-home-empty';
+  }
+  FW.sheet = key;
+  renderHomeFrame();
+  const fn = SHEET_OPENERS[key];
+  if (fn) fn();
+  syncChrome();
+}
+
+function go(key) {
+  const r = ROUTES[key];
+  if (!r) return;
+  const pg = pageOfFrame(key);
+  if (pg) FW.page = pg.id;
+  if (r.kind === 'sheet') {
+    openFrameSheet(key);
+    return;
+  }
+  FW.sheet = null;
+  closeSheetQuiet();
+  FW.home = key;
+  renderHomeFrame();
+  syncChrome();
+}
+
+function pageOfFrame(key) {
+  return PAGE_TREE.flatMap(g => g.items).find(p => p.groups.some(gr => gr.frames.some(f => f.id === key))) || null;
+}
+
+/* ---------- 初始化 ---------- */
+(function initFrame() {
+  state.fwDay = null;
+
+  const sel = $q('#frameSel');
+  sel.addEventListener('change', () => go(sel.value));
+
+  $q('#railBody').addEventListener('click', e => {
+    const m = e.target.closest('[data-act="mode"]');
+    if (m) { FW.mode = m.dataset.mode; syncChrome(); return; }
+    const f = e.target.closest('[data-act="flow"]');
+    if (f) {
+      FW.mode = 'flow';
+      FW.flowId = f.dataset.id;
+      FW.step = 0;
+      const fl = currentFlow();
+      const first = fl && fl.steps[0];
+      if (first && first.k) go(first.k);
+      else syncChrome();
+      return;
+    }
+    const p = e.target.closest('[data-act="page"]');
+    if (p) {
+      FW.mode = 'page';
+      FW.page = p.dataset.id;
+      const pg = pageNode(p.dataset.id);
+      go(pg.groups[0].frames[0].id);
+    }
+  });
+
+  $q('#fcBody').addEventListener('click', e => {
+    const st = e.target.closest('[data-act="step"]');
+    if (st) {
+      FW.step = Number(st.dataset.idx);
+      go(currentFlow().steps[FW.step].k);
+      return;
+    }
+    const fr = e.target.closest('[data-go]');
+    if (fr) go(fr.dataset.go);
+  });
+
+  /* 业务事件 → 帧状态同步（capture，先于原稿委托） */
+  document.addEventListener('click', e => {
+    const t = e.target;
+
+    if (t.closest('[data-print-now]')) {
+      e.stopPropagation();
+      toast('已生成文件（演示态，不触发真实打印）');
+      return;
+    }
+
+    const goEl = t.closest('[data-go]');
+    if (goEl) {
+      e.stopPropagation();
+      if (goEl.dataset.go === 'c-bill-month') FW.usedOnly = goEl.dataset.usedOnly === '1';
+      go(goEl.dataset.go);
+      return;
+    }
+
+    const claimBtn = t.closest('[data-claim-coupon]');
+    if (claimBtn) {
+      e.stopPropagation();
+      const r0 = state.records.find(x => String(x.id) === String(claimBtn.dataset.claimCoupon));
+      FW.claimSource = (r0 && r0.source) || '美团';
+      closeSheetQuiet();
+      setTimeout(() => go('s-copy-ok'), 0);
+      return;
+    }
+
+    const usedTab = t.closest('[data-used-filter]');
+    if (usedTab) {
+      e.stopPropagation();
+      FW.usedOnly = usedTab.dataset.usedFilter === 'used';
+      renderHomeFrame();
+      syncChrome();
+      return;
+    }
+
+    if (t.id === 'sheetOverlay' || t.closest('[data-close-sheet]')) {
+      setTimeout(() => { FW.sheet = null; syncChrome(); }, 0);
+      return;
+    }
+
+    const entryMap = [
+      ['[data-open-rule]', 's-rule'],
+      ['[data-open-report]', 's-report'],
+      ['[data-open-used]', 's-used-detail']
+    ];
+    for (const [sel2, key] of entryMap) {
+      const hit = t.closest(sel2);
+      if (hit) {
+        setTimeout(() => {
+          FW.sheet = key;
+          if (key === 's-used-detail') FW.usedId = hit.dataset.openUsed || FW.usedId;
+          syncChrome();
+        }, 0);
+        return;
+      }
+    }
+
+    if (t.closest('[data-select-date]')) {
+      setTimeout(() => { syncChrome(); }, 0);
+      return;
+    }
+    if (t.closest('[data-jump-today]')) {
+      setTimeout(() => { FW.home = 'c-home-today'; syncChrome(); }, 0);
+      return;
+    }
+  }, true);
+
+  /* 启动：按当前帧渲染（若默认指向抽屉帧，自动弹出体验） */
+  if (FW.sheet) openFrameSheet(FW.sheet);
+  else { renderHomeFrame(); syncChrome(); }
+
+  /* 结构断言：每个帧与弹层只挂一次，流程步骤 key 必须存在 */
+  (function qa() {
+    const filed = [];
+    PAGE_TREE.forEach(g => g.items.forEach(p => p.groups.forEach(gr => gr.frames.forEach(fr => filed.push(fr.id)))));
+    Object.keys(ROUTES).forEach(k => {
+      const n = filed.filter(x => x === k).length;
+      console.assert(n === 1, `[frame] ${k} 应挂载 1 次，实际 ${n} 次`);
+    });
+    filed.forEach(k => console.assert(!!ROUTES[k], `[frame] 未注册的 key：${k}`));
+    FLOWS.forEach(g => g.flows.forEach(f => f.steps.forEach(s => {
+      console.assert(!!ROUTES[s.k], `[flow] ${f.id} 步骤指向未注册 key：${s.k}`);
+    })));
+    console.assert(filed.length === Object.keys(ROUTES).length, '[frame] 页面树覆盖数与 ROUTES 不一致');
+    console.info('[省钱图鉴框架] 帧', Object.keys(ROUTES).length, '条 · 流程', FLOWS[0].flows.length, '条');
+  })();
+})();
+
+</script>
+</body>
+</html>
