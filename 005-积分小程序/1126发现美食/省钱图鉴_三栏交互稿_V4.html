@@ -3744,7 +3744,11 @@ function renderSavingsStripHTML() {
   const used = state.records.filter(r => r.save > 0).slice(0, 8);
   const cnt = $("#usedCount");
   if (cnt) cnt.textContent = used.length;
-  if (!used.length) return `<div class="empty-state" style="width:100%">暂无优惠使用记录</div>`;
+  if (!used.length) return `
+    <div style="width:100%;display:flex;align-items:center;gap:10px;padding:6px 2px">
+      <div class="empty-state" style="flex:1;text-align:left;padding:0">还没省过，去领第一张券吧</div>
+      <button data-open-coupon-platform style="flex-shrink:0;background:#FF6B4A;color:#fff;border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:600;letter-spacing:.3px">领券</button>
+    </div>`;
   return used.map(r => `
     <button class="saving-tile" data-open-used="${r.id}">
       <div class="tile-coaster">
@@ -3832,6 +3836,36 @@ function closeSheet() {
   ov.classList.remove("open");
   ov.setAttribute("aria-hidden", "true");
   state.activeSheet = null;
+}
+
+function openCouponPlatformSheet() {
+  const platformBadge = (p) => {
+    const map = { "美团": "#FFD166", "饿了么": "#4ECDC4", "京东": "#E8564A", "淘宝": "#FF9F1C" };
+    const fg = p === "美团" ? "#8B6914" : p === "饿了么" ? "#1D6A63" : p === "京东" ? "#fff" : "#7A3800";
+    return `<span style="display:inline-flex;align-items:center;gap:3px;background:${map[p]||"#F0F0F0"};color:${fg};font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-right:4px">${p[0]||""} ${p}</span>`;
+  };
+  const items = OFFERS.map((o, i) => `
+    <button data-goto-offer="${i}" style="display:flex;align-items:center;gap:10px;width:100%;padding:12px 4px;background:#fff;border:none;border-bottom:1px solid #F2F2F7;text-align:left">
+      <span style="font-size:20px">${o.sticker === "tea" ? "🧋" : o.sticker === "night" ? "🍔" : o.sticker === "wed" ? "🍱" : o.sticker === "black" ? "🍟" : o.sticker === "coffee" ? "☕" : "🥗"}</span>
+      <span style="flex:1;min-width:0">
+        <span style="display:block;font-size:13.5px;font-weight:600;color:#1C1C1E">${platformBadge(o.platform)}${o.name}</span>
+        <span style="display:block;font-size:11.5px;color:#8A8A8E;margin-top:2px">预计省 ¥${o.save} · 限时可领</span>
+      </span>
+      <span style="font-size:14px;color:#C7C7CC">›</span>
+    </button>`).join("");
+  openSheet({
+    title: "领券开始省钱",
+    body: `
+      <div style="text-align:center;padding:18px 0 14px">
+        <div style="font-size:15px;font-weight:700;color:#1C1C1E">领一张，下一单就省</div>
+        <div style="font-size:11.5px;color:#8A8A8E;margin-top:4px">券领了之后不会自动用，下单时记得选上 ✨</div>
+      </div>
+      <div>${items}</div>
+      <div style="text-align:center;padding:12px 0 4px;font-size:11px;color:#C7C7CC">领券次数会累计到「本月预计优惠」口径里</div>
+    `,
+    foot: `<button class="btn-primary subscribed" onclick="closeSheet()">知道了</button>`,
+    meta: { type: "coupon-platform" }
+  });
 }
 
 function openOfferSheet(idx) {
@@ -4240,6 +4274,18 @@ document.addEventListener("click", e => {
     return;
   }
 
+  // Coupon platform list (empty-state entry)
+  if (t.closest("[data-open-coupon-platform]")) {
+    openCouponPlatformSheet();
+    return;
+  }
+  const gotoOffer = t.closest("[data-goto-offer]");
+  if (gotoOffer) {
+    closeSheet();
+    openOfferSheet(Number(gotoOffer.dataset.gotoOffer));
+    return;
+  }
+
   // Coupon tiles & claim
   const offerBtn = t.closest("[data-offer]");
   if (offerBtn) {
@@ -4386,7 +4432,8 @@ const ROUTES = {
   's-copy-ok':        { id: 'S04', n: '搜索词已复制', kind: 'sheet' },
   's-open-app':            { id: 'S05', n: '打开外部小程序', kind: 'sheet' },
   's-digest-drawer':       { id: 'S07', n: '吃喝小报', kind: 'sheet' },
-  's-digest-drawer-empty': { id: 'S08', n: '吃喝小报 · 空态', kind: 'sheet' }
+  's-digest-drawer-empty': { id: 'S08', n: '吃喝小报 · 空态', kind: 'sheet' },
+  's-coupon-platform':     { id: 'S09', n: '领券平台列表', kind: 'sheet' }
 };
 
 const PAGE_TREE = [{
@@ -4411,7 +4458,8 @@ const PAGE_TREE = [{
       { g: '弹层 · 记录与领券', frames: [
         { id: 's-used-detail', n: '优惠使用详情' },
         { id: 's-copy-ok', n: '搜索词已复制' },
-        { id: 's-open-app', n: '打开外部小程序' }
+        { id: 's-open-app', n: '打开外部小程序' },
+        { id: 's-coupon-platform', n: '领券平台列表' }
       ]}
     ]
   }, {
@@ -4446,6 +4494,7 @@ const FLOWS = [{
       id: 'F-N', summary: '新用户交互', goal: '第一单之前，把新用户会看到的空态全部走一遍，确认不会露假数据', start: '新用户首次进入省钱图鉴',
       steps: [
         { sec: '缺省 1 · 首页', t: '首页', s: '0 单：预计优惠 ¥0.00，双卡与日历均为空', k: 'c-home-empty' },
+        { sec: '领券下单 1', t: '领券平台列表', s: '首页「近期优惠使用」点「领券」：弹平台推荐券', k: 's-coupon-platform' },
         { sec: '缺省 2 · 顶部双卡', t: '账单小票', s: '还没有记录，先给出引导文案', k: 's-report-empty' },
         { t: '吃喝小报', s: '本月共省 ¥0.00，各维度为空', k: 's-digest-drawer-empty' },
         { sec: '缺省 3 · 历史功能', t: '本月记录', s: '本月 0 笔，按天为空并给出空状态', k: 'c-bill-month-empty' },
@@ -5358,7 +5407,8 @@ const SHEET_OPENERS = {
     onCancel: () => { FW.sheet = null; syncChrome(); }
   }),
   's-digest-drawer': () => openDigestDrawerSheet(false),
-  's-digest-drawer-empty': () => openDigestDrawerSheet(true)
+  's-digest-drawer-empty': () => openDigestDrawerSheet(true),
+  's-coupon-platform': () => openCouponPlatformSheet()
 };
 
 /* 微信风格的居中确认框（仅用于领券链路） */
