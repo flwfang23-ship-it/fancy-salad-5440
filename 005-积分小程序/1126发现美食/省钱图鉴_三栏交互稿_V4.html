@@ -3772,7 +3772,7 @@ function mountSavingTab() {
         <button class="feature-card journal" data-open-report>
           <div class="feature-top">
             <h4>账单小票</h4>
-            <p>本月吃喝凭证</p>
+            <p>吃喝凭证</p>
           </div>
           <div class="feature-bottom">
             <span class="feature-arrow">展开 ›</span>
@@ -3861,7 +3861,7 @@ function openCouponPlatformSheet() {
         <div style="font-size:11.5px;color:#8A8A8E;margin-top:4px">券领了之后不会自动用，下单时记得选上 ✨</div>
       </div>
       <div>${items}</div>
-      <div style="text-align:center;padding:12px 0 4px;font-size:11px;color:#C7C7CC">领券次数会累计到「本月预计优惠」口径里</div>
+      <div style="text-align:center;padding:12px 0 4px;font-size:11px;color:#C7C7CC">领券次数会累计到「预计优惠」口径里</div>
     `,
     foot: `<button class="btn-primary subscribed" onclick="closeSheet()">知道了</button>`,
     meta: { type: "coupon-platform" }
@@ -3882,7 +3882,7 @@ function openOfferSheet(idx) {
           <span class="quiet-pill sage nums">预设省 ¥${o.save}</span>
         </div>
         <p style="font-size:12.5px;color:var(--ink-2);line-height:1.65;margin:0">
-          领取仅增加领券次数，实际使用后将按预设金额计入本月预计优惠。
+          领取仅增加领券次数，实际使用后将按预设金额计入预计优惠。
         </p>
       </div>
     `,
@@ -4115,7 +4115,7 @@ function buildAiInsightHTML(records) {
         <span class="ai-notch ai-notch-right"></span>
         <div class="ai-eyebrow">请查收你的吃喝智能分析</div>
         <div class="ai-cloud"><span>KEEP YOUR MOMENTS</span></div>
-        <h4 class="ai-title">本月账单</h4>
+        <h4 class="ai-title">吃喝账单</h4>
         <p class="ai-subtitle">AI 读完了你全部 ${records.length} 笔吃喝</p>
         <div class="ai-dash"></div>
         <div class="ai-meta"><span>记录人：你</span><span>生成时间：2026-11-26 09:45</span></div>
@@ -4421,9 +4421,9 @@ mountSavingTab();
 const ROUTES = {
   'c-home-today': { id: 'C01', n: '首页 · 今天（默认 11.26）', kind: 'home' },
   'c-home-empty': { id: 'C02', n: '首页 · 缺省（0 单）', kind: 'home' },
-  'c-bill-month': { id: 'C03', n: '本月记录', kind: 'home' },
+  'c-bill-month': { id: 'C03', n: '订单记录', kind: 'home' },
   'c-album':      { id: 'C04', n: '相册', kind: 'home' },
-  'c-bill-month-empty': { id: 'C06', n: '本月记录 · 空态', kind: 'home' },
+  'c-bill-month-empty': { id: 'C06', n: '订单记录 · 空态', kind: 'home' },
   'c-album-empty':      { id: 'C07', n: '相册 · 空态', kind: 'home' },
   's-rule':           { id: 'S01', n: '预计优惠说明', kind: 'sheet' },
   's-report':         { id: 'S02', n: '账单小票', kind: 'sheet' },
@@ -4465,12 +4465,12 @@ const PAGE_TREE = [{
   }, {
     id: 'p02',
     tag: 'P02',
-    n: '本月记录',
-    desc: '从首页日历下方「本月」入口进入，看本月全部吃喝记录',
+    n: '订单记录',
+    desc: '本期为已有老功能占位，不做调整',
     groups: [
       { g: '页面帧', frames: [
-        { id: 'c-bill-month', n: '本月记录列表' },
-        { id: 'c-bill-month-empty', n: '本月记录 · 空态' }
+        { id: 'c-bill-month', n: '订单记录列表' },
+        { id: 'c-bill-month-empty', n: '订单记录 · 空态' }
       ]}
     ]
   }, {
@@ -4496,8 +4496,8 @@ const FLOWS = [{
         { sec: '缺省 1 · 首页', t: '首页', s: '0 单：预计优惠 ¥0.00，双卡与日历均为空', k: 'c-home-empty' },
         { sec: '领券下单 1', t: '领券平台列表', s: '首页「近期优惠使用」点「领券」：弹平台推荐券', k: 's-coupon-platform' },
         { sec: '缺省 2 · 顶部双卡', t: '账单小票', s: '还没有记录，先给出引导文案', k: 's-report-empty' },
-        { t: '吃喝小报', s: '本月共省 ¥0.00，各维度为空', k: 's-digest-drawer-empty' },
-        { sec: '缺省 3 · 历史功能', t: '本月记录', s: '本月 0 笔，按天为空并给出空状态', k: 'c-bill-month-empty' },
+        { t: '吃喝小报', s: '共省 ¥0.00，各维度为空', k: 's-digest-drawer-empty' },
+        { sec: '缺省 3 · 历史功能', t: '订单记录', s: '0 笔，暂无记录', k: 'c-bill-month-empty' },
         { t: '相册', s: '还没有照片', k: 'c-album-empty' }
       ]
     },
@@ -4916,7 +4916,7 @@ function renderHomeFrame() {
   if (sc) sc.scrollTop = 0;
 }
 
-/* 本月记录页：本月全部吃喝订单，支持「仅看用券」 */
+/* 订单记录页：全部吃喝订单，支持「仅看用券」 */
 function renderOrdersPageHTML() {
   const all = [...state.records];
   const usedOnly = !!FW.usedOnly;
@@ -4945,7 +4945,7 @@ function renderOrdersPageHTML() {
   }).join('');
   return `<div class="section" style="padding-top:6px">
     <button class="pill-action" data-go="c-home-today" style="margin-bottom:10px">‹ 返回</button>
-    <div class="sec-head"><h3>本月记录</h3><span class="sec-count nums">2026 年 11 月</span></div>
+    <div class="sec-head"><h3>订单记录</h3><span class="sec-count nums">共 ${rows.length} 笔</span></div>
     <div style="display:flex;gap:8px;margin-bottom:10px">
       <button class="pill-action ${usedOnly ? '' : 'sage'}" data-used-filter="all">全部</button>
       <button class="pill-action ${usedOnly ? 'sage' : ''}" data-used-filter="used">仅看用券</button>
@@ -4958,7 +4958,7 @@ function renderOrdersPageHTML() {
       </div>
     </div>
     <div class="sec-head" style="margin-top:16px"><h3>按天</h3></div>
-    <div class="card" style="padding:2px 14px 6px">${lines || `<div style="padding:18px 0;text-align:center;font-size:11.5px;color:#A3A3A3">${usedOnly ? '本月还没有用券记录' : '本月暂无记录'}</div>`}</div>
+    <div class="card" style="padding:2px 14px 6px">${lines || `<div style="padding:18px 0;text-align:center;font-size:11.5px;color:#A3A3A3">${usedOnly ? '还没有用券记录' : '暂无记录'}</div>`}</div>
   </div>`;
 }
 
@@ -4996,7 +4996,7 @@ function renderAlbumPageHTML() {
 /* 首页记录区：「本月 / 相册」为已有老功能，此处仅作占位 */
 function renderRecordsBlockHTML() {
   return `<div style="background:#F7F7F8;border:1px dashed #D5D5D7;border-radius:14px;padding:14px 16px;text-align:center">
-    <div style="font-size:11.5px;color:#8A8A8E;letter-spacing:.5px">本月 · 相册</div>
+    <div style="font-size:11.5px;color:#8A8A8E;letter-spacing:.5px">订单 · 相册</div>
     <div style="font-size:12px;color:#A3A3A3;margin-top:4px">功能为已有功能，此处仅作占位处理</div>
   </div>`;
 }
@@ -5008,7 +5008,7 @@ function renderMysteryCardHTML() {
     <button class="feature-card coupon" data-go="s-digest-drawer">
       <div class="feature-top">
         <h4>吃喝小报</h4>
-        <p>${hasData ? "本月吃喝判词与彩蛋" : "暂无吃喝画像"}</p>
+        <p>${hasData ? "吃喝判词与彩蛋" : "暂无吃喝画像"}</p>
       </div>
       <div class="feature-bottom">
         <span class="feature-arrow">查看 ›</span>
@@ -5097,7 +5097,7 @@ function renderDigestDrawerBodyHTML(forceEmpty = false) {
         <div style="width:68px;height:68px;border-radius:50%;background:var(--surface);margin:0 auto 12px;display:grid;place-items:center">
           ${foodSticker("coffee", 44)}
         </div>
-        <div style="font-size:14px;font-weight:700;color:var(--ink)">本月小报待解锁</div>
+        <div style="font-size:14px;font-weight:700;color:var(--ink)">吃喝小报待解锁</div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:5px">记下几顿吃喝后自动生成</div>
       </div>
     </div>`;
@@ -5218,7 +5218,7 @@ function renderDigestDrawerBodyHTML(forceEmpty = false) {
         <span class="dg-collage-sub br">${foodSticker(heroStickers[2], 20)}</span>
       </div>
       <div class="dg-hero-info">
-        <span class="digest-badge">✦ 本月吃喝人设</span>
+        <span class="digest-badge">✦ 吃喝人设</span>
         <div class="dg-hero-title">${personaTitle}</div>
         <p class="dg-hero-sub">${personaSub}</p>
         <div class="dg-chip-row">
@@ -5282,7 +5282,7 @@ function renderDigestDrawerBodyHTML(forceEmpty = false) {
     <div class="dg-box">
       <div class="dg-save-top">
         <div>
-          <div style="font-size:10.5px;color:var(--muted);margin-bottom:2px">本月共省</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-bottom:2px">共省</div>
           <div class="save-amt-num nums" style="font-size:25px"><span>¥</span>${money(totalSave)}</div>
         </div>
         <div class="save-cups-box">
