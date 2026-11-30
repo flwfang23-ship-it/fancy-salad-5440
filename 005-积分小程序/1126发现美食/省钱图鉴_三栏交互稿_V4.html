@@ -3747,7 +3747,7 @@ function renderSavingsStripHTML() {
   if (!used.length) return `
     <div style="width:100%;display:flex;align-items:center;gap:10px;padding:6px 2px">
       <div class="empty-state" style="flex:1;text-align:left;padding:0">还没省过，去领第一张券吧</div>
-      <button data-open-coupon-platform style="flex-shrink:0;background:#FF6B4A;color:#fff;border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:600;letter-spacing:.3px">领券</button>
+      <a data-open-coupon-platform style="flex-shrink:0;color:#FF6B4A;font-size:12.5px;font-weight:500;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center;gap:2px">领券 ›</a>
     </div>`;
   return used.map(r => `
     <button class="saving-tile" data-open-used="${r.id}">
@@ -3788,7 +3788,7 @@ function mountSavingTab() {
         <div class="sec-title-wrap">
           <h3>近期优惠使用</h3>
         </div>
-        <button class="pill-action" data-go="c-bill-month">全部 ›</button>
+        ${state.records.some(r => r.save > 0) ? '<button class="pill-action" data-go="c-bill-month">全部 ›</button>' : ''}
         </div>
       <div class="savings-strip" id="savingsStrip">${renderSavingsStripHTML()}</div>
     </section>
