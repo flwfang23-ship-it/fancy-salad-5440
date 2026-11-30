@@ -3863,7 +3863,7 @@ function openCouponPlatformSheet() {
       <div>${items}</div>
       <div style="text-align:center;padding:12px 0 4px;font-size:11px;color:#C7C7CC">领券次数会累计到「预计优惠」口径里</div>
     `,
-    foot: `<button class="btn-primary subscribed" onclick="closeSheet()">知道了</button>`,
+    foot: ``,
     meta: { type: "coupon-platform" }
   });
 }
@@ -4300,8 +4300,27 @@ document.addEventListener("click", e => {
     state.couponCount += 1;
     updateCouponGridLocal();
     updateSavingHeroLocal(true);
+    const offer = OFFERS.find(o => o.id === id);
+    const platform = offer ? offer.platform : "美团";
+    state.wxTargetPlatform = platform === "饿了么" ? "eleme" : "meituan";
     closeSheet();
-    toast("已领取，领券次数 +1");
+    // F-E chain: copy → s-copy-ok → s-open-app
+    openWxDialog({
+      title: '搜索词已复制',
+      confirmText: '去平台领券',
+      cancelText: '好的',
+      onConfirm: () => {
+        closeWxModal();
+        openWxModal({
+          title: `即将打开${platform === "饿了么" ? "饿了么" : "美团"}小程序`,
+          confirmText: '允许',
+          cancelText: '取消',
+          onConfirm: () => { closeWxModal(); toast(`正在打开${platform === "饿了么" ? "饿了么" : "美团"}小程序…`); },
+          onCancel: () => closeWxModal()
+        });
+      },
+      onCancel: () => closeWxModal()
+    });
     return;
   }
 
@@ -4433,7 +4452,8 @@ const ROUTES = {
   's-open-app':            { id: 'S05', n: '打开外部小程序', kind: 'sheet' },
   's-digest-drawer':       { id: 'S07', n: '吃喝小报', kind: 'sheet' },
   's-digest-drawer-empty': { id: 'S08', n: '吃喝小报 · 空态', kind: 'sheet' },
-  's-coupon-platform':     { id: 'S09', n: '领券平台列表', kind: 'sheet' }
+  's-coupon-platform':     { id: 'S09', n: '领券平台列表', kind: 'sheet' },
+  's-offer-detail':        { id: 'S10', n: '券详情', kind: 'sheet' }
 };
 
 const PAGE_TREE = [{
@@ -4459,7 +4479,8 @@ const PAGE_TREE = [{
         { id: 's-used-detail', n: '优惠使用详情' },
         { id: 's-copy-ok', n: '搜索词已复制' },
         { id: 's-open-app', n: '打开外部小程序' },
-        { id: 's-coupon-platform', n: '领券平台列表' }
+        { id: 's-coupon-platform', n: '领券平台列表' },
+        { id: 's-offer-detail', n: '券详情' }
       ]}
     ]
   }, {
@@ -4494,7 +4515,9 @@ const FLOWS = [{
       id: 'F-N', summary: '新用户交互', goal: '第一单之前，把新用户会看到的空态全部走一遍，确认不会露假数据', start: '新用户首次进入省钱图鉴',
       steps: [
         { sec: '缺省 1 · 首页', t: '首页', s: '0 单：预计优惠 ¥0.00，双卡与日历均为空', k: 'c-home-empty' },
-        { sec: '领券下单 1', t: '领券平台列表', s: '首页「近期优惠使用」点「领券」：弹平台推荐券', k: 's-coupon-platform' },
+        { sec: '领券下单 1', t: '领券平台列表', s: '首页「近期优惠使用」点「领券」：弹平台推荐券（无底部按钮）', k: 's-coupon-platform' },
+        { sec: '领券下单 2', t: '券详情', s: '点某券进入详情：emoji + 平台 + 预设省', k: 's-offer-detail' },
+        { sec: '领券下单 3', t: '打开外部小程序', s: '点「立即领取」→ 复制搜索词 → 微信确认打开平台小程序', k: 's-open-app' },
         { sec: '缺省 2 · 顶部双卡', t: '账单小票', s: '还没有记录，先给出引导文案', k: 's-report-empty' },
         { t: '吃喝小报', s: '共省 ¥0.00，各维度为空', k: 's-digest-drawer-empty' },
         { sec: '缺省 3 · 历史功能', t: '订单记录', s: '0 笔，暂无记录', k: 'c-bill-month-empty' },
@@ -5408,7 +5431,8 @@ const SHEET_OPENERS = {
   }),
   's-digest-drawer': () => openDigestDrawerSheet(false),
   's-digest-drawer-empty': () => openDigestDrawerSheet(true),
-  's-coupon-platform': () => openCouponPlatformSheet()
+  's-coupon-platform': () => openCouponPlatformSheet(),
+  's-offer-detail': () => openOfferSheet(0)
 };
 
 /* 微信风格的居中确认框（仅用于领券链路） */
