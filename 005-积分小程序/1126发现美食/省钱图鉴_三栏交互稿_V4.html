@@ -3745,9 +3745,9 @@ function renderSavingsStripHTML() {
   const cnt = $("#usedCount");
   if (cnt) cnt.textContent = used.length;
   if (!used.length) return `
-    <div style="width:100%;display:flex;align-items:center;gap:10px;padding:6px 2px">
-      <div class="empty-state" style="flex:1;text-align:left;padding:0">还没省过，去领第一张券吧</div>
-      <a data-open-coupon-platform style="flex-shrink:0;color:#FF6B4A;font-size:12.5px;font-weight:500;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center;gap:2px">领券 ›</a>
+    <div style="width:100%;background:#fff;border:1px solid #F0F0F0;border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:12.5px;color:#8A8A8E">还没省过，领张券下一单就省</div>
+      <a data-open-coupon-platform style="color:#FF6B4A;font-size:12.5px;font-weight:500;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center;gap:2px;flex-shrink:0;margin-left:10px">领券 ›</a>
     </div>`;
   return used.map(r => `
     <button class="saving-tile" data-open-used="${r.id}">
