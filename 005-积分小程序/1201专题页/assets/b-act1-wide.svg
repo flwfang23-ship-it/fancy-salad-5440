@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 702 320" width="702" height="320">
+  
+  <defs>
+    <filter id="diecut" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#14181F" flood-opacity="0.06"/>
+    </filter>
+    <filter id="softcard" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#14181F" flood-opacity="0.04"/>
+    </filter>
+  </defs>
+
+  <rect width="702" height="320" rx="34" fill="#FFFFFF"/>
+  <circle cx="584" cy="160" r="140" fill="#EAF3ED"/>
+  <rect x="44" y="38" width="144" height="38" rx="19" fill="#EAF3ED"/>
+  <text x="116" y="64" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="20" font-weight="700" fill="#4E7D5E">周末主会场</text>
+  <text x="44" y="126" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="38" font-weight="800" fill="#1C1C1E">周末外卖免单抽选</text>
+  <text x="44" y="170" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="23" font-weight="500" fill="#636366">周六周日领口令下单即参选</text>
+  <rect x="44" y="212" width="212" height="66" rx="33" fill="#4E7D5E"/>
+  <text x="150" y="255" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="25" font-weight="700" fill="#FFFFFF">领周末口令</text>
+  <g transform="translate(556, 160) scale(1.32)">
+    
+        <g>
+          <rect x="-60" y="-48" width="120" height="96" rx="26" fill="#FFFFFF" filter="url(#diecut)"/>
+          <rect x="-52" y="-40" width="104" height="80" rx="20" fill="#EAF3ED"/>
+          <g transform="rotate(-6)">
+            <rect x="-38" y="-24" width="76" height="48" rx="11" fill="#4E7D5E"/>
+            <circle cx="-38" cy="0" r="7" fill="#EAF3ED"/>
+            <circle cx="38" cy="0" r="7" fill="#EAF3ED"/>
+            <line x1="-14" y1="-16" x2="-14" y2="16" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="3 3"/>
+            <rect x="-4" y="-9" width="30" height="6" rx="3" fill="#FFFFFF"/>
+            <rect x="-4" y="2" width="20" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.72"/>
+          </g>
+        </g>
+  </g>
+</svg>

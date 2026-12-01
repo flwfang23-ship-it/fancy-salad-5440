@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 702 380" width="702" height="380">
+  
+  <defs>
+    <filter id="diecut" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#14181F" flood-opacity="0.06"/>
+    </filter>
+    <filter id="softcard" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#14181F" flood-opacity="0.04"/>
+    </filter>
+  </defs>
+
+  <rect width="702" height="380" rx="34" fill="#FFFFFF"/>
+  <circle cx="584" cy="190" r="167" fill="#FBF2EA"/>
+  <rect x="44" y="50" width="144" height="38" rx="19" fill="#FBF2EA"/>
+  <text x="116" y="76" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="20" font-weight="700" fill="#C97A42">日常集章</text>
+  <text x="44" y="148" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="38" font-weight="800" fill="#1C1C1E">每日签单集印章</text>
+  <text x="44" y="196" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="23" font-weight="500" fill="#636366">完成订单打卡自动落章</text>
+  <rect x="44" y="248" width="212" height="72" rx="36" fill="#C97A42"/>
+  <text x="150" y="294" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="25" font-weight="700" fill="#FFFFFF">去签单日历</text>
+  <g transform="translate(556, 190) scale(1.48)">
+    
+        <g>
+          <rect x="-56" y="-56" width="112" height="112" rx="30" fill="#FFFFFF" filter="url(#diecut)"/>
+          <rect x="-48" y="-48" width="96" height="96" rx="24" fill="#FBF2EA"/>
+          <rect x="-32" y="-26" width="64" height="56" rx="12" fill="#FFFFFF"/>
+          <rect x="-32" y="-26" width="64" height="16" rx="8" fill="#C97A42"/>
+          <circle cx="-16" cy="-26" r="4" fill="#5B8A68"/>
+          <circle cx="16" cy="-26" r="4" fill="#5B8A68"/>
+          <circle cx="-14" cy="4" r="7" fill="#FBF2EA" stroke="#C97A42" stroke-width="2.5"/>
+          <path d="M-17 4 l2.2 2.4 l4.5 -4.6" fill="none" stroke="#C97A42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="4" r="7" fill="#C97A42"/>
+          <path d="M9 4 l2.2 2.4 l4.5 -4.6" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="-21" y="17" width="42" height="5" rx="2.5" fill="#FBF2EA"/>
+        </g>
+  </g>
+</svg>

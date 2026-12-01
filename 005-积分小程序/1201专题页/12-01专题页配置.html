@@ -1,0 +1,1657 @@
+<script type="text/plain" data-ai-only>
+# 专题页配置
+
+> 本文档为 **B 端运营配置端 + C 端二级专题页** 完整功能文档，与 C 端交付物《1201专题页_交互规格说明.md》及可运行交互稿《1201专题页_交互稿.html》同源对齐。B 端 v2 脚本生成后台原型时自动跳过第 3、5、6 章 C 端内容，完整 MD 同时作为双端唯一业务事实源留存。
+
+## 1. 需求背景与目标
+
+### 1.1 为什么要做
+
+积分小程序在日常促活与节点大促（如冬日积分礼遇季、周末省钱企划、新人专享会场）中，频繁需要上线聚合 1~6 个活动的二级落地页。此前缺乏通用专题页后台配置能力，每次改活动、换主题都需要前端改版发版。本次新增单页闭环的「专题页配置」能力：运营在唯一配置页维护专题名称、专题底图并选定活动数量 N（1~6），抽屉内即按 C 端真实版式联动展示 1~N 个可视化坑位小方块，点击任一方块弹出居中编辑弹窗上传活动图与配置 5 种跳转方式（含官方活动），无需前端发版即可上线新专题。
+
+- **配置范围：**
+- [[4.1|专题页管理]]：一页闭环维护专题名称、活动数量模板（1~6 个活动）、专题底图与启停状态；抽屉内联动排布 1~N 个版式坑位方块，点击方块居中弹窗配置活动图（自动锁定标准像素尺寸）与 5 种跳转方式（当前小程序路径、口令、官方活动、外部小程序、H5链接）
+
+```text
+改造前
+
+每次上线新活动聚合页需前端定制排版、硬编码标题按钮并重新发版
+后台若拆成多张列表与手填排序号，运营需在脑中换算坑位落位与切图尺寸
+
+改造后
+
+运营在「专题页管理」新建/编辑专题，选定活动数量 N（1~6）并上传专题底图
+        ↓
+同一抽屉下方实时联动排布 C 端同款 1~N 版式方块，点击任一方块弹出居中弹窗上传活动图与配置跳转
+        ↓
+全部方块配齐后启用专题，通过首页金刚区/Banner/弹窗或分享路径直达 C 端专题页
+```
+
+### 1.2 一句话业务模型
+
+```text
+运营在「专题页管理」选定活动数量 N（1~6）匹配版式模板并上传专题底图
+        +
+在同抽屉联动排布的 1~N 个可视化版式方块中，逐个点击弹出居中弹窗配齐活动图与 5 种跳转方式
+        +
+系统校验 N/N 方块全部配齐后允许启用专题，并自动生成站内调用路径
+        ↓
+C 端按 N 匹配 1~6 活动网格模板渲染二级专题页 → 用户点击活动图按配置跳转或拉起对应弹窗
+```
+
+### 1.3 最终目标
+
+- **单页所见即所得上新：** 运营在一个列表抽屉内完成「选 1~6 模板 → 看联动方块落位 → 点方块弹窗换图配跳转」，免去多页切换与排序号心智换算，零代码上线新专题。
+- **版式与跳转严丝合缝：** 每个版式方块直接锁定对应切图像素尺寸、未配齐严禁启用，确保 C 端 6 套版式零破版且 5 种跳转方式闭环承接。
+
+### 1.4 页面原型与图片说明
+
+C 端二级专题页的 1~6 活动版式帧、换图方案切换及弹窗承接效果由《1201专题页_交互稿.html》承载；B 端运营配置后台原型由本工作流 v2 脚手架生成。正文不内嵌静态截图，统一通过路径、字段、状态表与交互规则完整定义。
+
+## 2. 业务流程
+
+### 2.1 多方业务泳道图
+
+```text
+┌─────────────────────────────┬─────────────────────────────┬─────────────────────────────┐
+│ 客户端后台（运营人员）      │ C 端小程序                  │ C 端用户                    │
+├─────────────────────────────┼─────────────────────────────┼─────────────────────────────┤
+│ ① 新建专题并配置底图与模板  │                             │                             │
+│ 【专题状态：关闭（待完善）】│                             │                             │
+│                             │                             │                             │
+│ ② 点击版式方块配置活动与跳转│                             │                             │
+│ 【配置完成度：全部已配齐】  │                             │                             │
+│                             │                             │                             │
+│ ③ 启用专题并投放站内路径    │                             │                             │
+│ 【专题状态：启用】          │                             │                             │
+│                             │                             │                             │
+│                             │ ④ 按模板渲染底图与活动位    │                             │
+│                             │ 【页面版式：1至6活动模板】  │                             │
+│                             │ └─ 关闭专题展示已结束兜底   │                             │
+│                             │                             │                             │
+│                             │                             │ ⑤ 浏览专题并点击活动参与    │
+│                             │                             │ 【跳转响应：按所配方式执行】│
+└─────────────────────────────┴─────────────────────────────┴─────────────────────────────┘
+```
+
+### 2.2 阶段划分与阅读说明
+
+后续正文按照业务实际发生顺序线性展开。**阶段切分以"操作端"为第一判据：同一阶段内不得跨端。** 根据当前业务闭环，划分为三个阶段：
+
+1. **第一阶段：专题页运营配置（主要参与方：客户端后台）**：运营人员在后台唯一入口「专题页管理」（4.1）新建或编辑专题，上半区设置专题名称、活动数量 N（1~6 个活动模板）与专题底图；下半区实时联动展示对应版式的 1~N 个活动坑位方块，点击任一方块弹出居中编辑弹窗完成活动配置图上传与 5 种跳转方式（当前小程序路径、口令、官方活动、外部小程序、H5链接）设置；全部方块配齐后启用专题并投放站内调用路径。
+2. **第二阶段：专题页模板渲染（主要参与方：C 端小程序）**：用户从首页金刚区、首页 Banner、首页弹窗 CTA 或微信分享卡片携带专题 ID 进入二级专题页时，小程序校验专题状态并按活动数量 N 自适应渲染通铺专题底图及 1~6 活动纯图网格；若专题已关闭则渲染「专题活动已结束」兜底态。
+3. **第三阶段：专题活动参与与跳转（主要参与方：C 端用户）**：用户浏览专题页并点击任一活动配置图，按后台所配跳转方式打开站内功能页、拉起口令弹窗、按官方活动转链拉起对应弹窗/外部小程序、跳转外部小程序或打开内嵌 H5 页面。
+
+```text
+第一阶段：专题页运营配置
+① 新建专题并配置底图与模板 → ② 点击版式方块配置活动与跳转 → ③ 启用专题并投放站内路径
+                    ↓
+第二阶段：专题页模板渲染
+④ 按模板渲染底图与活动位
+                    ↓
+第三阶段：专题活动参与与跳转
+⑤ 浏览专题并点击活动参与
+```
+
+### 2.3 页面类型说明
+
+| 页面类型 | 面向对象 | 含义 | 正文字段表格列 |
+| --- | --- | --- | --- |
+| 列表页 | 后台操作人员 | 运营人员维护「专题页管理」唯一列表；新增/编辑共用右侧抽屉，抽屉内嵌联动版式方块，点击方块弹出居中活动编辑弹窗 | 字段名称、字段类型、列表、详情、新增、字段解释 |
+| 移动端展示页 | C 端用户 | 小程序二级专题页（1~6 活动自适应模板、异常兜底态）及点击后的弹窗/跳转呈现 | 页面全部状态横向全览（6 列）、集中字段标注说明（5 列） |
+
+---
+
+## 3. 页面流程图 — C端页面交互与跳转
+
+### 3.1 总览与阅读规则
+
+页面数量：1（二级页面 `P1 专题页`，含页内口令/官方活动弹窗与异常兜底态）  
+状态数量：8（A1~A6 对应 1~6 个活动版式状态，A7 图裂/弱网降级态，A8 专题关闭兜底态）  
+典型路径数量：3  
+节点规则：页面字母 `A` 代表二级专题页，状态序号 `1~8` 代表该页面内的版式与兜底状态；口令弹窗与复制 Toast 属于留在当前专题页内的局部浮层反馈，不拆分为独立新页面。
+
+### 3.2 页面与状态节点主数据
+
+| 节点 | 页面 | 状态 | 进入条件 | 用户操作 | 系统结果 / 下一步 |
+| --- | --- | --- | --- | --- | --- |
+| A1 | 5.1 二级专题页 | 1个活动（单核巨幅卡） | 专题状态=启用，且后台活动数量 N=1 | 点击巨幅活动图 | 按 #1 方块配置执行跳转或弹出对应弹窗 |
+| A2 | 5.1 二级专题页 | 2个活动（上下双横卡） | 专题状态=启用，且后台活动数量 N=2 | 点击第 1/2 号大横卡 | 按对应坑位配置执行跳转或弹出弹窗 |
+| A3 | 5.1 二级专题页 | 3个活动（1主推+2双列） | 专题状态=启用，且后台活动数量 N=3 | 点击顶置主推卡或下方双列卡 | 按对应坑位配置执行跳转或弹出弹窗 |
+| A4 | 5.1 二级专题页 | 4个活动（2×2四宫格） | 专题状态=启用，且后台活动数量 N=4 | 点击四宫格任一活动卡 | 按对应坑位配置执行跳转或弹出弹窗 |
+| A5 | 5.1 二级专题页 | 5个活动（1主推+2×2四宫格） | 专题状态=启用，且后台活动数量 N=5 | 浏览或点击主推卡与下方四宫格卡 | 按对应坑位配置执行跳转或弹出弹窗 |
+| A6 | 5.1 二级专题页 | 6个活动（2×3六宫格） | 专题状态=启用，且后台活动数量 N=6 | 纵向滚动浏览长页并点击任一宫格卡 | 按对应坑位配置执行跳转或弹出弹窗 |
+| A7 | 5.1 二级专题页 | 图裂/弱网降级态 | 专题状态=启用，但专题底图或某张活动配置图加载失败 | 点击展示备注名称兜底的活动卡片 | 卡片展示活动备注名称占位底板，点击跳转照常执行 |
+| A8 | 5.1 二级专题页 | 专题活动已结束兜底态 | 用户从历史分享链接进入，但该专题在后台状态=关闭或已删除 | 点击「返回积分首页」按钮或左上角返回胶囊 | 跳转回积分首页或返回上一页 |
+
+### 3.3 典型路径
+
+| 路径 ID | 路径名称 | 路径类型 | 节点序列 | 业务动作链 | 路径结果 |
+| --- | --- | --- | --- | --- | --- |
+| P1 | 主路径：用户进入启用专题页并点击活动参与 | 主路径 | A3 | 从首页入口带参进入专题页 → 点击口令类/官方活动类或跳转类活动图 | 成功触发口令弹窗、官方活动转链或直达目标活动页 |
+| P2 | 版式巡览：1~6 个活动动态模板自适应呈现 | 分支 | A1 / A2 / A3 / A4 / A5 / A6 | 按后台所选活动数量 N=1~6 分别进入对应专题页 | 首屏饱满无缺角，长页面顺滑浏览 |
+| P3 | 异常兜底：图片加载降级与已关闭专题拦截 | 异常集合 | A7 / A8 | 弱网图裂时点击兜底卡片 / 访问已关闭专题的旧链接 | 图裂态保留活动名与可点击跳转；关闭态友好提示活动已结束并引导回首页 |
+
+### 3.4 路径节点实例与连接器
+
+| 路径 ID | 顺序 | 节点引用 | 进入连接器 | 用户动作 | 系统结果 |
+| --- | ---: | --- | --- | --- | --- |
+| P1 | 1 | A3 | 首页金刚区/Banner/弹窗带专题ID进入 | 浏览专题底图与 1主推+2双列活动图，点击任一活动卡 | 弹出对应弹窗或按所配路径跳转目标页 |
+| P2 | 1 | A1 | 专题配置 N=1 进入 | 浏览 702×780 单核巨幅主卡并点击参与 | 按 #1 坑位配置响应 |
+| P2 | 2 | A2 | 专题配置 N=2 进入 | 浏览上下 2 张 702×380 大横卡并点击参与 | 按 #1~#2 坑位配置响应 |
+| P2 | 3 | A4 | 专题配置 N=4 进入 | 浏览 2×2 等大双列四宫格并点击参与 | 按 #1~#4 坑位配置响应 |
+| P2 | 4 | A5 | 专题配置 N=5 进入 | 浏览顶置 702×320 主推横卡 + 2×2 双列四宫格 | 消除奇数缺角，按 #1~#5 坑位配置响应 |
+| P2 | 5 | A6 | 专题配置 N=6 进入 | 纵向滚动浏览 2×3 双列六宫格 | 按 #1~#6 坑位配置响应 |
+| P3 | 1 | A7 | 图片资源加载异常 | 点击显示「活动备注名称」的品牌占位卡 | 跳转与弹窗能力不受图裂影响，正常触发 |
+| P3 | 2 | A8 | 访问状态=关闭的专题ID | 点击「返回积分首页」按钮 | 安全返回积分首页，不暴露空白或半成品页面 |
+
+### 3.5 局部分支
+
+| 所属节点 | 反馈名称 | 触发条件 | 局部结果 | 是否留在当前页面 |
+| --- | --- | --- | --- | --- |
+| A3 | 饿了么口令底部抽屉 | 点击跳转方式=口令（饿了么）或官方活动（类型=饿了么弹窗）的活动图 | 原位弹出蓝色系饿了么口令抽屉，一键复制口令并弹 Toast | 是 |
+| A3 | 淘宝口令底部抽屉 | 点击跳转方式=口令（淘宝）或官方活动（类型=淘宝弹窗）的活动图 | 原位弹出橙色系淘宝口令抽屉，一键复制口令并弹 Toast | 是 |
+| A3 | 站内/外部小程序/H5跳转 | 点击跳转方式为当前小程序路径、外部小程序、H5链接或官方活动（类型=外部小程序）的活动图 | 站内路径执行 `navigateTo`；外部小程序拉起 `navigateToMiniProgram`；H5 打开内嵌 webview | 否，跳转目标页（返回后回到原专题节点） |
+
+### 3.6 迷你手机内容
+
+页面流程图的节点手机直接复用第 5 章 `5.1 二级专题页` 对应节点 A1~A8 的「完整手机页面内容」，按迷你比例同源渲染。
+
+---
+
+## 4. 第一阶段：专题页运营配置
+
+### 4.1 专题页管理 — 列表页（新增页面）
+
+#### 业务背景
+
+当前环节：① 新建专题并配置底图与模板、② 点击版式方块配置活动与跳转、③ 启用专题并投放站内路径<br>
+页面路径：运营配置后台 > 活动运营 > 专题页管理<br>
+对下游影响：单页闭环维护多套专题页的底图模板与下属 1~N 个活动坑位；全部方块配齐并设为「启用」后，C 端按匹配模板渲染二级专题页，站内调用路径可供首页金刚区、Banner、弹窗直接关联调用<br>
+表格类型：列表页<br>
+
+#### 字段说明
+
+本页为后台唯一配置页。列表管理全部专题记录；点击「+ 新增专题」或行内「编辑」滑出右侧抽屉——抽屉上半区维护专题名称、活动数量模板 N（1~6）、专题底图与状态；下半区按所选 N 实时联动排布 C 端真版式坑位小方块（如选 3 则排为「1横+2方」、选 6 排为「2×3」）；点击任一小方块弹出居中编辑弹窗维护该坑位的活动配置图与 5 种跳转方式。
+
+##### [列表页字段]
+
+| 字段名称 | 字段类型 | 列表 | 详情 | 新增 | 字段解释 |
+| --- | --- | --- | --- | --- | --- |
+| 专题ID | string | 是 | 是 | 否 | **数据来源：** 系统在首次保存新建专题时按 `TP_1001` 递增格式自动生成。<br>**逻辑：** 全局唯一且只读不可修改，作为专题路由查询主键。<br>**用途：** 标识不同专题页并用于拼接站内调用路径。 |
+| 专题名称 | string | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员填写（必填，限 2~20 个字符）。<br>**逻辑：** 后台列表核心识别名称；同时作为小程序页面转发分享标题与顶部导航兜底文案。<br>**用途：** 区分不同运营档期或主题会场。 |
+| 活动数量 | enum（1个活动（单核巨幅卡）、2个活动（上下双横卡）、3个活动（1主推+2双列）、4个活动（2×2四宫格）、5个活动（1主推+2×2四宫格）、6个活动（2×3六宫格）） | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员下拉必选。<br>**逻辑：** 选定 N（1~6）后，抽屉下半区的「活动坑位方块区」实时联动切换为 C 端对应的真实栅格排布（`1~N` 个可点击方块）；调大 N 自动在末尾补空白方块并将启用专题置回关闭，调小 N 二次确认裁剪末尾多余方块。<br>**用途：** 锁定 C 端专题页版式结构与可视化活动坑位布局。 |
+| 专题底图 | file | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员本地上传或从共享素材库选择（必填）。<br>**逻辑：** 建议尺寸 `750×520px`（PNG/JPG/WEBP，≤2MB），顶部 `0~88px` 预留状态栏与返回胶囊安全区，`96~360px` 承载专题主标题与主视觉；列表中展示缩略图/文件名。<br>**用途：** C 端二级专题页顶部通铺氛围主视觉。 |
+| 活动坑位矩阵 | 组合字段 | 否 | 是 | 是（可编辑） | **数据来源：** 抽屉下半区按 `活动数量 N` 联动生成的 `1 ~ N` 个可视化版式小方块，点击任一方块弹出**居中编辑弹窗**填写。<br>**逻辑：** 方块按从上到下、同行从左到右与 C 端坑位 1:1 映射（点哪个方块就是改哪个位置，免填排序号）；居中弹窗内含以下子项：<br>1. `坑位位置与建议尺寸`（只读锁定：按 N 与方块位置自动显示 `702×780px` / `702×380px` / `702×320px` / `342×372px`）；<br>2. `活动备注名称`（string，必填，后台识别与 C 端图裂兜底文案，正常渲染 C 端纯图不叠字）；<br>3. `活动配置图`（file，必填，纯图热区素材）；<br>4. `跳转方式`（enum：`当前小程序路径`、`口令`、`官方活动`、`外部小程序`、`H5链接`，主控联动下方动态切换展示对应配置项：<br>　- 选 `当前小程序路径` → 仅显示 `站内页面路径` 下拉（记一账、晒单活动、签单日历、淘转链、门店转链、外卖转链、积分明细、邀请好友）；<br>　- 选 `口令` → 仅显示 `口令文本` + `口令去向（饿了么、淘宝）`；<br>　- 选 `官方活动` → 仅显示 `平台类型（饿了么、美团）` + `活动ID（手动输入）` + `类型（淘宝弹窗、饿了么弹窗、外部小程序）`；<br>　- 选 `外部小程序` → 仅显示 `小程序AppID` + `外部页面路径`；<br>　- 选 `H5链接` → 仅显示 `H5链接`）。<br>**用途：** 所见即所得完成专题内全部活动卡片的切图与跳转配置。 |
+| 配置完成度 | string | 是 | 是 | 否 | **数据来源：** 系统根据当前专题 `1 ~ N` 个版式方块的配齐状态实时统计生成。<br>**逻辑：** 只读展示为 `已配齐数/总数 状态`（如 `6/6 已配齐`、`2/4 待完善`）；在居中弹窗每保存一个方块后实时刷新，仅当达到 `N/N 已配齐` 时允许开启专题。<br>**用途：** 列表一眼识别未配完专题，并作为启用防呆依据。 |
+| 站内调用路径 | string | 是 | 是 | 否 | **数据来源：** 系统随专题创建按 `pages/topic/index?id=专题ID` 格式自动生成。<br>**逻辑：** 只读展示，支持一键复制；当专题状态为「启用」时，同步注入《首页配置改造》的「站内页面路径」可选路由表。<br>**用途：** 供首页金刚区、Banner、首页弹窗关联跳转或生成推广分享卡片。 |
+| 状态 | enum（启用、关闭） | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员手动切换，新建默认 `关闭`。<br>**逻辑：** 当 `配置完成度` 未达到 `N/N 已配齐` 时，禁止保存为 `启用` 并提示先点击待配置方块补齐活动；已关闭专题若被用户通过旧分享链接访问，C 端展示「专题活动已结束」兜底态。<br>**用途：** 控制专题页上下线生命周期。 |
+| 更新时间 | date | 是 | 是 | 否 | **数据来源：** 系统自动记录专题样式或任意活动坑位最近一次保存时间。<br>**逻辑：** 格式 `yyyy-MM-dd HH:mm`，只读，新增弹窗不显示。<br>**用途：** 追溯专题最新变更时间。 |
+
+##### 弹窗字段分组
+
+| 组名 | 字段 |
+| --- | --- |
+| 基础与模板配置 | 专题ID、专题名称、活动数量、专题底图、状态 |
+| 调用与维护信息 | 配置完成度、站内调用路径、更新时间 |
+| 活动坑位配置（按模板联动排布 · 点击任一方块居中弹窗编辑） | 活动坑位矩阵 |
+
+#### 列表交互
+
+**交互：新增专题**  <br>
+**业务用途**：打开右侧抽屉，填写专题名称、选定活动数量 N（1~6 模板）、上传专题底图，并在下方联动生成的 `1 ~ N` 个版式小方块中逐个点击居中弹窗配好活动图与跳转方式；可先保存为 `关闭` 草稿，也可在 `N/N 已配齐` 后直接设为 `启用` 上线。<br>
+
+**交互：编辑专题（样式 + 版式方块合一）**  <br>
+**业务用途**：在右侧抽屉内一站式修改专题名称、替换专题底图、切换活动数量 N 或点击下方任意版式方块弹出居中弹窗替换单个活动的配置图与跳转方式；保存后对已启用专题即时在 C 端生效。<br>
+
+**交互：删除专题**  <br>
+**业务用途**：仅 `状态 = 关闭` 的专题允许删除，二次确认后连同其下属活动坑位数据一并移除；`状态 = 启用` 的专题点击删除时系统拦截并提示「启用中的专题不可直接删除，请先将状态切换为关闭」。<br>
+
+#### 业务逻辑
+
+**版式方块随活动数量 N 真版式联动（所见即所得免排号）：** 抽屉下半区的活动坑位方块与 C 端 6 套版式 1:1 同构排布，切换上方 `活动数量` 下拉时实时变形，点击哪个位置的方块就编辑对应坑位，彻底省去手填排序号：
+- `1个活动（单核巨幅卡）`：渲染 1 个通栏巨幅方块（`#1 单核巨幅位 · 702×780px`）；
+- `2个活动（上下双横卡）`：上下纵向渲染 2 个通栏大横块（`#1 上方主推位`、`#2 下方主推位`，统一 `702×380px`）；
+- `3个活动（1主推+2双列）`：顶部 1 个通栏主推横块（`#1 顶置主推位 · 702×320px`）+ 下方左右 2 个双列方块（`#2 左列位`、`#3 右列位`，统一 `342×372px`）；
+- `4个活动（2×2四宫格）`：按 2×2 网格渲染 4 个等大双列方块（`#1 左上`、`#2 右上`、`#3 左下`、`#4 右下`，统一 `342×372px`）；
+- `5个活动（1主推+2×2四宫格）`：顶部 1 个通栏主推横块（`#1 顶置主推位 · 702×320px`）+ 下方 2×2 四宫格方块（`#2~#5` 统一 `342×372px`）；
+- `6个活动（2×3六宫格）`：按 2×3 网格从上到下、从左到右渲染 6 个双列方块（`#1~#6` 统一 `342×372px`）。
+
+**修改活动数量 N 的扩缩容联动：** 编辑已有专题时若调大 `活动数量`（如 `3 → 5`），原 `#1~#3` 方块配置保留，末尾自动补出 `#4~#5` 待配置虚线方块，且若原专题处于 `启用` 状态则自动置回 `关闭`；若调小 `活动数量`（如 `5 → 3`），二次确认提示末尾 `#4~#5` 方块的已配内容将被裁剪移除。
+
+**居中编辑弹窗 · 5 种跳转方式动态显隐联动：** 点击任一版式方块弹出的居中编辑弹窗中，切换 `跳转方式` 时下方仅动态展示当前命中方式对应的配置字段（到哪个显示哪个，其余隐藏）：
+- `= 当前小程序路径` → 仅显示 `站内页面路径` 下拉框；
+- `= 口令` → 仅显示 `口令文本` + `口令去向（饿了么、淘宝）`；
+- `= 官方活动` → 仅显示 `平台类型（饿了么、美团）` + `活动ID（手动输入）` + `类型（淘宝弹窗、饿了么弹窗、外部小程序）`；
+- `= 外部小程序` → 仅显示 `小程序AppID` + `外部页面路径`；
+- `= H5链接` → 仅显示 `H5链接` 输入框。
+
+**未配齐严禁启用与启用态禁删：** 仅当当前模板下 `1 ~ N` 全部方块均处于 `已配齐` 状态时，才允许将专题 `状态` 切换为 `启用`；处于 `启用` 状态的专题禁止直接删除；`关闭` 状态的专题被旧分享链接访问时 C 端展示「专题活动已结束」兜底态。
+
+---
+
+## 5. 第二阶段：专题页模板渲染
+
+> 本阶段为 C 端内容，B 端 v2 脚本自动跳过不生成后台 HTML；完整 C 端视觉与交互原型见 `22-C端产品/04-项目交付物/1201专题页/1201专题页_交互稿.html`。
+
+### 5.1 二级专题页（1至6活动自适应版式） — 移动端展示页（新增页面）
+
+#### 页面身份与摘要
+
+页面字母：A  
+页面名称：二级专题页  
+页面摘要：承接首页金刚区、Banner、弹窗及分享入口的通用活动聚合落地页，按后台配置的活动数量 N（1~6）自动匹配栅格模板渲染纯图活动卡  
+当前环节：④ 按模板渲染底图与活动位  
+页面路径：积分小程序 > 二级专题页（`pages/topic/index?id=TP_xxxx`）  
+页面角色：二级活动聚合落地页（无底部全局 TabBar）  
+状态编号范围：A1～A8  
+
+#### 页面全部状态横向全览
+
+| 节点 | 状态名称 | 进入条件 | 完整手机页面内容（按视觉顺序） | 用户操作 | 结果 / 下一步 |
+| --- | --- | --- | --- | --- | --- |
+| A1 | 1个活动（单核巨幅卡） | 专题状态=启用，活动数量 N=1 | ②顶部浮层=左上返回胶囊；③专题底图=750×520 通铺主题头图；④活动配置网格=1 张 702×780 单核巨幅纯图卡（占屏宽 93.8%）；⑥底部安全留白=默认浅灰底收口 | 点击巨幅活动卡 / 点击左上角返回 | 执行对应跳转或拉起口令/官方活动弹窗 |
+| A2 | 2个活动（上下双横卡） | 专题状态=启用，活动数量 N=2 | ②顶部浮层=左上返回胶囊；③专题底图=通铺头图；④活动配置网格=#1 通栏大横卡(702×380)=#2 通栏大横卡(702×380)，上下间距 10px；⑥底部安全留白=安全区收口 | 点击第 1 或第 2 张大横卡 | 按所点方块的跳转方式响应 |
+| A3 | 3个活动（1主推+2双列） | 专题状态=启用，活动数量 N=3 | ②顶部浮层=左上返回胶囊；③专题底图=通铺头图；④活动配置网格=#1 顶置通栏主推横卡(702×320)=#2 左列方竖卡(342×372)=#3 右列方竖卡(342×372)；⑥底部安全留白=一屏完整呈现 | 点击主推卡或任一双列卡 | 按所点方块的跳转方式响应 |
+| A4 | 4个活动（2×2四宫格） | 专题状态=启用，活动数量 N=4 | ②顶部浮层=左上返回胶囊；③专题底图=通铺头图；④活动配置网格=2列×2行对称四宫格（#1左上=#2右上=#3左下=#4右下，统一 342×372）；⑥底部安全留白=安全区收口 | 点击四宫格任一活动卡 | 按所点方块的跳转方式响应 |
+| A5 | 5个活动（1主推+2×2四宫格） | 专题状态=启用，活动数量 N=5 | ②顶部浮层=左上返回胶囊；③专题底图=通铺头图；④活动配置网格=#1 顶置通栏横卡(702×320)=#2~#5 下方 2×2 双列四宫格(342×372×4)，无奇数缺角；⑥底部安全留白=纵向滚动收口 | 滚动浏览并点击任一活动卡 | 按所点方块的跳转方式响应 |
+| A6 | 6个活动（2×3六宫格） | 专题状态=启用，活动数量 N=6 | ②顶部浮层=左上返回胶囊；③专题底图=通铺头图；④活动配置网格=2列×3行双列六宫格（#1~#6 按从上到下、从左到右排列，统一 342×372）；⑥底部安全留白=纵向滚动收口 | 纵向滚动浏览全部 6 个活动并点击参与 | 按所点方块的跳转方式响应 |
+| A7 | 图裂/弱网降级态 | 专题状态=启用，但底图或部分活动配置图加载失败 | ②顶部浮层=左上返回胶囊；③专题底图=退化为默认浅灰背景；④活动配置网格=正常图片照常渲染，加载失败的坑位展示克制品牌占位底板 + 后台配置的「活动备注名称」文案；⑥底部安全留白=安全区收口 | 点击降级占位卡片 | 点击热区与后台跳转逻辑保持完整可用 |
+| A8 | 专题活动已结束兜底态 | 访问的专题状态=关闭或专题ID不存在 | ②顶部浮层=左上返回胶囊；⑤异常空状态=克制插画占位 + 主文案「专题活动已结束」 + 辅助说明「去积分首页看看其他正在进行的福利吧」；⑥底部操作=返回积分首页 | 点击「返回积分首页」或左上角返回胶囊 | `reLaunch` / 跳转回积分小程序首页 |
+
+#### 集中字段标注说明
+
+| 标注 | 页面上看到什么 | 业务数据从哪里来 | 页面如何组合与展示 | 适用状态 |
+| --- | --- | --- | --- | --- |
+| ② | 沉浸式顶部返回胶囊 | 返回逻辑取小程序路由栈 | 浮于专题底图顶部安全区内 | 全部 |
+| ③ | 通铺专题底图 | 4.1 `专题底图` | 底图宽度 100% 等比铺顶、不拉伸变形，长页面下方衔接默认中性浅灰底 `#F5F5F7` | A1、A2、A3、A4、A5、A6、A7 |
+| ④ | 1~6 活动纯图配置网格（按模板排布热区卡片） | 4.1 `活动数量` 与 `活动坑位矩阵` 中 `#1~#N` 方块数据 | 左右留 `12px` 边距（占屏宽 93.8%），卡片间距 `10px`，按 `#1~#N` 方块位置 1:1 填入网格；正常态纯图无外挂文字，图裂态回退展示 `活动备注名称` | A1、A2、A3、A4、A5、A6、A7 |
+| ⑤ | 「专题活动已结束」空状态提示区 | 服务端校验该 `专题ID` 状态为 `关闭` 或不存在 | 居中展示柔和状态插画与结束提示文案，不展示任何半成品或已下架活动卡片 | A8 |
+| ⑥ | 页面底部安全留白 / 兜底页返回主按钮 | A1~A7 取系统底部安全区；A8 固定渲染主操作按钮 | A1~A7 预留 `env(safe-area-inset-bottom)` 底部呼吸留白；A8 展示「返回积分首页」按钮 | 全部 |
+
+#### 状态差异
+
+| 节点 | 该状态独有内容 | 进入依据 | 表达规则 |
+| --- | --- | --- | --- |
+| A1 | 单张 `702×780` 超大幅主推竖卡 | `活动数量 = 1` | 单卡撑满首屏核心舞台，避免单活动落地页下半屏空旷 |
+| A2 | 上下两张 `702×380` 高画幅通栏横卡 | `活动数量 = 2` | 纵向单列双横卡排布，放大双主打活动热区 |
+| A3 | 1 张 `702×320` 顶置横卡 + 2 张 `342×372` 双列卡 | `活动数量 = 3` | 主次分明，标准手机屏一屏内完整露出全部 3 个活动 |
+| A4 | 2×2 等权重 `342×372` 双列四宫格 | `活动数量 = 4` | 四卡同尺寸对称排布 |
+| A5 | 1 张 `702×320` 顶置横卡 + 4 张 `342×372` 四宫格 | `活动数量 = 5` | 顶置横卡消化奇数位，彻底消除双列排版右下角缺口 |
+| A6 | 2×3 `342×372` 双列六宫格 | `活动数量 = 6` | 六卡同规格排布，支持纵向顺滑滚动 |
+| A7 | 品牌色占位底板 + `活动备注名称` 降级卡片 | 图片资源加载 `onerror` | 仅异常单卡降级为文字占位板，不影响同页其他正常卡片与点击事件 |
+| A8 | 「专题活动已结束」空状态与返回首页按钮 | 专题 `状态 = 关闭` 或不存在 | 隐藏底图与全部活动位，友好拦截旧分享流量 |
+
+#### 节点跳转
+
+| 当前节点 | 触发操作 | 判断 | 成功结果 | 失败 / 分支 |
+| --- | --- | --- | --- | --- |
+| A1～A7 | 点击任一活动卡片 | 读取该坑位配置的 `跳转方式` | `当前小程序路径` 跳转站内页；`口令` 拉起口令抽屉；`官方活动` 按平台类型与活动ID转链后执行所选类型（淘宝弹窗/饿了么弹窗/外部小程序）；`外部小程序` 拉起目标小程序；`H5链接` 打开 webview | 用户取消外部小程序跳转或关闭抽屉后，保持留在当前专题页原滚动位置 |
+| A8 | 点击「返回积分首页」 | 路由栈判断 | 跳转至积分小程序首页（`points-home`） | — |
+
+#### 产品与技术补充规则
+
+- **纯图热区零硬编码叠加：** 前端不在 `活动配置图` 上方或下方拼接标题栏、价格标签或固定按钮，整张图片 100% 承载视觉与点击热区。
+- **跨模板切图尺寸收敛：** 全站 6 套模板仅收敛为 1 种底图（`750×520px`）与 3 类活动图规格（`702×780px`、`702×380 / 702×320px`、`342×372px`）。
+
+---
+
+## 6. 第三阶段：专题活动参与与跳转
+
+> 本阶段为 C 端内容，描述用户在专题页内点击活动卡后的弹窗与跳转承接，B 端 v2 脚本自动跳过不生成后台 HTML。
+
+### 6.1 专题页抽屉与跳转承接 — 移动端展示页（新增页面）
+
+#### 页面身份与摘要
+
+页面字母：B  
+页面名称：专题页底部抽屉与跳转响应  
+页面摘要：承接二级专题页内的口令领取复制、官方活动转链响应及站内/外部小程序/H5 跳转动作  
+当前环节：⑤ 浏览专题并点击活动参与  
+页面路径：积分小程序 > 二级专题页 > 底部抽屉 / 目标跳转页  
+页面角色：页内半屏交互抽屉与路由分发层  
+状态编号范围：B1～B2  
+
+#### 页面全部状态横向全览
+
+| 节点 | 状态名称 | 进入条件 | 完整手机页面内容（按视觉顺序） | 用户操作 | 结果 / 下一步 |
+| --- | --- | --- | --- | --- | --- |
+| B1 | 饿了么口令弹窗 | 点击 `口令（去向=饿了么）` 或 `官方活动（类型=饿了么弹窗）` 的活动卡 | ②半屏抽屉头部=饿了么去向标识 + 活动备注名称 + 右上关闭按钮；③口令内容框=展示后台口令或官方活动实时转链口令 + 使用提示；④底部操作=一键复制口令 | 点击「一键复制口令」或遮罩关闭 | 写入系统剪贴板，弹出 Toast「口令已复制，请打开饿了么App」，留在原专题页 |
+| B2 | 淘宝口令弹窗 | 点击 `口令（去向=淘宝）` 或 `官方活动（类型=淘宝弹窗）` 的活动卡 | ②半屏抽屉头部=淘宝去向标识 + 活动备注名称 + 右上关闭按钮；③口令内容框=展示后台口令或官方活动实时转链口令 + 使用提示；④底部操作=一键复制口令 | 点击「一键复制口令」或遮罩关闭 | 写入系统剪贴板，弹出 Toast「口令已复制，请打开手机淘宝」，留在原专题页 |
+
+#### 集中字段标注说明
+
+| 标注 | 页面上看到什么 | 业务数据从哪里来 | 页面如何组合与展示 | 适用状态 |
+| --- | --- | --- | --- | --- |
+| ② | 底部抽屉标题栏与平台去向视觉标 | 取坑位 `口令去向` / 官方活动 `类型` 与 `活动备注名称` | 饿了么采用蓝系提示标，淘宝采用橙系提示标，右上角提供关闭热区 | B1、B2 |
+| ③ | 口令文本展示框 | `口令` 取后台 `口令文本`；`官方活动` 取后端按 `平台类型 + 活动ID` 转链返回的口令串 | 口令文本置于圆角浅灰高对比展示框内防折行截断 | B1、B2 |
+| ④ | 抽屉底部主行动按钮 | 前端固定渲染「一键复制口令」 | 调用 `wx.setClipboardData` 并触发复制成功轻提示 | B1、B2 |
+
+#### 状态差异
+
+| 节点 | 该状态独有内容 | 进入依据 | 表达规则 |
+| --- | --- | --- | --- |
+| B1 | 饿了么品牌色标识与打开饿了么指引文案 | `口令去向 = 饿了么` 或官方活动 `类型 = 饿了么弹窗` | 提示前往饿了么 App 识别核销 |
+| B2 | 淘宝品牌色标识与打开手机淘宝指引文案 | `口令去向 = 淘宝` 或官方活动 `类型 = 淘宝弹窗` | 提示前往手机淘宝识别淘口令 |
+
+#### 节点跳转
+
+| 当前节点 | 触发操作 | 判断 | 成功结果 | 失败 / 分支 |
+| --- | --- | --- | --- | --- |
+| B1、B2 | 点击「一键复制口令」 | 调用系统剪贴板接口 | 弹出复制成功 Toast，用户切出打开对应 App | 剪贴板授权异常时提示长按复制 |
+| B1、B2 | 点击关闭按钮或半透明遮罩 | — | 收起半屏抽屉，回到触发前的专题页节点（A1～A7） | — |
+
+#### 产品与技术补充规则
+
+- **官方活动跳转承接：** 当后台配置 `跳转方式 = 官方活动` 时，后端根据 `平台类型（饿了么/美团）` 与 `活动ID` 实时拉取推广转链信息，前端按所选 `类型` 执行对应响应（弹出淘宝弹窗、弹出饿了么弹窗或直接拉起外部小程序）。
+
+</script>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>专题页配置</title>
+<style id="css-布局">
+:root { --菜单宽: 236px; --泳道宽: 400px; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", -apple-system, sans-serif; background: #f1f5f9; color: #334155; -webkit-font-smoothing: antialiased; }
+.应用壳 { display: grid; grid-template-columns: var(--泳道宽) var(--菜单宽) minmax(0, 1fr); height: 100vh; overflow: hidden; }
+
+/* ── 中：后台菜单（白底黑字，全铺开，父节点不可点） ── */
+.菜单区 { background: #fff; color: #334155; border-right: 1px solid #e2e8f0; overflow-y: auto; }
+.菜单品牌 { padding: 18px 18px 14px; border-bottom: 1px solid #eef2f7; }
+.菜单品牌名 { font-size: 16px; font-weight: 700; color: #172033; line-height: 1.4; }
+.菜单品牌小 { font-size: 11px; color: #94a3b8; margin-top: 3px; letter-spacing: .5px; }
+.菜单父 { padding: 16px 18px 4px; font-size: 12px; color: #0f6b8f; font-weight: 700; letter-spacing: .5px; }
+.菜单文档, .菜单叶子 { display: flex; align-items: center; gap: 8px; color: #334155; font-size: 13.5px; cursor: pointer; user-select: none; border-left: 3px solid transparent; }
+.菜单文档 { padding: 9px 18px; }
+.菜单叶子 { padding: 8px 18px 8px 30px; font-size: 13px; }
+.菜单文档.子级 { padding: 9px 18px 9px 30px; font-size: 13px; }
+.菜单文档:hover, .菜单叶子:hover { background: #f1f5f9; color: #0f172a; }
+.菜单文档.激活, .菜单叶子.激活 { background: #eff6ff; color: #0c4a6e; border-left-color: #0f6b8f; font-weight: 600; }
+.菜单号 { font-family: Consolas, monospace; font-size: 11px; color: #94a3b8; min-width: 26px; }
+.菜单文档.激活 .菜单号, .菜单叶子.激活 .菜单号 { color: #0f6b8f; }
+.菜单图标 { font-size: 13px; }
+
+/* ── 中：内容工作区 ── */
+.内容区 { overflow-y: auto; background: #f1f5f9; }
+.页面面板 { display: none; padding: 22px 26px 48px; }
+.页面面板.激活 { display: block; }
+.页面卡 { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px 24px; box-shadow: 0 1px 3px rgba(15,35,52,.04); margin-bottom: 18px; }
+.页面头 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.页面头 h2 { margin: 0; font-size: 19px; color: #172033; }
+.主按钮 { padding: 7px 16px; border: 1px solid #0f6b8f; border-radius: 6px; background: #0f6b8f; color: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.主按钮:hover { background: #0c5673; }
+
+/* ── 左：常驻泳道栏 ── */
+.泳道区 { background: #f8fafc; border-right: 1px solid #e2e8f0; overflow-y: auto; padding: 14px 12px 28px; }
+.泳道区 > h3 { margin: 2px 4px 10px; font-size: 14px; color: #334155; }
+.泳道简介 { margin: 0 4px 12px; padding: 9px 11px; font-size: 12px; line-height: 1.75; color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.泳道简介-分点 { margin: 0 4px 12px; padding: 9px 11px; list-style: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.泳道简介-分点 li { padding: 4px 0; font-size: 12px; line-height: 1.65; color: #475569; border-bottom: 1px dashed #e2e8f0; }
+.泳道简介-分点 li:last-child { border-bottom: none; }
+.泳道简介-分点 li strong { color: #2b6cb0; margin-right: 4px; }
+.泳道简介-分组 { margin: 0 4px 12px; padding: 5px 11px; font-size: 12px; line-height: 1.7; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.泳道简介-分组 .简介组 { padding: 5px 0 4px; border-bottom: 1px dashed #e2e8f0; }
+.泳道简介-分组 .简介组:last-child { border-bottom: none; }
+.泳道简介-分组 .简介组标题 { display: block; color: #2b6cb0; font-weight: 700; margin-right: 4px; white-space: nowrap; }
+.泳道简介-分组 .简介组条目 { padding: 2px 0 0 20px; color: #475569; }
+.泳道简介-分组 .简介跳转, .泳道简介-分点 .简介跳转 { color: #1d4ed8; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.泳道区 .泳道图 { font-size: 13px; }
+</style>
+<style id="css-组件">
+/* ── 文档页排版 ── */
+.文档正文 { font-size: 15px; line-height: 1.72; color: #1f2937; min-width: 0; }
+.阅读节标题 { margin: 26px 0 12px; font-size: 20px; font-weight: 750; line-height: 1.35; color: #172033; padding-bottom: 8px; border-bottom: 1px solid #d9e2ec; }
+.阅读标题 { line-height: 1.35; color: #172033; }
+.文档正文 h3 { font-size: 20px; margin: 26px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #d9e2ec; }
+.文档正文 h4 { font-size: 16px; margin: 22px 0 8px; } .文档正文 h5 { font-size: 14px; margin: 18px 0 6px; color: #344054; }
+.文档正文 p { margin: 10px 0; } .文档正文 ul, .文档正文 ol { margin: 10px 0 12px 22px; padding: 0; } .文档正文 li { margin: 5px 0; }
+.文档正文 strong { font-weight: 750; }
+.文档正文 blockquote { margin: 16px 0; border-left: 4px solid #0f6b8f; background: #e8f4f8; border-radius: 6px; padding: 10px 14px; color: #223548; } .文档正文 blockquote p { margin: 4px 0; }
+.行内代码 { font-family: Consolas, Menlo, monospace; font-size: .92em; background: #eef2f6; border-radius: 4px; padding: 1px 5px; color: #111827; }
+.表格容器 { width: 100%; overflow-x: auto; margin: 16px 0; border: 1px solid #d9e2ec; border-radius: 8px; }
+.阅读表格 { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 14px; }
+.阅读表格 th { background: #f8fafc; padding: 10px 14px; text-align: left; font-weight: 700; color: #475569; border-bottom: 2px solid #d9e2ec; white-space: nowrap; }
+.阅读表格 td { padding: 8px 14px; border-bottom: 1px solid #f1f5f9; color: #334155; } .阅读表格 tbody tr:hover { background: #f8fafc; }
+.代码块 { margin: 16px 0; border: 1px solid #d9e2ec; border-radius: 8px; overflow: hidden; }
+.代码头 { padding: 6px 14px; background: #f8fafc; border-bottom: 1px solid #d9e2ec; font-size: 12px; color: #64748b; }
+.代码块 pre { margin: 0; padding: 16px; background: #fff; color: #111827; font-size: 13px; line-height: 1.55; overflow-x: auto; }
+.代码块 code { display: block; font-family: Consolas, Menlo, monospace; font-size: 13px; white-space: pre; }
+
+/* ── 流程信息卡 ── */
+.流程信息卡 { border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 8px; background: linear-gradient(180deg,#f8fbff,#f1f7ff); margin-bottom: 16px; overflow: hidden; }
+.流程信息卡-头部 { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #dbeafe; }
+.流程步骤号 { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #2563eb; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.流程信息卡-环节名 { font-size: 13.5px; font-weight: 600; color: #1e3a8a; }
+.流程信息卡-正文 { padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 5px; }
+.流程信息卡-行 { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.7; }
+.流程信息卡-标签 { flex-shrink: 0; display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600; }
+.流程信息卡-标签.路径 { background: #f1f5f9; color: #475569; }
+.流程信息卡-标签.影响 { background: #fef3c7; color: #92400e; }
+.流程信息卡-值 { color: #334155; }
+.流程信息卡-值 .路径分段 { color: #64748b; }
+.流程信息卡-值 .路径末段 { color: #1e293b; font-weight: 600; }
+
+/* ── 列表页 ── */
+.工具栏 { display: flex; align-items: center; gap: 16px; padding: 12px 0; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+.搜索框 { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; flex: 1; max-width: 320px; }
+.搜索图标 { font-size: 14px; } .搜索输入 { border: none; outline: none; font-size: 13px; flex: 1; color: #1e293b; } .搜索输入::placeholder { color: #94a3b8; }
+.筛选区 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .筛选标签 { font-size: 12px; color: #64748b; font-weight: 500; }
+.筛选下拉 { padding: 5px 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; color: #334155; background: #fff; cursor: pointer; }
+.数据表格 { width: 100%; border-collapse: collapse; font-size: 13px; }
+.列表表头 { background: #f8fafc; padding: 10px 14px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+.列表表头.操作列 { text-align: center; width: 150px; } .表头字段名 { display: block; font-size: 13px; margin-bottom: 2px; }
+.列表单元格 { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; color: #334155; max-width: 150px; word-break: break-all; overflow: hidden; } .列表单元格.操作列 { text-align: center; max-width: none; word-break: normal; overflow: visible; white-space: nowrap; }
+.列表单元格 .cell-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.数据行:hover { background: #f8fafc; }
+/* v2 详情/编辑合并后沿用旧名，保持 CSS 稳定，产出后人类可自行矫正 */
+.详情按钮 { padding: 4px 12px; border: 1px solid #3b82f6; border-radius: 4px; background: #fff; color: #3b82f6; font-size: 12px; cursor: pointer; margin-right: 6px; } .详情按钮:hover { background: #3b82f6; color: #fff; }
+.删除按钮 { padding: 4px 12px; border: 1px solid #ef4444; border-radius: 4px; background: #fff; color: #ef4444; font-size: 12px; cursor: pointer; } .删除按钮:hover { background: #ef4444; color: #fff; }
+.列表脚注 { margin-top: 8px; font-size: 12px; color: #94a3b8; text-align: right; }
+.信息按钮 { display: inline-block; width: 20px; height: 20px; padding: 0; border: 1px solid #cbd5e1; border-radius: 50%; background: #fff; color: #64748b; font-size: 12px; cursor: pointer; line-height: 18px; text-align: center; margin-left: 4px; vertical-align: middle; }
+.信息按钮:hover { background: #eff6ff; color: #3b82f6; border-color: #93c5fd; }
+.类型标签 { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 500; margin-left: 6px; }
+.列表表头 .类型标签 { display: block; margin-left: 0; margin-top: 2px; width: fit-content; }
+.类型标签.text,.类型标签.string { background: #dbeafe; color: #1d4ed8; } .类型标签.number { background: #dcfce7; color: #15803d; }
+.类型标签.enum { background: #fef3c7; color: #b45309; } .类型标签.date { background: #f3e8ff; color: #7c3aed; }
+.类型标签.boolean { background: #fce7f3; color: #be185d; } .类型标签.file { background: #e0f2fe; color: #0369a1; }
+.类型标签.组合字段 { background: #f1f5f9; color: #64748b; } .类型标签.富文本 { background: #fef2f2; color: #b91c1c; }
+
+/* ── 字段卡（弹窗表单与详情抽屉共用） ── */
+.编辑卡片区 { display: flex; flex-direction: column; gap: 20px; }
+.field-card { background: #fff; border: 1px solid #e2e8f0; border-radius:  10px; overflow: hidden; transition: opacity 0.25s; }
+.field-card.muted { opacity: 0.35; pointer-events: none; }
+.field-card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+.field-card-header h4 { margin: 0; font-size: 15px; color: #1e293b; }
+.field-card-body { padding: 12px 16px; }
+.field-row { display: grid; grid-template-columns: 120px 1fr 28px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+.field-row:last-child { border-bottom: none; } .field-label { font-size: 13px; font-weight: 500; color: #475569; }
+.field-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .field-display { font-size: 13px; color: #1e293b; }
+.field-select { padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; color: #1e293b; background: #fff; min-width: 140px; }
+.field-input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; color: #1e293b; width: 100%; max-width: 360px; font-family: inherit; }
+textarea.field-input { max-width: 100%; }
+.field-rich { font-size: 13px; color: #1e293b; line-height: 1.8; } .field-readonly { font-size: 13px; color: #94a3b8; }
+.field-type-tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 500; color: #64748b; background: #f1f5f9; }
+.编辑性标签 { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 11px; font-weight: 500; }
+.编辑性标签.可编辑 { background: #dcfce7; color: #15803d; }
+.编辑性标签.只读 { background: #f1f5f9; color: #64748b; }
+.编辑性标签.条件 { background: #fef3c7; color: #b45309; }
+.field-info-btn { width: 24px; height: 24px; padding: 0; border: 1px solid #cbd5e1; border-radius: 50%; background: #fff; color: #64748b; font-size: 12px; cursor: pointer; line-height: 22px; text-align: center; pointer-events: auto; }
+.field-info-btn:hover { background: #eff6ff; color: #3b82f6; border-color: #93c5fd; }
+
+/* ── 详情抽屉 / 表单弹窗（右侧滑出） ── */
+.overlay { position: fixed; inset: 0; display: none; background: rgba(15, 23, 42, .36); z-index: 80; } .overlay.show { display: block; }
+.drawer { position: fixed; top: 0; right: 0; width: 560px; max-width: 94vw; height: 100vh; background: #f8fafc; transform: translateX(100%); transition: .22s ease; z-index: 90; box-shadow: -16px 0 42px rgba(15, 23, 42, .18); display: flex; flex-direction: column; }
+.drawer.show { transform: translateX(0); }
+.panel-head { height: 60px; padding: 0 22px; border-bottom: 1px solid #d9e2ec; display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; background: #fff; }
+.panel-title { font-size: 17px; font-weight: 700; } .btn-close { width: 32px; height: 32px; border: 0; border-radius: 6px; background: #f2f4f7; color: #596274; font-size: 20px; cursor: pointer; }
+.panel-body { padding: 20px 22px; overflow: auto; flex: 1; }
+.panel-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid #d9e2ec; background: #fff; }
+.btn-secondary { padding: 7px 18px; border: 1px solid #bcccdc; border-radius: 6px; background: #fff; color: #475569; font-size: 13px; cursor: pointer; } .btn-secondary:hover { background: #f8fafc; }
+
+/* ── 字段弹窗 ── */
+.字段弹窗 { position: fixed; z-index: 1100; width: 320px; max-width: 90vw; background: #fff; border-radius: 10px; box-shadow: 0 8px 32px rgba(15, 23, 42, 0.16); border: 1px solid #e2e8f0; padding: 0; opacity: 0; transform: scale(0.95); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.字段弹窗.可见 { opacity: 1; transform: scale(1); pointer-events: auto; }
+.弹窗头部 { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px; }
+.弹窗字段名 { font-size: 15px; font-weight: 600; color: #1e293b; }
+.弹窗类型标签 { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+.弹窗类型标签.text,.弹窗类型标签.string { background: #dbeafe; color: #1d4ed8; } .弹窗类型标签.number { background: #dcfce7; color: #15803d; }
+.弹窗类型标签.enum { background: #fef3c7; color: #b45309; } .弹窗类型标签.date { background: #f3e8ff; color: #7c3aed; }
+.弹窗正文 { padding: 12px 16px; } .弹窗属性 { display: grid; grid-template-columns: 56px 1fr; gap: 6px 10px; font-size: 13px; line-height: 1.6; }
+.弹窗属性 dt { color: #94a3b8; font-weight: 500; } .弹窗属性 dd { color: #334155; margin: 0; }
+
+/* ── 泳道图组件（2026 蓝圈号标准版） ── */
+.泳道图 { margin: 0; font-size: 13px; line-height: 1.55; user-select: none; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #fff; }
+.泳道圆圈 { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.泳道状态徽章 { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 500; line-height: 1.6; align-self: flex-start; }
+.泳道状态徽章.驳回色 { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.泳道状态徽章.通过色 { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.泳道状态徽章.待处理色 { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+.泳道状态徽章.信息色 { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+.泳道分支说明 { font-size: 12px; color: #b45309; padding: 2px 0 0 26px; line-height: 1.6; }
+.泳道行 { transition: opacity .25s ease; }
+.泳道图[class*="高亮阶段"] .泳道行[data-node-phase] { opacity: .35; }
+.泳道图.高亮阶段1 .泳道行[data-node-phase="1"], .泳道图.高亮阶段2 .泳道行[data-node-phase="2"],
+.泳道图.高亮阶段3 .泳道行[data-node-phase="3"], .泳道图.高亮阶段4 .泳道行[data-node-phase="4"],
+.泳道图.高亮阶段5 .泳道行[data-node-phase="5"], .泳道图.高亮阶段6 .泳道行[data-node-phase="6"],
+.泳道图.高亮阶段7 .泳道行[data-node-phase="7"], .泳道图.高亮阶段8 .泳道行[data-node-phase="8"],
+.泳道图.高亮阶段9 .泳道行[data-node-phase="9"], .泳道图.高亮阶段10 .泳道行[data-node-phase="10"] { opacity: 1; }
+.泳道行.置灰 { opacity: .25 !important; pointer-events: none; }
+.泳道行.正常 { opacity: 1 !important; }
+/* ── 泳道收纳卡状态层（主图一行一卡 + 点击展开居中浮层）── */
+.泳道收纳卡.收纳-已过 { opacity: 1 !important; }
+.泳道收纳卡.收纳-现在 { opacity: 1 !important; }
+.泳道收纳卡.收纳-现在 .泳道收纳卡内 { outline: 2px solid rgba(29,78,216,.55); outline-offset: -2px; }
+.泳道收纳卡.收纳-未来 { opacity: .25 !important; }
+.泳道收纳卡:hover .泳道收纳卡内 { filter: brightness(.97); }
+
+/* ── 提示消息 / 灯箱 / 杂项 ── */
+.提示容器 { position: fixed; top: 16px; right: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; }
+.提示 { padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 12px; min-width: 260px; transform: translateX(120%); opacity: 0; transition: all 0.3s; }
+.提示.显示 { transform: translateX(0); opacity: 1; } .提示.消失 { transform: translateX(120%); opacity: 0; }
+.提示.信息 { background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; } .提示.成功 { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+.图片灯箱 { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; cursor: pointer; }
+.图片灯箱.可见 { display: flex; }
+.图片灯箱 img { max-width: 92vw; max-height: 92vh; object-fit: contain; border-radius: 8px; box-shadow: 0 16px 64px rgba(0,0,0,0.5); }
+.空状态 { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 14px; }
+</style>
+<style id="css-状态">
+.页面面板.激活 { display: block; }
+.菜单文档.激活, .菜单叶子.激活 { background: #eff6ff; color: #0c4a6e; border-left-color: #0f6b8f; font-weight: 600; }
+.drawer.show { transform: translateX(0); } .overlay.show { display: block; }
+.字段弹窗.可见 { opacity: 1; transform: scale(1); pointer-events: auto; }
+.提示.显示 { transform: translateX(0); opacity: 1; } .提示.消失 { transform: translateX(120%); opacity: 0; }
+.field-card.muted { opacity: 0.35; pointer-events: none; }
+.图片灯箱.可见 { display: flex; }
+</style>
+</head>
+<body>
+<div class="应用壳">
+<aside class="泳道区">
+<h3>多方业务泳道图</h3>
+<p class="泳道简介">积分小程序在日常促活与节点大促（如冬日积分礼遇季、周末省钱企划、新人专享会场）中，频繁需要上线聚合 1~6 个活动的二级落地页。此前缺乏通用专题页后台配置能力，每次改活动、换主题都需要前端改版发版。本次新增单页闭环的「专题页配置」能力：运营在唯一配置页维护专题名称、专题底图并选定活动数量 N（1~6），抽屉内即按 C 端真实版式联动展示 1~N 个可视化坑位小方块，点击任一方块弹出居中编辑弹窗上传活动图与配置 5 种跳转方式（含官方活动），无需前端发版即可上线新专题。</p>
+<div class="泳道简介-分组"><div class="简介组"><strong class="简介组标题">配置范围：</strong><div class="简介组条目">① <span class="简介跳转" onclick="切换页面('4.1')">专题页管理</span>：一页闭环维护专题名称、活动数量模板（1~6 个活动）、专题底图与启停状态；抽屉内联动排布 1~N 个版式坑位方块，点击方块居中弹窗配置活动图（自动锁定标准像素尺寸）与 5 种跳转方式（当前小程序路径、口令、官方活动、外部小程序、H5链接）</div></div></div>
+<div class="泳道图" id="全局泳道图" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;font-size:14px;background:#fff;">
+<div class="泳道图-头" style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid #e2e8f0;">
+<div class="泳道图-头格" style="padding:10px 8px;text-align:center;font-weight:700;font-size:14px;background:#eff6ff;color:#1d4ed8;">客户端后台（运营人员）</div>
+<div class="泳道图-头格" style="padding:10px 8px;text-align:center;font-weight:700;font-size:14px;background:#ecfdf5;color:#065f46;">C 端小程序</div>
+<div class="泳道图-头格" style="padding:10px 8px;text-align:center;font-weight:700;font-size:14px;background:#ecfdf5;color:#065f46;">C 端用户</div>
+</div><div class="泳道图-体">
+<div class="泳道行 泳道收纳卡" data-card="g1" data-card-nodes="1,2,3" data-card-label="①–③ 客户端后台（运营人员）" data-node-phase="1" onclick="打开泳道浮层('g1')" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #f1f5f9;cursor:pointer;">
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"><div class="泳道收纳卡内" style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:6px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;overflow:hidden;"><span style="font-weight:700;font-size:12.5px;white-space:normal;word-break:break-word;line-height:1.35;min-width:0;">①–③ 客户端后台（运营人员）</span><span style="font-size:11px;opacity:.82;white-space:nowrap;flex-shrink:0;">3 步 ▸</span></div></div>
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"></div>
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"></div>
+</div>
+<div class="泳道行 泳道收纳卡" data-card="g2" data-card-nodes="4" data-card-label="④ C 端小程序" data-node-phase="2" data-swimlane-node="4" onclick="打开泳道浮层('g2')" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #f1f5f9;cursor:pointer;">
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"></div>
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"><div class="泳道收纳卡内" style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:6px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;overflow:hidden;"><span style="font-weight:700;font-size:12.5px;white-space:normal;word-break:break-word;line-height:1.35;min-width:0;">④ C 端小程序</span><span style="font-size:11px;opacity:.82;white-space:nowrap;flex-shrink:0;">▸</span></div></div>
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"></div>
+</div>
+<div class="泳道行 泳道收纳卡" data-card="g3" data-card-nodes="5" data-card-label="⑤ C 端用户" data-node-phase="3" data-swimlane-node="5" onclick="打开泳道浮层('g3')" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #f1f5f9;cursor:pointer;">
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"></div>
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"></div>
+<div class="泳道格" style="padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;min-width:0;"><div class="泳道收纳卡内" style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:6px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;overflow:hidden;"><span style="font-weight:700;font-size:12.5px;white-space:normal;word-break:break-word;line-height:1.35;min-width:0;">⑤ C 端用户</span><span style="font-size:11px;opacity:.82;white-space:nowrap;flex-shrink:0;">▸</span></div></div>
+</div>
+</div></div><div id="泳道浮层体_g1" style="display:none;">
+<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 2px;border-bottom:1px dashed #e2e8f0;"><span class="泳道圆圈">①</span><div style="flex:1;font-size:12.5px;color:#1e293b;line-height:1.65;">新建专题并配置底图与模板
+<span class="泳道状态徽章 驳回色" style="display:inline-block;margin:4px 4px 0 0;">专题状态：关闭（待完善）</span>
+</div></div>
+<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 2px;border-bottom:1px dashed #e2e8f0;"><span class="泳道圆圈">②</span><div style="flex:1;font-size:12.5px;color:#1e293b;line-height:1.65;">点击版式方块配置活动与跳转
+<span class="泳道状态徽章 通过色" style="display:inline-block;margin:4px 4px 0 0;">配置完成度：全部已配齐</span>
+</div></div>
+<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 2px;border-bottom:1px dashed #e2e8f0;"><span class="泳道圆圈">③</span><div style="flex:1;font-size:12.5px;color:#1e293b;line-height:1.65;">启用专题并投放站内路径
+<span class="泳道状态徽章 信息色" style="display:inline-block;margin:4px 4px 0 0;">专题状态：启用</span>
+</div></div>
+</div>
+<div id="泳道浮层体_g2" style="display:none;">
+<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 2px;border-bottom:1px dashed #e2e8f0;"><span class="泳道圆圈">④</span><div style="flex:1;font-size:12.5px;color:#1e293b;line-height:1.65;">按模板渲染底图与活动位
+<span class="泳道状态徽章 信息色" style="display:inline-block;margin:4px 4px 0 0;">页面版式：1至6活动模板</span>
+<div style="font-size:12px;color:#b45309;line-height:1.6;padding-top:2px;">关闭专题展示已结束兜底</div>
+</div></div>
+</div>
+<div id="泳道浮层体_g3" style="display:none;">
+<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 2px;border-bottom:1px dashed #e2e8f0;"><span class="泳道圆圈">⑤</span><div style="flex:1;font-size:12.5px;color:#1e293b;line-height:1.65;">浏览专题并点击活动参与
+<span class="泳道状态徽章 信息色" style="display:inline-block;margin:4px 4px 0 0;">跳转响应：按所配方式执行</span>
+</div></div>
+</div>
+<div id="泳道浮层遮罩" style="display:none;position:fixed;inset:0;z-index:1600;background:rgba(15,23,42,.34);align-items:center;justify-content:center;" onclick="关闭泳道浮层()"><div onclick="event.stopPropagation()" style="background:#fff;border-radius:10px;width:330px;max-width:88vw;max-height:72vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.24);"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;background:#fff;z-index:1;"><b id="泳道浮层标题" style="font-size:13.5px;color:#0f172a;"></b><span onclick="关闭泳道浮层()" style="cursor:pointer;color:#94a3b8;font-size:16px;line-height:1;padding:2px 4px;">✕</span></div><div id="泳道浮层内容" style="padding:6px 14px 10px;"></div></div></div>
+</aside>
+<nav class="菜单区">
+<div class="菜单品牌"><div class="菜单品牌名">专题页配置</div><div class="菜单品牌小">B 端业务原型 · v2 母版</div></div>
+<div class="菜单父"><span>需求与流程</span></div>
+<div class="菜单文档 子级 激活" data-menu-page="1" onclick="切换页面('1')"><span class="菜单号">001</span><span>需求背景与目标</span></div>
+<div class="菜单文档 子级" data-menu-page="2" onclick="切换页面('2')"><span class="菜单号">002</span><span>业务流程</span></div>
+<div class="菜单父"><span>第一阶段：专题页运营配置</span></div>
+<div class="菜单叶子" data-menu-page="4.1" onclick="切换页面('4.1')"><span class="菜单号">4.1</span><span class="菜单图标">📑</span><span>专题页管理</span></div>
+</nav>
+<main class="内容区" id="内容区">
+<section class="页面面板 激活" id="面_1" data-page="1"><div class="页面卡"><div class="页面头"><h2>需求背景与目标</h2></div><div class="文档正文"><h3 class="阅读节标题">1.1 为什么要做</h3>
+<p>积分小程序在日常促活与节点大促（如冬日积分礼遇季、周末省钱企划、新人专享会场）中，频繁需要上线聚合 1~6 个活动的二级落地页。此前缺乏通用专题页后台配置能力，每次改活动、换主题都需要前端改版发版。本次新增单页闭环的「专题页配置」能力：运营在唯一配置页维护专题名称、专题底图并选定活动数量 N（1~6），抽屉内即按 C 端真实版式联动展示 1~N 个可视化坑位小方块，点击任一方块弹出居中编辑弹窗上传活动图与配置 5 种跳转方式（含官方活动），无需前端发版即可上线新专题。</p>
+<ul>
+<li><strong>配置范围：</strong></li>
+<li>[[4.1|专题页管理]]：一页闭环维护专题名称、活动数量模板（1~6 个活动）、专题底图与启停状态；抽屉内联动排布 1~N 个版式坑位方块，点击方块居中弹窗配置活动图（自动锁定标准像素尺寸）与 5 种跳转方式（当前小程序路径、口令、官方活动、外部小程序、H5链接）</li>
+</ul>
+
+<div class="代码块"><div class="代码头">text</div><pre><code>改造前
+
+每次上线新活动聚合页需前端定制排版、硬编码标题按钮并重新发版
+后台若拆成多张列表与手填排序号，运营需在脑中换算坑位落位与切图尺寸
+
+改造后
+
+运营在「专题页管理」新建/编辑专题，选定活动数量 N（1~6）并上传专题底图
+        ↓
+同一抽屉下方实时联动排布 C 端同款 1~N 版式方块，点击任一方块弹出居中弹窗上传活动图与配置跳转
+        ↓
+全部方块配齐后启用专题，通过首页金刚区/Banner/弹窗或分享路径直达 C 端专题页</code></pre></div>
+<h3 class="阅读节标题">1.2 一句话业务模型</h3>
+<div class="代码块"><div class="代码头">text</div><pre><code>运营在「专题页管理」选定活动数量 N（1~6）匹配版式模板并上传专题底图
+        +
+在同抽屉联动排布的 1~N 个可视化版式方块中，逐个点击弹出居中弹窗配齐活动图与 5 种跳转方式
+        +
+系统校验 N/N 方块全部配齐后允许启用专题，并自动生成站内调用路径
+        ↓
+C 端按 N 匹配 1~6 活动网格模板渲染二级专题页 → 用户点击活动图按配置跳转或拉起对应弹窗</code></pre></div>
+<h3 class="阅读节标题">1.3 最终目标</h3>
+<ul>
+<li><strong>单页所见即所得上新：</strong> 运营在一个列表抽屉内完成「选 1~6 模板 → 看联动方块落位 → 点方块弹窗换图配跳转」，免去多页切换与排序号心智换算，零代码上线新专题。</li>
+<li><strong>版式与跳转严丝合缝：</strong> 每个版式方块直接锁定对应切图像素尺寸、未配齐严禁启用，确保 C 端 6 套版式零破版且 5 种跳转方式闭环承接。</li>
+</ul>
+
+<h3 class="阅读节标题">1.4 页面原型与图片说明</h3>
+<p>C 端二级专题页的 1~6 活动版式帧、换图方案切换及弹窗承接效果由《1201专题页_交互稿.html》承载；B 端运营配置后台原型由本工作流 v2 脚手架生成。正文不内嵌静态截图，统一通过路径、字段、状态表与交互规则完整定义。</p></div></div></section>
+<section class="页面面板" id="面_2" data-page="2"><div class="页面卡"><div class="页面头"><h2>业务流程</h2></div><div class="文档正文"><h3 class="阅读节标题">2.1 多方业务泳道图</h3>
+<h3 class="阅读节标题">2.2 阶段划分与阅读说明</h3>
+<p>后续正文按照业务实际发生顺序线性展开。<strong>阶段切分以"操作端"为第一判据：同一阶段内不得跨端。</strong> 根据当前业务闭环，划分为三个阶段：</p>
+<p>1. <strong>第一阶段：专题页运营配置（主要参与方：客户端后台）</strong>：运营人员在后台唯一入口「专题页管理」（4.1）新建或编辑专题，上半区设置专题名称、活动数量 N（1~6 个活动模板）与专题底图；下半区实时联动展示对应版式的 1~N 个活动坑位方块，点击任一方块弹出居中编辑弹窗完成活动配置图上传与 5 种跳转方式（当前小程序路径、口令、官方活动、外部小程序、H5链接）设置；全部方块配齐后启用专题并投放站内调用路径。</p>
+<p>2. <strong>第二阶段：专题页模板渲染（主要参与方：C 端小程序）</strong>：用户从首页金刚区、首页 Banner、首页弹窗 CTA 或微信分享卡片携带专题 ID 进入二级专题页时，小程序校验专题状态并按活动数量 N 自适应渲染通铺专题底图及 1~6 活动纯图网格；若专题已关闭则渲染「专题活动已结束」兜底态。</p>
+<p>3. <strong>第三阶段：专题活动参与与跳转（主要参与方：C 端用户）</strong>：用户浏览专题页并点击任一活动配置图，按后台所配跳转方式打开站内功能页、拉起口令弹窗、按官方活动转链拉起对应弹窗/外部小程序、跳转外部小程序或打开内嵌 H5 页面。</p>
+<div class="代码块"><div class="代码头">text</div><pre><code>第一阶段：专题页运营配置
+① 新建专题并配置底图与模板 → ② 点击版式方块配置活动与跳转 → ③ 启用专题并投放站内路径
+                    ↓
+第二阶段：专题页模板渲染
+④ 按模板渲染底图与活动位
+                    ↓
+第三阶段：专题活动参与与跳转
+⑤ 浏览专题并点击活动参与</code></pre></div>
+<h3 class="阅读节标题">2.3 页面类型说明</h3>
+<div class="表格容器"><table class="阅读表格">
+<tr>
+<th>页面类型</th>
+<th>面向对象</th>
+<th>含义</th>
+<th>正文字段表格列</th>
+</tr>
+<tr>
+<td>列表页</td>
+<td>后台操作人员</td>
+<td>运营人员维护「专题页管理」唯一列表；新增/编辑共用右侧抽屉，抽屉内嵌联动版式方块，点击方块弹出居中活动编辑弹窗</td>
+<td>字段名称、字段类型、列表、详情、新增、字段解释</td>
+</tr>
+<tr>
+<td>移动端展示页</td>
+<td>C 端用户</td>
+<td>小程序二级专题页（1~6 活动自适应模板、异常兜底态）及点击后的弹窗/跳转呈现</td>
+<td>页面全部状态横向全览（6 列）、集中字段标注说明（5 列）</td>
+</tr>
+</table></div>
+
+<hr></div></div></section>
+<section class="页面面板" id="面_4_1" data-page="4.1"><div class="页面卡"><div class="页面头"><h2>专题页管理</h2><button class="主按钮" onclick="打开表单弹窗('4.1','新增')">+ 新增专题</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">当前环节：① 新建专题并配置底图与模板、② 点击版式方块配置活动与跳转、③ 启用专题并投放站内路径</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">运营配置后台 &gt; 活动运营 &gt;</span> <span class="路径末段">专题页管理</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">单页闭环维护多套专题页的底图模板与下属 1~N 个活动坑位；全部方块配齐并设为「启用」后，C 端按匹配模板渲染二级专题页，站内调用路径可供首页金刚区、Banner、弹窗直接关联调用</span></div></div></div>
+<div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input id="搜索_41" class="搜索输入" type="text" placeholder="搜索专题名称或专题ID" oninput="筛选专题列表()"></div><div class="筛选区"><span class="筛选标签">活动数量：</span><select id="筛选_41_数量" class="筛选下拉" onchange="筛选专题列表()"><option value="">全部模板</option><option>1个活动（单核巨幅卡）</option><option>2个活动（上下双横卡）</option><option>3个活动（1主推+2双列）</option><option>4个活动（2×2四宫格）</option><option>5个活动（1主推+2×2四宫格）</option><option>6个活动（2×3六宫格）</option></select><span class="筛选标签">状态：</span><select id="筛选_41_状态" class="筛选下拉" onchange="筛选专题列表()"><option value="">全部</option><option>启用</option><option>关闭</option></select></div></div>
+<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;">单页闭环配置：点击「<strong>+ 新增专题</strong>」或行内「<strong>编辑</strong>」，在抽屉上半区选定 <strong>1~6 活动模板</strong>与专题底图，下半区自动按 C 端真实版式排布小方块，<strong>点击任一小方块即可居中弹窗</strong>上传活动图并选择 5 种跳转方式（含官方活动）。</div>
+<table class="数据表格"><thead><tr><th class="列表表头"><span class="表头字段名">专题ID<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('专题ID', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">专题名称<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('专题名称', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">活动数量<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('活动数量', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">专题底图<span class="类型标签 file">file</span></span><button class="信息按钮" onclick="显示字段弹窗('专题底图', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">配置完成度<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('配置完成度', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">站内调用路径<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('站内调用路径', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">状态<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('状态', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">更新时间<span class="类型标签 date">date</span></span><button class="信息按钮" onclick="显示字段弹窗('更新时间', event)">ⓘ</button></th><th class="列表表头 操作列">操作</th></tr></thead><tbody>
+<tr class="数据行" data-topic-row="1" data-name="冬日积分礼遇季" data-id="TP_1001" data-cnt="6个活动（2×3六宫格）" data-status="启用"><td class="列表单元格">TP_1001</td><td class="列表单元格">冬日积分礼遇季</td><td class="列表单元格">6个活动（2×3六宫格）</td><td class="列表单元格">bg-theme-a.svg</td><td class="列表单元格"><span onclick="打开专题并定位方块({专题ID:'TP_1001',专题名称:'冬日积分礼遇季',活动数量:'6个活动（2×3六宫格）',专题底图:'bg-theme-a.svg',活动坑位矩阵:'6/6 已配齐',配置完成度:'6/6 已配齐',站内调用路径:'pages/topic/index?id=TP_1001',状态:'启用',更新时间:'2026-12-01 14:20',_壳节编号:'4.1'})" title="点击打开抽屉并定位至活动坑位方块区" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:600;cursor:pointer;">6/6 已配齐 ▸</span></td><td class="列表单元格"><span onclick="复制调用路径('pages/topic/index?id=TP_1001')" title="点击复制站内调用路径" style="display:inline-block;padding:2px 7px;border-radius:4px;background:#f8fafc;border:1px solid #e2e8f0;font-family:Consolas,monospace;font-size:11.5px;color:#334155;cursor:pointer;">pages/topic/index?id=TP_1001 📋</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格">2026-12-01 14:20</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {专题ID:'TP_1001',专题名称:'冬日积分礼遇季',活动数量:'6个活动（2×3六宫格）',专题底图:'bg-theme-a.svg',活动坑位矩阵:'6/6 已配齐',配置完成度:'6/6 已配齐',站内调用路径:'pages/topic/index?id=TP_1001',状态:'启用',更新时间:'2026-12-01 14:20',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.1', {专题ID:'TP_1001',专题名称:'冬日积分礼遇季',活动数量:'6个活动（2×3六宫格）',专题底图:'bg-theme-a.svg',活动坑位矩阵:'6/6 已配齐',配置完成度:'6/6 已配齐',站内调用路径:'pages/topic/index?id=TP_1001',状态:'启用',更新时间:'2026-12-01 14:20',_壳节编号:'4.1'})">删除</button></td></tr>
+<tr class="数据行" data-topic-row="1" data-name="周末省钱企划" data-id="TP_1002" data-cnt="3个活动（1主推+2双列）" data-status="启用"><td class="列表单元格">TP_1002</td><td class="列表单元格">周末省钱企划</td><td class="列表单元格">3个活动（1主推+2双列）</td><td class="列表单元格">bg-theme-b.svg</td><td class="列表单元格"><span onclick="打开专题并定位方块({专题ID:'TP_1002',专题名称:'周末省钱企划',活动数量:'3个活动（1主推+2双列）',专题底图:'bg-theme-b.svg',活动坑位矩阵:'3/3 已配齐',配置完成度:'3/3 已配齐',站内调用路径:'pages/topic/index?id=TP_1002',状态:'启用',更新时间:'2026-12-01 11:05',_壳节编号:'4.1'})" title="点击打开抽屉并定位至活动坑位方块区" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:600;cursor:pointer;">3/3 已配齐 ▸</span></td><td class="列表单元格"><span onclick="复制调用路径('pages/topic/index?id=TP_1002')" title="点击复制站内调用路径" style="display:inline-block;padding:2px 7px;border-radius:4px;background:#f8fafc;border:1px solid #e2e8f0;font-family:Consolas,monospace;font-size:11.5px;color:#334155;cursor:pointer;">pages/topic/index?id=TP_1002 📋</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格">2026-12-01 11:05</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {专题ID:'TP_1002',专题名称:'周末省钱企划',活动数量:'3个活动（1主推+2双列）',专题底图:'bg-theme-b.svg',活动坑位矩阵:'3/3 已配齐',配置完成度:'3/3 已配齐',站内调用路径:'pages/topic/index?id=TP_1002',状态:'启用',更新时间:'2026-12-01 11:05',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.1', {专题ID:'TP_1002',专题名称:'周末省钱企划',活动数量:'3个活动（1主推+2双列）',专题底图:'bg-theme-b.svg',活动坑位矩阵:'3/3 已配齐',配置完成度:'3/3 已配齐',站内调用路径:'pages/topic/index?id=TP_1002',状态:'启用',更新时间:'2026-12-01 11:05',_壳节编号:'4.1'})">删除</button></td></tr>
+<tr class="数据行" data-topic-row="1" data-name="新人专享会场" data-id="TP_1003" data-cnt="1个活动（单核巨幅卡）" data-status="启用"><td class="列表单元格">TP_1003</td><td class="列表单元格">新人专享会场</td><td class="列表单元格">1个活动（单核巨幅卡）</td><td class="列表单元格">bg-newbie-hero.png</td><td class="列表单元格"><span onclick="打开专题并定位方块({专题ID:'TP_1003',专题名称:'新人专享会场',活动数量:'1个活动（单核巨幅卡）',专题底图:'bg-newbie-hero.png',活动坑位矩阵:'1/1 已配齐',配置完成度:'1/1 已配齐',站内调用路径:'pages/topic/index?id=TP_1003',状态:'启用',更新时间:'2026-11-29 16:40',_壳节编号:'4.1'})" title="点击打开抽屉并定位至活动坑位方块区" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:600;cursor:pointer;">1/1 已配齐 ▸</span></td><td class="列表单元格"><span onclick="复制调用路径('pages/topic/index?id=TP_1003')" title="点击复制站内调用路径" style="display:inline-block;padding:2px 7px;border-radius:4px;background:#f8fafc;border:1px solid #e2e8f0;font-family:Consolas,monospace;font-size:11.5px;color:#334155;cursor:pointer;">pages/topic/index?id=TP_1003 📋</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格">2026-11-29 16:40</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {专题ID:'TP_1003',专题名称:'新人专享会场',活动数量:'1个活动（单核巨幅卡）',专题底图:'bg-newbie-hero.png',活动坑位矩阵:'1/1 已配齐',配置完成度:'1/1 已配齐',站内调用路径:'pages/topic/index?id=TP_1003',状态:'启用',更新时间:'2026-11-29 16:40',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.1', {专题ID:'TP_1003',专题名称:'新人专享会场',活动数量:'1个活动（单核巨幅卡）',专题底图:'bg-newbie-hero.png',活动坑位矩阵:'1/1 已配齐',配置完成度:'1/1 已配齐',站内调用路径:'pages/topic/index?id=TP_1003',状态:'启用',更新时间:'2026-11-29 16:40',_壳节编号:'4.1'})">删除</button></td></tr>
+<tr class="数据行" data-topic-row="1" data-name="年末大促狂欢场" data-id="TP_1004" data-cnt="4个活动（2×2四宫格）" data-status="关闭"><td class="列表单元格">TP_1004</td><td class="列表单元格">年末大促狂欢场</td><td class="列表单元格">4个活动（2×2四宫格）</td><td class="列表单元格">bg-yearend-promo.png</td><td class="列表单元格"><span onclick="打开专题并定位方块({专题ID:'TP_1004',专题名称:'年末大促狂欢场',活动数量:'4个活动（2×2四宫格）',专题底图:'bg-yearend-promo.png',活动坑位矩阵:'2/4 待完善',配置完成度:'2/4 待完善',站内调用路径:'pages/topic/index?id=TP_1004',状态:'关闭',更新时间:'2026-12-01 15:30',_壳节编号:'4.1'})" title="点击打开抽屉并定位至活动坑位方块区" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;border:1px solid #fde68a;background:#fffbeb;color:#b45309;font-size:12px;font-weight:600;cursor:pointer;">2/4 待完善 ▸</span></td><td class="列表单元格"><span onclick="复制调用路径('pages/topic/index?id=TP_1004')" title="点击复制站内调用路径" style="display:inline-block;padding:2px 7px;border-radius:4px;background:#f8fafc;border:1px solid #e2e8f0;font-family:Consolas,monospace;font-size:11.5px;color:#334155;cursor:pointer;">pages/topic/index?id=TP_1004 📋</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;background:#f3f4f6;color:#6b7280">关闭</span></td><td class="列表单元格">2026-12-01 15:30</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {专题ID:'TP_1004',专题名称:'年末大促狂欢场',活动数量:'4个活动（2×2四宫格）',专题底图:'bg-yearend-promo.png',活动坑位矩阵:'2/4 待完善',配置完成度:'2/4 待完善',站内调用路径:'pages/topic/index?id=TP_1004',状态:'关闭',更新时间:'2026-12-01 15:30',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.1', {专题ID:'TP_1004',专题名称:'年末大促狂欢场',活动数量:'4个活动（2×2四宫格）',专题底图:'bg-yearend-promo.png',活动坑位矩阵:'2/4 待完善',配置完成度:'2/4 待完善',站内调用路径:'pages/topic/index?id=TP_1004',状态:'关闭',更新时间:'2026-12-01 15:30',_壳节编号:'4.1'})">删除</button></td></tr>
+<tr class="数据行" data-topic-row="1" data-name="双平台神券日" data-id="TP_1005" data-cnt="2个活动（上下双横卡）" data-status="关闭"><td class="列表单元格">TP_1005</td><td class="列表单元格">双平台神券日</td><td class="列表单元格">2个活动（上下双横卡）</td><td class="列表单元格">bg-dual-coupon.png</td><td class="列表单元格"><span onclick="打开专题并定位方块({专题ID:'TP_1005',专题名称:'双平台神券日',活动数量:'2个活动（上下双横卡）',专题底图:'bg-dual-coupon.png',活动坑位矩阵:'2/2 已配齐',配置完成度:'2/2 已配齐',站内调用路径:'pages/topic/index?id=TP_1005',状态:'关闭',更新时间:'2026-11-25 18:00',_壳节编号:'4.1'})" title="点击打开抽屉并定位至活动坑位方块区" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:600;cursor:pointer;">2/2 已配齐 ▸</span></td><td class="列表单元格"><span onclick="复制调用路径('pages/topic/index?id=TP_1005')" title="点击复制站内调用路径" style="display:inline-block;padding:2px 7px;border-radius:4px;background:#f8fafc;border:1px solid #e2e8f0;font-family:Consolas,monospace;font-size:11.5px;color:#334155;cursor:pointer;">pages/topic/index?id=TP_1005 📋</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;background:#f3f4f6;color:#6b7280">关闭</span></td><td class="列表单元格">2026-11-25 18:00</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {专题ID:'TP_1005',专题名称:'双平台神券日',活动数量:'2个活动（上下双横卡）',专题底图:'bg-dual-coupon.png',活动坑位矩阵:'2/2 已配齐',配置完成度:'2/2 已配齐',站内调用路径:'pages/topic/index?id=TP_1005',状态:'关闭',更新时间:'2026-11-25 18:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.1', {专题ID:'TP_1005',专题名称:'双平台神券日',活动数量:'2个活动（上下双横卡）',专题底图:'bg-dual-coupon.png',活动坑位矩阵:'2/2 已配齐',配置完成度:'2/2 已配齐',站内调用路径:'pages/topic/index?id=TP_1005',状态:'关闭',更新时间:'2026-11-25 18:00',_壳节编号:'4.1'})">删除</button></td></tr>
+</tbody></table>
+<div id="脚注_41" class="列表脚注">共 5 条记录</div>
+</div></section>
+</main>
+</div>
+<div id="提示容器" class="提示容器"></div>
+<div id="字段弹窗" class="字段弹窗" style="display:none;"></div>
+<div id="overlay" class="overlay" onclick="关闭表单弹窗()"></div>
+<aside id="表单弹窗面板" class="drawer">
+  <div class="panel-head">
+    <div class="panel-title" id="表单弹窗标题">新增</div>
+    <button class="btn-close" onclick="关闭表单弹窗()">×</button>
+  </div>
+  <div id="表单弹窗正文" class="panel-body"></div>
+  <div class="panel-foot">
+    <button class="btn-secondary" onclick="关闭表单弹窗()">取消</button>
+    <button class="主按钮" onclick="显示提示('已保存（演示环境，不落库）', '成功', 2200);关闭表单弹窗();">保存</button>
+  </div>
+</aside>
+<div id="图片灯箱" class="图片灯箱" onclick="this.classList.remove('可见')"><img id="灯箱图片" src=""></div>
+<script id="js-泳道映射">
+window._泳道节点映射 = {"4.1": [1, 2, 3]};
+window._阶段泳道映射 = {"4": 1};
+</script>
+<script id="js-页面切换">
+// 唯一导航函数：叶子菜单 onclick="切换页面('4.1')"。父节点不可点，无展开收起逻辑。
+function 切换页面(页码) {
+  document.querySelectorAll('.页面面板').forEach(function(p) { p.classList.remove('激活'); });
+  var panel = document.getElementById('面_' + String(页码).replace('.', '_'));
+  if (panel) panel.classList.add('激活');
+  document.querySelectorAll('.菜单文档,.菜单叶子').forEach(function(a) { a.classList.remove('激活'); });
+  var link = document.querySelector('[data-menu-page="' + 页码 + '"]');
+  if (link) link.classList.add('激活');
+  var c = document.getElementById('内容区'); if (c) c.scrollTop = 0;
+  更新泳道高亮(页码);
+}
+// 泳道两级高亮合并：已过+当前正常显示（opacity 1），未来节点置灰（opacity .25）；文档页(1/2)自动清空
+// 分支：有 .泳道收纳卡 → 走卡区间算法（min/max vs 当前页 nums 的 max）；无 → 走原 .泳道行 节点算法
+function 更新泳道高亮(页码) {
+  var 图 = document.getElementById('全局泳道图'); if (!图) return;
+  图.className = 图.className.replace(/ ?高亮阶段\d+/g, '');
+  var 阶段号 = String(页码).split('.')[0];
+  var k = (window._阶段泳道映射 || {})[阶段号];
+  if (k) 图.classList.add('高亮阶段' + k);
+  var nums = (window._泳道节点映射 || {})[页码];
+  var cards = 图.querySelectorAll('.泳道收纳卡');
+  if (cards.length) {
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      c.classList.remove('收纳-已过'); c.classList.remove('收纳-现在'); c.classList.remove('收纳-未来');
+      if (!nums) continue;
+      var ids = c.getAttribute('data-card-nodes').split(',');
+      var a = Math.min.apply(null, ids.map(Number));
+      var b = Math.max.apply(null, ids.map(Number));
+      var max = Math.max.apply(null, nums);
+      if (b < max) c.classList.add('收纳-已过');
+      else if (a > max) c.classList.add('收纳-未来');
+      else c.classList.add('收纳-现在');
+    }
+    return;
+  }
+  图.querySelectorAll('.泳道行').forEach(function(r) {
+    if (!nums) { r.classList.remove('置灰'); r.classList.remove('正常'); return; }
+    var nodeNum = parseInt(r.getAttribute('data-swimlane-node'), 10);
+    var max = Math.max.apply(null, nums);
+    r.classList.toggle('正常', nodeNum <= max);
+    r.classList.toggle('置灰', nodeNum > max);
+  });
+}
+</script>
+<script id="js-字段联动">
+if (typeof 切换字段详情 === 'undefined') {
+  function 切换字段详情(详情ID, 按钮) { var p = document.getElementById(详情ID); if (p) p.classList.toggle('show'); }
+}
+// 枚举置灰通用函数：受控分组在「启用值」命中时正常，否则整组变淡且不可点。
+// 用法：置灰切换_模板('grp_退货设置', this.value, ['是'])；多组受控就在适配函数里多调几次。
+function 置灰切换_模板(组id, val, 启用值列表) {
+  var on = 启用值列表.indexOf(val) >= 0;
+  var el = document.getElementById(组id);
+  if (el) { el.style.opacity = on ? '1' : '0.35'; el.style.pointerEvents = on ? 'auto' : 'none'; }
+}
+</script>
+<script id="js-表单弹窗">
+// 数据驱动的新增/编辑弹窗：window._表单字段按节['4.1'] + window._新增字段分组['4.1']
+// 三个可选扩展（枚举置灰场景三件套）：
+//   window._新增控制逻辑['4.1'] = 规则摘要框 HTML（弹窗顶部说明）
+//   字段对象加 联动:'置灰切换_xx(this.value)'（enum 下拉 onchange，串内只用单引号）
+//   分组对象加 id:'grp_xx'；window._弹窗初始化['4.1'] = function(){...}（弹窗打开后执行一次初始置灰）
+function 打开表单弹窗(节编号, 模式, 行数据) {
+  var drawer = document.getElementById('表单弹窗面板'); var overlay = document.getElementById('overlay');
+  var body = document.getElementById('表单弹窗正文'); var titleEl = document.getElementById('表单弹窗标题');
+  if (!drawer || !body) return;
+  模式 = 模式 || '新增';
+  行数据 = 行数据 || null;
+  var 字段列表 = (window._表单字段按节 && window._表单字段按节[节编号]) ? window._表单字段按节[节编号] : [];
+  titleEl.textContent = 模式 + ' · ' + 节编号;
+  var html = '<div class="编辑卡片区">';
+  var 控制逻辑块 = (window._新增控制逻辑 && window._新增控制逻辑[节编号]) ? window._新增控制逻辑[节编号] : '';
+  if (控制逻辑块) html += 控制逻辑块;
+  function 取值(f) { return (行数据 && 行数据[f.名称] !== undefined && 行数据[f.名称] !== '') ? 行数据[f.名称] : (f.示例值 || ''); }
+  function 控件(f) {
+    if (f.编辑性 === '只读') return '<span class="field-readonly">' + (取值(f) || '系统自动生成') + '</span>';
+    if (f.基础类型 === 'enum') {
+      var opts = (f.枚举值 || '').split(/[、,，]/).filter(Boolean);
+      var ev = f.联动 ? ' onchange="' + f.联动 + '"' : '';
+      var cur = String(取值(f));
+      var o = '<select class="field-select"' + ev + '>';
+      for (var i = 0; i < opts.length; i++) o += '<option' + (opts[i] === cur ? ' selected' : '') + '>' + opts[i] + '</option>';
+      return o + '</select>';
+    }
+    if (f.基础类型 === '富文本') return '<textarea class="field-input" rows="3" placeholder="请输入">' + 取值(f) + '</textarea>';
+    return '<input class="field-input" value="' + 取值(f) + '" placeholder="请输入">';
+  }
+  function 渲染字段行(f) {
+    var row = '<div class="field-row"><span class="field-label">' + f.名称 + '</span>';
+    row += '<span class="field-control">' + 控件(f) + '<span class="field-type-tag">' + (f.类型原文 || f.基础类型 || '') + '</span>';
+    row += '<button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗(\'' + f.名称 + '\', event)">ⓘ</button></span></div>';
+    return row;
+  }
+  function 字段可在新增显示(f) { return !(模式 === '新增' && f.新增可见 === false); }
+  var 分组配置 = (window._新增字段分组 && window._新增字段分组[节编号]) ? window._新增字段分组[节编号] : null;
+  if (分组配置 && 分组配置.length > 0) {
+    for (var g = 0; g < 分组配置.length; g++) {
+      var 组 = 分组配置[g];
+      html += '<div class="field-card"' + (组.id ? ' id="' + 组.id + '"' : '') + '><div class="field-card-header"><h4>' + 组.组名 + '</h4></div><div class="field-card-body">';
+      for (var j = 0; j < 组.字段.length; j++) {
+        for (var k = 0; k < 字段列表.length; k++) {
+          if (字段列表[k].名称 === 组.字段[j]) { if (字段可在新增显示(字段列表[k])) html += 渲染字段行(字段列表[k]); break; }
+        }
+      }
+      html += '</div></div>';
+    }
+  } else {
+    html += '<div class="field-card"><div class="field-card-header"><h4>' + 模式 + '</h4></div><div class="field-card-body">';
+    if (字段列表.length === 0) html += '<div class="空状态">未注册弹窗字段（_表单字段按节 / _新增字段分组）</div>';
+    else for (var i = 0; i < 字段列表.length; i++) { if (字段可在新增显示(字段列表[i])) html += 渲染字段行(字段列表[i]); }
+    html += '</div></div>';
+  }
+  html += '</div>';
+  body.innerHTML = html;
+  overlay.classList.add('show'); drawer.classList.add('show');
+  if (window._弹窗初始化 && window._弹窗初始化[节编号]) { try { window._弹窗初始化[节编号](); } catch (e) {} }
+}
+function 关闭表单弹窗() { var d = document.getElementById('表单弹窗面板'); var o = document.getElementById('overlay'); if (d) d.classList.remove('show'); if (o) o.classList.remove('show'); }
+</script>
+<script id="js-弹窗">
+window._字段总库 = window._字段总库 || [];
+function 显示字段弹窗(字段名, 事件) {
+  var 弹窗 = document.getElementById('字段弹窗'); if (!弹窗) { 弹窗 = document.createElement('div'); 弹窗.id = '字段弹窗'; 弹窗.className = '字段弹窗'; document.body.appendChild(弹窗); }
+  var 信息 = null; var 总库 = window._字段总库 || []; for (var i = 0; i < 总库.length; i++) { if (总库[i].名称 === 字段名) { 信息 = 总库[i]; break; } }
+  if (!信息) { 弹窗.innerHTML = '<div class="弹窗正文">未找到字段信息</div>'; }
+  else { 弹窗.innerHTML = '<div class="弹窗头部"><span class="弹窗字段名">' + 信息.名称 + '</span><span class="弹窗类型标签 ' + (信息.基础类型 || '') + '">' + (信息.类型原文 || 信息.基础类型 || '') + '</span></div><div class="弹窗正文"><dl class="弹窗属性"><dt>字段类型</dt><dd>' + (信息.类型原文 || 信息.基础类型 || '—') + '</dd><dt>编辑性</dt><dd>' + (信息.编辑性 || '—') + '</dd><dt>数据来源</dt><dd>' + (信息.数据来源 || '—') + '</dd><dt>逻辑</dt><dd>' + (信息.逻辑 || '—') + '</dd><dt>用途</dt><dd>' + (信息.用途 || '—') + '</dd></dl></div>'; }
+  var 目标矩形 = 事件.target.getBoundingClientRect();
+  弹窗.style.left = Math.max(8, Math.min(目标矩形.left, window.innerWidth - 332)) + 'px';
+  弹窗.style.top = (目标矩形.bottom + 8) + 'px'; 弹窗.style.display = 'block'; 弹窗.classList.add('可见');
+  if (window._弹窗关闭处理器) { document.removeEventListener('click', window._弹窗关闭处理器); window._弹窗关闭处理器 = null; }
+  setTimeout(function() { window._弹窗关闭处理器 = function(e) { if (!弹窗.contains(e.target)) { 弹窗.classList.remove('可见'); document.removeEventListener('click', window._弹窗关闭处理器); window._弹窗关闭处理器 = null; } }; document.addEventListener('click', window._弹窗关闭处理器); }, 50);
+}
+</script>
+<script id="js-提示">
+function 显示提示(消息, 类型, 时长) {
+  类型 = 类型 || '信息'; 时长 = 时长 || 3000;
+  var 容器 = document.getElementById('提示容器'); if (!容器) { 容器 = document.createElement('div'); 容器.id = '提示容器'; 容器.className = '提示容器'; document.body.appendChild(容器); }
+  var el = document.createElement('div'); el.className = '提示 ' + 类型; el.textContent = 消息;
+  var close = document.createElement('span'); close.textContent = '×'; close.style.cssText = 'margin-left:auto;cursor:pointer;font-size:18px;opacity:0.7;';
+  close.onclick = function() { el.classList.add('消失'); setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 300); };
+  el.appendChild(close); 容器.appendChild(el);
+  requestAnimationFrame(function() { el.classList.add('显示'); });
+  setTimeout(function() { el.classList.add('消失'); setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 300); }, 时长);
+}
+// 行内「删除」按钮入口：二次确认后提示（演示环境不落库）。
+function 确认删除(节编号, 行数据) {
+  if (!confirm('确定删除该记录？删除后不可恢复。')) return;
+  显示提示('已删除（演示环境，不落库）', '成功', 2200);
+}
+</script>
+<script id="js-单元格截断">
+(function(){
+  var cells = document.querySelectorAll('.列表单元格:not(.操作列)');
+  for (var i = 0; i < cells.length; i++) {
+    var td = cells[i];
+    if (td.children.length > 0) continue;
+    var text = td.textContent || td.innerText || '';
+    td.innerHTML = '<span class="cell-clamp">' + text + '</span>';
+    td.setAttribute('title', text);
+  }
+})();
+</script>
+<script id="js-图片放大">
+function 放大图片(el) { var lb = document.getElementById('图片灯箱'); var img = document.getElementById('灯箱图片'); if (lb && img) { img.src = el.src; lb.classList.add('可见'); } }
+</script>
+<script id="js-泳道收纳">
+// 收纳卡居中浮层：打开/关闭/ESC。居中形态为泳道图专属例外，非半屏抽屉。
+(function () {
+  function 打开泳道浮层(cardId) {
+    var tpl = document.getElementById('泳道浮层体_' + cardId);
+    var card = document.querySelector('[data-card="' + cardId + '"]');
+    var mask = document.getElementById('泳道浮层遮罩');
+    if (!tpl || !card || !mask) return;
+    document.getElementById('泳道浮层内容').innerHTML = tpl.innerHTML;
+    document.getElementById('泳道浮层标题').textContent = card.getAttribute('data-card-label') || '';
+    mask.style.display = 'flex';
+  }
+  function 关闭泳道浮层() {
+    var mask = document.getElementById('泳道浮层遮罩');
+    if (mask) mask.style.display = 'none';
+  }
+  window.打开泳道浮层 = 打开泳道浮层;
+  window.关闭泳道浮层 = 关闭泳道浮层;
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') 关闭泳道浮层();
+  });
+})();
+</script>
+<style id="css-坑位方块与居中弹窗">
+#表单弹窗面板.drawer { width: 640px; }
+.编辑卡片区 > .field-card { flex-shrink: 0; overflow: visible; }
+.版式舞台壳 { background: #f5f5f7; border: 1px solid #dbe3ec; border-radius: 10px; padding: 12px; }
+.版式头图示意 { background: linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 100%); border: 1px dashed #cbd5e1; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #475569; }
+.坑位网格 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.坑位方块 { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 11px 12px; cursor: pointer; transition: all .16s ease; display: flex; flex-direction: column; justify-content: space-between; min-height: 108px; position: relative; }
+.坑位方块:hover { border-color: #2563eb; box-shadow: 0 4px 14px rgba(37, 99, 235, .12); transform: translateY(-1px); }
+.坑位方块.通栏巨幅 { grid-column: 1 / -1; min-height: 152px; }
+.坑位方块.通栏大横 { grid-column: 1 / -1; min-height: 96px; }
+.坑位方块.通栏主推 { grid-column: 1 / -1; min-height: 90px; }
+.坑位方块.待配置 { background: #fafcff; border-style: dashed; border-color: #94a3b8; }
+.坑位方块.待配置:hover { border-color: #2563eb; background: #eff6ff; }
+.坑位方块-顶 { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.坑位序号标 { font-size: 12px; font-weight: 700; color: #0f172a; display: inline-flex; align-items: center; gap: 5px; }
+.坑位序号圆 { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #1e40af; color: #fff; font-size: 11px; font-weight: 700; }
+.坑位方块.待配置 .坑位序号圆 { background: #64748b; }
+.坑位尺寸标 { font-family: Consolas, monospace; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+.坑位状态标 { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; }
+.坑位状态标.已配 { background: #ecfdf3; color: #027a48; border: 1px solid #a6f4c5; }
+.坑位状态标.未配 { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.坑位方块-中 { margin: 8px 0 6px; }
+.坑位活动名 { font-size: 13.5px; font-weight: 700; color: #1e293b; line-height: 1.4; }
+.坑位空提示 { font-size: 12.5px; font-weight: 600; color: #64748b; text-align: center; padding: 12px 0 6px; }
+.坑位方块-底 { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: #64748b; border-top: 1px dashed #eef2f6; padding-top: 6px; }
+.坑位跳转标 { display: inline-block; padding: 1px 7px; border-radius: 4px; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 500; max-width: 75%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.坑位编辑字 { color: #2563eb; font-weight: 600; font-size: 11.5px; white-space: nowrap; }
+
+/* 居中活动坑位编辑弹窗（块级流不挤压卡片 + 单行三列工整对齐 + 5种跳转动态显隐） */
+.坑位居中遮罩 { position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, .48); display: none; align-items: center; justify-content: center; padding: 20px; }
+.坑位居中遮罩.显示 { display: flex; }
+.坑位居中弹窗 { width: 580px; max-width: 94vw; max-height: 90vh; background: #f8fafc; border-radius: 12px; box-shadow: 0 20px 56px rgba(15, 23, 42, .28); border: 1px solid #cbd5e1; display: flex; flex-direction: column; overflow: hidden; }
+.坑位弹窗头 { padding: 14px 20px; background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.坑位弹窗标题 { font-size: 16px; font-weight: 700; color: #0f172a; }
+.坑位弹窗体 { padding: 16px 20px; overflow-y: auto; flex: 1 1 auto; display: block; }
+.坑位居中弹窗 .field-card { margin-bottom: 14px; overflow: visible; flex-shrink: 0; }
+.坑位居中弹窗 .field-card:last-child { margin-bottom: 0; }
+.坑位居中弹窗 .field-card-header { border-radius: 10px 10px 0 0; }
+.坑位表单行 { display: grid; grid-template-columns: 106px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid #f1f5f9; }
+.坑位表单行:last-child { border-bottom: none; }
+.坑位联动区 { border-top: 1px dashed #e2e8f0; margin-top: 2px; padding-top: 2px; }
+.坑位控件槽 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.坑位输入 { flex: 1; min-width: 0; width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; color: #1e293b; background: #ffffff; font-family: inherit; }
+.坑位输入:focus, .坑位下拉:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, .14); }
+.坑位下拉 { flex: 1; max-width: 240px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; color: #1e293b; background: #ffffff; cursor: pointer; }
+.坑位元信息 { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.坑位弹窗脚 { padding: 12px 20px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+.清空坑位按钮 { padding: 6px 12px; border: 1px solid #fca5a5; border-radius: 6px; background: #fff; color: #dc2626; font-size: 12.5px; cursor: pointer; }
+.清空坑位按钮:hover { background: #fef2f2; }
+</style>
+
+<div id="坑位居中遮罩" class="坑位居中遮罩" onclick="关闭坑位居中弹窗()">
+  <div class="坑位居中弹窗" onclick="event.stopPropagation()">
+    <div class="坑位弹窗头">
+      <span class="坑位弹窗标题" id="坑位弹窗标题">编辑活动坑位</span>
+      <button class="btn-close" onclick="关闭坑位居中弹窗()">×</button>
+    </div>
+    <div class="坑位弹窗体">
+      <div id="坑位弹窗提示条" style="margin-bottom:14px;padding:9px 12px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;font-size:12px;line-height:1.7;color:#1e40af;"></div>
+
+      <div class="field-card">
+        <div class="field-card-header"><h4>坑位与活动图配置</h4></div>
+        <div class="field-card-body">
+          <div class="坑位表单行">
+            <span class="field-label">坑位位置</span>
+            <span class="坑位控件槽"><span id="slot_f_pos" class="field-readonly" style="color:#1e293b;font-weight:600;"></span></span>
+            <span class="坑位元信息"><span class="field-type-tag">只读锁定</span></span>
+          </div>
+          <div class="坑位表单行">
+            <span class="field-label">建议图片尺寸</span>
+            <span class="坑位控件槽"><span id="slot_f_size" class="field-readonly" style="color:#0f6b8f;font-weight:700;"></span></span>
+            <span class="坑位元信息"><span class="field-type-tag">动态提示</span></span>
+          </div>
+          <div class="坑位表单行">
+            <span class="field-label">活动备注名称</span>
+            <span class="坑位控件槽">
+              <input id="slot_f_name" class="坑位输入" placeholder="必填，后台识别与图裂兜底文案（如：每日签单集印章）">
+            </span>
+            <span class="坑位元信息">
+              <span class="field-type-tag">string</span>
+              <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('活动备注名称', event)">ⓘ</button>
+            </span>
+          </div>
+          <div class="坑位表单行">
+            <span class="field-label">活动配置图</span>
+            <span class="坑位控件槽">
+              <input id="slot_f_img" class="坑位输入" placeholder="上传纯图素材（如 act-card.png）">
+              <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;flex-shrink:0;white-space:nowrap;" onclick="填入示例素材()">从素材库选图</button>
+            </span>
+            <span class="坑位元信息">
+              <span class="field-type-tag">file</span>
+              <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('活动配置图', event)">ⓘ</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-card">
+        <div class="field-card-header"><h4>跳转配置（选哪个显示对应配置项）</h4></div>
+        <div class="field-card-body">
+          <div class="坑位表单行" style="border-bottom:none;">
+            <span class="field-label">跳转方式</span>
+            <span class="坑位控件槽">
+              <select id="slot_f_jump" class="坑位下拉" onchange="切换坑位跳转显隐(this.value)">
+                <option value="当前小程序路径">当前小程序路径</option>
+                <option value="口令">口令</option>
+                <option value="官方活动">官方活动</option>
+                <option value="外部小程序">外部小程序</option>
+                <option value="H5链接">H5链接</option>
+              </select>
+            </span>
+            <span class="坑位元信息">
+              <span class="field-type-tag">enum</span>
+              <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('跳转方式', event)">ⓘ</button>
+            </span>
+          </div>
+
+          <div id="box_slot_站内" class="坑位联动区">
+            <div class="坑位表单行">
+              <span class="field-label">站内页面路径</span>
+              <span class="坑位控件槽">
+                <select id="slot_f_station" class="坑位下拉">
+                  <option value="记一账">记一账</option>
+                  <option value="晒单活动">晒单活动</option>
+                  <option value="签单日历">签单日历</option>
+                  <option value="淘转链">淘转链</option>
+                  <option value="门店转链">门店转链</option>
+                  <option value="外卖转链">外卖转链</option>
+                  <option value="积分明细">积分明细</option>
+                  <option value="邀请好友">邀请好友</option>
+                </select>
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">enum</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('站内页面路径', event)">ⓘ</button>
+              </span>
+            </div>
+          </div>
+
+          <div id="box_slot_口令" class="坑位联动区" style="display:none;">
+            <div class="坑位表单行">
+              <span class="field-label">口令文本</span>
+              <span class="坑位控件槽">
+                <input id="slot_f_code" class="坑位输入" placeholder="请输入完整淘口令或饿了么口令文案">
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">string</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('口令文本', event)">ⓘ</button>
+              </span>
+            </div>
+            <div class="坑位表单行">
+              <span class="field-label">口令去向</span>
+              <span class="坑位控件槽">
+                <select id="slot_f_codeto" class="坑位下拉">
+                  <option value="饿了么">饿了么</option>
+                  <option value="淘宝">淘宝</option>
+                </select>
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">enum</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('口令去向', event)">ⓘ</button>
+              </span>
+            </div>
+          </div>
+
+          <div id="box_slot_官方" class="坑位联动区" style="display:none;">
+            <div class="坑位表单行">
+              <span class="field-label">平台类型</span>
+              <span class="坑位控件槽">
+                <select id="slot_f_offplat" class="坑位下拉">
+                  <option value="饿了么">饿了么</option>
+                  <option value="美团">美团</option>
+                </select>
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">enum</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('平台类型', event)">ⓘ</button>
+              </span>
+            </div>
+            <div class="坑位表单行">
+              <span class="field-label">活动ID</span>
+              <span class="坑位控件槽">
+                <input id="slot_f_offid" class="坑位输入" placeholder="请手动输入官方活动ID（如 10829401）">
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">string</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('活动ID', event)">ⓘ</button>
+              </span>
+            </div>
+            <div class="坑位表单行">
+              <span class="field-label">类型</span>
+              <span class="坑位控件槽">
+                <select id="slot_f_offtype" class="坑位下拉">
+                  <option value="淘宝弹窗">淘宝弹窗</option>
+                  <option value="饿了么弹窗">饿了么弹窗</option>
+                  <option value="外部小程序">外部小程序</option>
+                </select>
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">enum</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('类型', event)">ⓘ</button>
+              </span>
+            </div>
+          </div>
+
+          <div id="box_slot_外部" class="坑位联动区" style="display:none;">
+            <div class="坑位表单行">
+              <span class="field-label">小程序AppID</span>
+              <span class="坑位控件槽">
+                <input id="slot_f_appid" class="坑位输入" placeholder="请输入目标小程序 AppID（如 wx8888888888）">
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">string</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('小程序AppID', event)">ⓘ</button>
+              </span>
+            </div>
+            <div class="坑位表单行">
+              <span class="field-label">外部页面路径</span>
+              <span class="坑位控件槽">
+                <input id="slot_f_extpath" class="坑位输入" placeholder="请输入外部小程序页面路径（如 pages/invite/index）">
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">string</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('外部页面路径', event)">ⓘ</button>
+              </span>
+            </div>
+          </div>
+
+          <div id="box_slot_H5" class="坑位联动区" style="display:none;">
+            <div class="坑位表单行">
+              <span class="field-label">H5链接</span>
+              <span class="坑位控件槽">
+                <input id="slot_f_h5" class="坑位输入" placeholder="请输入完整 https:// 链接（如 https://m.jifen.example.com/act）">
+              </span>
+              <span class="坑位元信息">
+                <span class="field-type-tag">string</span>
+                <button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗('H5链接', event)">ⓘ</button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="坑位弹窗脚">
+      <button type="button" class="清空坑位按钮" onclick="清空当前坑位()">清空此坑位</button>
+      <span>
+        <button type="button" class="btn-secondary" style="margin-right:8px;" onclick="关闭坑位居中弹窗()">取消</button>
+        <button type="button" class="主按钮" onclick="保存当前坑位()">确定保存坑位</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script id="js-专题业务与坑位弹窗">
+// ── 1. 各专题预置的 1~N 坑位真实业务数据（覆盖全部 5 种跳转方式含官方活动）──
+window._预设专题坑位库 = {
+  "TP_1001": [
+    {slot:1, name:"每日签单集印章", img:"a-act1-grid.svg", jump:"当前小程序路径", station:"签单日历", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"饿了么弹窗"},
+    {slot:2, name:"饿了么官方大额红包", img:"a-act2-grid.svg", jump:"官方活动", station:"记一账", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"10829401", offtype:"饿了么弹窗"},
+    {slot:3, name:"晒单审核赢积分", img:"a-act3-grid.svg", jump:"当前小程序路径", station:"晒单活动", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"饿了么弹窗"},
+    {slot:4, name:"淘好物搜券返利", img:"a-act4-grid.svg", jump:"口令", station:"记一账", appid:"", extpath:"", h5:"", code:"88￥CZ0001 hAoWu1201￥/ 复制打开淘宝搜券返积分", codeto:"淘宝", offplat:"饿了么", offid:"", offtype:"淘宝弹窗"},
+    {slot:5, name:"美团神券节会场", img:"a-act5-grid.svg", jump:"官方活动", station:"记一账", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"美团", offid:"390218", offtype:"外部小程序"},
+    {slot:6, name:"积分商城精选场", img:"a-act6-grid.svg", jump:"H5链接", station:"记一账", appid:"", extpath:"", h5:"https://m.jifen.example.com/topic/year-end-mall", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"饿了么弹窗"}
+  ],
+  "TP_1002": [
+    {slot:1, name:"周末外卖免单抽选", img:"b-act1-wide.svg", jump:"官方活动", station:"记一账", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"20261201", offtype:"饿了么弹窗"},
+    {slot:2, name:"周末签单双倍章", img:"b-act2-grid.svg", jump:"当前小程序路径", station:"签单日历", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"饿了么弹窗"},
+    {slot:3, name:"淘宝周末百亿津贴", img:"b-act3-grid.svg", jump:"口令", station:"记一账", appid:"", extpath:"", h5:"", code:"67￥CZ3920 wkSubsidy￥/ 复制打开淘宝领周末津贴", codeto:"淘宝", offplat:"饿了么", offid:"", offtype:"淘宝弹窗"}
+  ],
+  "TP_1003": [
+    {slot:1, name:"新人首单立返500积分", img:"newbie-act1-hero.png", jump:"当前小程序路径", station:"记一账", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"饿了么弹窗"}
+  ],
+  "TP_1004": [
+    {slot:1, name:"跨年集章瓜分大奖", img:"yearend-act1-grid.png", jump:"当前小程序路径", station:"签单日历", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"饿了么弹窗"},
+    {slot:2, name:"美团跨年神券包", img:"yearend-act2-grid.png", jump:"官方活动", station:"记一账", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"美团", offid:"880912", offtype:"外部小程序"},
+    {slot:3, name:"", img:"", jump:"当前小程序路径", station:"晒单活动", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"饿了么弹窗"},
+    {slot:4, name:"", img:"", jump:"官方活动", station:"记一账", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"饿了么弹窗"}
+  ],
+  "TP_1005": [
+    {slot:1, name:"饿了么天天神券", img:"dual-act1-widetall.png", jump:"官方活动", station:"记一账", appid:"", extpath:"", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"660192", offtype:"饿了么弹窗"},
+    {slot:2, name:"邀好友同行攒分", img:"dual-act2-widetall.png", jump:"外部小程序", station:"记一账", appid:"wx8888888888", extpath:"pages/invite/index", h5:"", code:"", codeto:"饿了么", offplat:"饿了么", offid:"", offtype:"外部小程序"}
+  ]
+};
+
+// ── 2. 按模板数量 N 与坑位序号 1~N 返回版式落位名、CSS 类、精确像素规格 ──
+function 获取坑位版式元数据(n, idx) {
+  n = parseInt(n, 10) || 3;
+  if (n === 1) {
+    return {posName:"单核巨幅位", cls:"通栏巨幅", px:"702 × 780 px", desc:"单核巨幅图（占屏宽93.8%）", sample:"act-hero-702x780.png"};
+  }
+  if (n === 2) {
+    return {posName:(idx === 1 ? "上方通栏主推位" : "下方通栏主推位"), cls:"通栏大横", px:"702 × 380 px", desc:"双主推大横图", sample:"act-widetall-702x380.png"};
+  }
+  if (n === 3) {
+    if (idx === 1) return {posName:"顶置通栏主推位", cls:"通栏主推", px:"702 × 320 px", desc:"顶置主推横图", sample:"act-wide-702x320.png"};
+    return {posName:(idx === 2 ? "下方左列宫格位" : "下方右列宫格位"), cls:"双列方卡", px:"342 × 372 px", desc:"双列宫格图", sample:"act-grid-342x372.png"};
+  }
+  if (n === 4) {
+    var p4 = ["", "第一行 · 左上宫格位", "第一行 · 右上宫格位", "第二行 · 左下宫格位", "第二行 · 右下宫格位"];
+    return {posName:p4[idx] || ("宫格位 #" + idx), cls:"双列方卡", px:"342 × 372 px", desc:"2×2 双列宫格图", sample:"act-grid-342x372.png"};
+  }
+  if (n === 5) {
+    if (idx === 1) return {posName:"顶置通栏主推位", cls:"通栏主推", px:"702 × 320 px", desc:"顶置主推横图", sample:"act-wide-702x320.png"};
+    var p5 = ["", "", "第二行 · 左列宫格位", "第二行 · 右列宫格位", "第三行 · 左列宫格位", "第三行 · 右列宫格位"];
+    return {posName:p5[idx] || ("宫格位 #" + idx), cls:"双列方卡", px:"342 × 372 px", desc:"双列宫格图", sample:"act-grid-342x372.png"};
+  }
+  var p6 = ["", "第一行 · 左列位", "第一行 · 右列位", "第二行 · 左列位", "第二行 · 右列位", "第三行 · 左列位", "第三行 · 右列位"];
+  return {posName:p6[idx] || ("宫格位 #" + idx), cls:"双列方卡", px:"342 × 372 px", desc:"2×3 双列宫格图", sample:"act-grid-342x372.png"};
+}
+
+function 坑位是否已配齐(item) {
+  if (!item || !item.name || !item.img) return false;
+  if (item.jump === '外部小程序') return Boolean(item.appid && item.extpath);
+  if (item.jump === 'H5链接') return Boolean(item.h5);
+  if (item.jump === '口令') return Boolean(item.code && item.codeto);
+  if (item.jump === '官方活动') return Boolean(item.offplat && item.offid && item.offtype);
+  if (item.jump === '当前小程序路径') return Boolean(item.station);
+  return false;
+}
+
+function 生成跳转摘要(item) {
+  if (!item || !item.jump) return '未设置跳转';
+  if (item.jump === '当前小程序路径') return '站内：' + (item.station || '未选');
+  if (item.jump === '口令') return '口令·' + (item.codeto || '饿了么');
+  if (item.jump === '官方活动') return '官方·' + (item.offplat || '饿了么') + '（' + (item.offtype || '') + '）';
+  if (item.jump === '外部小程序') return '小程序：' + (item.appid || '未填');
+  if (item.jump === 'H5链接') return 'H5：' + (item.h5 ? item.h5.replace(/^https?:\/\//, '') : '未填');
+  return item.jump;
+}
+
+// ── 3. 4.1 抽屉表单字段注册（已移除活动规则文案与延伸底色）──
+window._表单字段按节=window._表单字段按节||{};
+window._表单字段按节["4.1"]=[
+  {名称:"专题ID",类型原文:"string",基础类型:"string",编辑性:"只读",新增可见:false,示例值:"TP_1001",数据来源:"首次保存时系统按 TP_1001 递增自动生成",逻辑:"全局唯一只读主键",用途:"标识专题并拼接站内调用路径",节编号:"4.1"},
+  {名称:"专题名称",类型原文:"string",基础类型:"string",示例值:"春日踏青省钱季",数据来源:"运营人员必填（2~20字）",逻辑:"列表核心识别名，兼作小程序分享标题与导航兜底文案",用途:"区分不同运营档期或主题会场",节编号:"4.1"},
+  {名称:"活动数量",类型原文:"enum（1~6个活动模板）",基础类型:"enum",枚举值:"1个活动（单核巨幅卡）、2个活动（上下双横卡）、3个活动（1主推+2双列）、4个活动（2×2四宫格）、5个活动（1主推+2×2四宫格）、6个活动（2×3六宫格）",示例值:"3个活动（1主推+2双列）",联动:"切换活动数量联动方块_41(this.value)",数据来源:"运营人员必选",逻辑:"选定 N 后下方活动坑位方块区实时按 C 端真版式排布 1~N 个小方块；调大补空方块并置回关闭，调小二次确认裁剪",用途:"锁定专题版式与下方可视化坑位方块",节编号:"4.1"},
+  {名称:"专题底图",类型原文:"file",基础类型:"file",示例值:"bg-topic-750x520.png",数据来源:"运营上传或从共享素材库选图（必填）",逻辑:"建议尺寸 750×520px，顶部预留胶囊安全区",用途:"C 端二级专题页顶部通铺主视觉",节编号:"4.1"},
+  {名称:"状态",类型原文:"enum（启用、关闭）",基础类型:"enum",枚举值:"启用、关闭",示例值:"关闭",联动:"校验专题状态切换_41(this.value)",数据来源:"运营人员切换，新建默认关闭",逻辑:"下方 1~N 方块未全部配齐时禁止设为启用；已关闭专题被旧链接访问展示活动已结束兜底态",用途:"控制专题页上下线生命周期",节编号:"4.1"},
+  {名称:"配置完成度",类型原文:"string",基础类型:"string",编辑性:"只读",新增可见:false,示例值:"0/3 待完善",数据来源:"系统实时统计下方 1~N 个版式方块的配齐状态",逻辑:"点击居中弹窗保存坑位后实时更新；仅 N/N 已配齐允许启用",用途:"直观识别未配完专题并防呆校验",节编号:"4.1"},
+  {名称:"站内调用路径",类型原文:"string",基础类型:"string",编辑性:"只读",新增可见:false,示例值:"pages/topic/index?id=TP_1001",数据来源:"系统按 pages/topic/index?id=专题ID 自动生成",逻辑:"只读可复制；启用后同步供《首页配置改造》金刚区/Banner/弹窗关联调用",用途:"站内跳转与分享路径",节编号:"4.1"},
+  {名称:"更新时间",类型原文:"date",基础类型:"date",编辑性:"只读",新增可见:false,示例值:"2026-12-01 14:20",数据来源:"系统自动记录最近保存时间",逻辑:"yyyy-MM-dd HH:mm，仅列表与编辑抽屉显示",用途:"追溯最近修改时间",节编号:"4.1"},
+  {名称:"活动坑位矩阵",类型原文:"组合字段（1~6联动方块）",基础类型:"string",编辑性:"只读",示例值:"点击下方版式方块配置",数据来源:"下方联动方块区点击居中弹窗维护",逻辑:"所见即所得映射 C 端 1~6 模板网格，免填排序号",用途:"承载当前专题全部活动图片与跳转配置",节编号:"4.1"}
+];
+window._新增字段分组=window._新增字段分组||{};
+window._新增字段分组["4.1"]=[
+  {组名:"基础与模板配置",字段:["专题ID","专题名称","活动数量","专题底图","状态"]},
+  {组名:"调用与维护信息",字段:["配置完成度","站内调用路径","更新时间"]},
+  {组名:"活动坑位配置（按模板联动排布 · 点击任一方块居中弹窗编辑）",id:"grp_活动方块区",字段:["活动坑位矩阵"]}
+];
+
+window._新增控制逻辑=window._新增控制逻辑||{};
+window._新增控制逻辑["4.1"]='<div style="margin-bottom:4px;padding:10px 14px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;font-size:12px;line-height:1.8;color:#92400e;"><strong>ⓘ 单页配置与防呆规则</strong><br>&bull; <strong>真版式联动方块</strong>：切换「活动数量（1~6）」时，抽屉下方自动按 C 端真实栅格画出对应小方块，<strong>点哪个方块就改哪个位置</strong>（免填排序号，切图尺寸自动锁定）<br>&bull; <strong>未配齐禁启用</strong>：下方方块全部达到「已配齐」前，状态不允许切换为「启用」</div>';
+
+function _读取抽屉行映射() {
+  var body = document.getElementById('表单弹窗正文');
+  if (!body) return {};
+  var rows = body.querySelectorAll('.field-row');
+  var map = {};
+  for (var i = 0; i < rows.length; i++) {
+    var lbl = rows[i].querySelector('.field-label');
+    if (lbl) map[lbl.textContent.trim()] = rows[i];
+  }
+  return map;
+}
+
+window._当前抽屉会话 = { topicId: null, tpl: '3个活动（1主推+2双列）', count: 3, slots: [], editingSlotIdx: 1 };
+
+function _空白坑位对象(idx) {
+  return {
+    slot: idx, name: '', img: '', jump: '当前小程序路径', station: '签单日历',
+    appid: '', extpath: '', h5: '', code: '', codeto: '饿了么',
+    offplat: '饿了么', offid: '', offtype: '饿了么弹窗'
+  };
+}
+
+function _克隆坑位数组(arr, targetCount) {
+  var out = [];
+  for (var i = 1; i <= targetCount; i++) {
+    var hit = null;
+    if (arr) {
+      for (var j = 0; j < arr.length; j++) {
+        if (arr[j].slot === i) { hit = arr[j]; break; }
+      }
+    }
+    if (hit) {
+      out.push({
+        slot: i, name: hit.name || '', img: hit.img || '',
+        jump: hit.jump || '当前小程序路径', station: hit.station || '签单日历',
+        appid: hit.appid || '', extpath: hit.extpath || '',
+        h5: hit.h5 || '', code: hit.code || '', codeto: hit.codeto || '饿了么',
+        offplat: hit.offplat || '饿了么', offid: hit.offid || '', offtype: hit.offtype || '饿了么弹窗'
+      });
+    } else {
+      out.push(_空白坑位对象(i));
+    }
+  }
+  return out;
+}
+
+function _统计当前配齐情况() {
+  var st = window._当前抽屉会话;
+  var done = 0;
+  for (var i = 0; i < st.count; i++) {
+    if (坑位是否已配齐(st.slots[i])) done++;
+  }
+  return {done: done, total: st.count, allOk: (done === st.count && st.count > 0), text: done + '/' + st.count + (done === st.count ? ' 已配齐' : ' 待完善')};
+}
+
+function 渲染抽屉内版式方块区() {
+  var card = document.getElementById('grp_活动方块区');
+  if (!card) return;
+  var st = window._当前抽屉会话;
+  var stat = _统计当前配齐情况();
+  var map = _读取抽屉行映射();
+
+  if (map['配置完成度']) {
+    var sp = map['配置完成度'].querySelector('.field-readonly');
+    if (sp) {
+      sp.textContent = stat.text;
+      sp.style.color = stat.allOk ? '#027a48' : '#b45309';
+      sp.style.fontWeight = '700';
+    }
+  }
+
+  var hdr = card.querySelector('.field-card-header');
+  if (hdr) {
+    var badgeCls = stat.allOk ? '已配' : '未配';
+    hdr.innerHTML = '<h4>活动坑位配置（点击小方块居中弹窗编辑）</h4><span class="坑位状态标 ' + badgeCls + '">' + stat.text + '</span>';
+  }
+
+  var cbody = card.querySelector('.field-card-body');
+  if (!cbody) return;
+  cbody.innerHTML = '';
+
+  var stage = document.createElement('section');
+  stage.className = '版式舞台壳';
+
+  var banner = document.createElement('header');
+  banner.className = '版式头图示意';
+  banner.innerHTML = '<span>🖼️ 专题底图头区（750×520px）</span><span>当前模板：<strong>' + st.tpl + '</strong></span>';
+  stage.appendChild(banner);
+
+  var grid = document.createElement('section');
+  grid.className = '坑位网格';
+
+  for (var i = 1; i <= st.count; i++) {
+    var item = st.slots[i - 1] || _空白坑位对象(i);
+    var meta = 获取坑位版式元数据(st.count, i);
+    var ok = 坑位是否已配齐(item);
+    var cell = document.createElement('article');
+    cell.className = '坑位方块 ' + meta.cls + (ok ? '' : ' 待配置');
+    cell.setAttribute('onclick', '打开坑位居中弹窗(' + i + ')');
+
+    var topBar = '<span class="坑位序号标"><span class="坑位序号圆">' + i + '</span>' + meta.posName + '</span>'
+               + '<span><span class="坑位尺寸标">' + meta.px + '</span> <span class="坑位状态标 ' + (ok ? '已配' : '未配') + '">' + (ok ? '已配齐' : '待配置') + '</span></span>';
+    var topEl = document.createElement('header');
+    topEl.className = '坑位方块-顶';
+    topEl.innerHTML = topBar;
+    cell.appendChild(topEl);
+
+    var midEl = document.createElement('section');
+    midEl.className = '坑位方块-中';
+    if (ok) {
+      midEl.innerHTML = '<strong class="坑位活动名">' + item.name + '</strong>';
+    } else {
+      midEl.innerHTML = '<p class="坑位空提示" style="margin:0;">＋ 点击配置活动图与跳转方式</p>';
+    }
+    cell.appendChild(midEl);
+
+    var botEl = document.createElement('footer');
+    botEl.className = '坑位方块-底';
+    if (ok) {
+      botEl.innerHTML = '<span class="坑位跳转标">' + 生成跳转摘要(item) + ' ｜ ' + item.img + '</span><span class="坑位编辑字">编辑 ✎</span>';
+    } else {
+      botEl.innerHTML = '<span>要求尺寸：' + meta.px + '</span><span class="坑位编辑字">去配置 ▸</span>';
+    }
+    cell.appendChild(botEl);
+    grid.appendChild(cell);
+  }
+
+  stage.appendChild(grid);
+  cbody.appendChild(stage);
+}
+
+(function(){
+  var _origOpen = window.打开表单弹窗;
+  window.打开表单弹窗 = function(节编号, 模式, 行数据) {
+    window._最后打开行数据 = 行数据 || null;
+    window._最后打开模式 = 模式 || '新增';
+    if (_origOpen) _origOpen(节编号, 模式, 行数据);
+  };
+})();
+
+window._弹窗初始化=window._弹窗初始化||{};
+window._弹窗初始化["4.1"]=function(){
+  var row = window._最后打开行数据;
+  var mode = window._最后打开模式 || '新增';
+  var map = _读取抽屉行映射();
+
+  if (mode === '新增') {
+    var cards = document.querySelectorAll('#表单弹窗正文 .field-card');
+    for (var c = 0; c < cards.length; c++) {
+      var h4 = cards[c].querySelector('.field-card-header h4');
+      if (h4 && h4.textContent.indexOf('调用与维护信息') >= 0) {
+        cards[c].style.display = 'none';
+      }
+    }
+  }
+
+  var cntSel = map['活动数量'] && map['活动数量'].querySelector('select.field-select');
+  var tplVal = cntSel ? cntSel.value : '3个活动（1主推+2双列）';
+  var n = parseInt(tplVal, 10) || 3;
+  var tid = (mode === '编辑' && row && row.专题ID) ? row.专题ID : null;
+  var preset = tid ? (window._预设专题坑位库[tid] || []) : [];
+
+  window._当前抽屉会话 = {
+    topicId: tid,
+    tpl: tplVal,
+    count: n,
+    slots: _克隆坑位数组(preset, n),
+    editingSlotIdx: 1
+  };
+
+  渲染抽屉内版式方块区();
+};
+
+function 切换活动数量联动方块_41(newTpl) {
+  var st = window._当前抽屉会话;
+  var newN = parseInt(newTpl, 10) || 1;
+  var oldN = st.count || 1;
+  if (newN === oldN) return;
+
+  if (newN < oldN) {
+    var hasConfiguredTail = false;
+    for (var i = newN; i < oldN; i++) {
+      if (st.slots[i] && (st.slots[i].name || st.slots[i].img)) { hasConfiguredTail = true; break; }
+    }
+    if (hasConfiguredTail && !confirm('活动数量由 ' + oldN + ' 调小为 ' + newN + ' 后，末尾 #' + (newN + 1) + (oldN > newN + 1 ? '~#' + oldN : '') + ' 方块已填写的活动配置将被裁剪移除，是否确认切换？')) {
+      var map = _读取抽屉行映射();
+      var sel = map['活动数量'] && map['活动数量'].querySelector('select.field-select');
+      if (sel) sel.value = st.tpl;
+      return;
+    }
+    st.slots = st.slots.slice(0, newN);
+  } else {
+    for (var k = oldN + 1; k <= newN; k++) {
+      st.slots.push(_空白坑位对象(k));
+    }
+    var map2 = _读取抽屉行映射();
+    var stSel = map2['状态'] && map2['状态'].querySelector('select.field-select');
+    if (stSel && stSel.value === '启用') {
+      stSel.value = '关闭';
+      显示提示('已扩展至 ' + newN + ' 个活动方块：新增末尾空白方块待配置，专题状态已自动置回「关闭」', '信息', 3200);
+    }
+  }
+  st.tpl = newTpl;
+  st.count = newN;
+  渲染抽屉内版式方块区();
+}
+
+function 校验专题状态切换_41(val) {
+  if (val !== '启用') return;
+  var stat = _统计当前配齐情况();
+  if (!stat.allOk) {
+    显示提示('防呆拦截：下方活动方块尚未全部配齐（当前 ' + stat.text + '），请先点击虚线方块配齐活动后再设为「启用」', '信息', 3600);
+    var map = _读取抽屉行映射();
+    var stSel = map['状态'] && map['状态'].querySelector('select.field-select');
+    if (stSel) stSel.value = '关闭';
+  }
+}
+
+// ── 4. 居中活动坑位编辑弹窗：5种跳转方式动态显隐（到哪个显示哪个） ──
+function 切换坑位跳转显隐(val) {
+  var boxes = {
+    '当前小程序路径': 'box_slot_站内',
+    '口令': 'box_slot_口令',
+    '官方活动': 'box_slot_官方',
+    '外部小程序': 'box_slot_外部',
+    'H5链接': 'box_slot_H5'
+  };
+  for (var k in boxes) {
+    var el = document.getElementById(boxes[k]);
+    if (el) el.style.display = (k === val) ? 'block' : 'none';
+  }
+}
+
+function 打开坑位居中弹窗(slotIdx) {
+  var st = window._当前抽屉会话;
+  st.editingSlotIdx = slotIdx;
+  var item = st.slots[slotIdx - 1] || _空白坑位对象(slotIdx);
+  var meta = 获取坑位版式元数据(st.count, slotIdx);
+
+  document.getElementById('坑位弹窗标题').textContent = '编辑活动坑位 · #' + slotIdx + ' ' + meta.posName;
+  document.getElementById('坑位弹窗提示条').innerHTML = '当前模板：<strong>' + st.tpl + '</strong> ｜ 锁定切图规格：<strong>' + meta.px + '（' + meta.desc + '）</strong> — 纯图热区，C 端不在图外叠加固定文字。';
+  document.getElementById('slot_f_pos').textContent = '#' + slotIdx + ' ' + meta.posName + '（与 C 端版式 1:1 对应）';
+  document.getElementById('slot_f_size').textContent = meta.px + '（' + meta.desc + '）';
+  document.getElementById('slot_f_name').value = item.name || '';
+  document.getElementById('slot_f_img').value = item.img || '';
+  document.getElementById('slot_f_jump').value = item.jump || '当前小程序路径';
+  document.getElementById('slot_f_appid').value = item.appid || '';
+  document.getElementById('slot_f_extpath').value = item.extpath || '';
+  document.getElementById('slot_f_h5').value = item.h5 || '';
+  document.getElementById('slot_f_code').value = item.code || '';
+  document.getElementById('slot_f_codeto').value = item.codeto || '饿了么';
+  document.getElementById('slot_f_offplat').value = item.offplat || '饿了么';
+  document.getElementById('slot_f_offid').value = item.offid || '';
+  document.getElementById('slot_f_offtype').value = item.offtype || '饿了么弹窗';
+  document.getElementById('slot_f_station').value = item.station || '签单日历';
+
+  切换坑位跳转显隐(document.getElementById('slot_f_jump').value);
+  document.getElementById('坑位居中遮罩').classList.add('显示');
+}
+
+function 关闭坑位居中弹窗() {
+  var mask = document.getElementById('坑位居中遮罩');
+  if (mask) mask.classList.remove('显示');
+}
+
+function 填入示例素材() {
+  var st = window._当前抽屉会话;
+  var meta = 获取坑位版式元数据(st.count, st.editingSlotIdx);
+  var imgInp = document.getElementById('slot_f_img');
+  var nameInp = document.getElementById('slot_f_name');
+  if (imgInp) imgInp.value = 'slot' + st.editingSlotIdx + '-' + meta.sample;
+  if (nameInp && !nameInp.value.trim()) nameInp.value = '精选积分活动 #' + st.editingSlotIdx;
+  显示提示('已从共享素材库载入 ' + meta.px + ' 标准尺寸图片', '信息', 1800);
+}
+
+function 保存当前坑位() {
+  var st = window._当前抽屉会话;
+  var idx = st.editingSlotIdx;
+  var nameVal = document.getElementById('slot_f_name').value.trim();
+  var imgVal = document.getElementById('slot_f_img').value.trim();
+  var jumpVal = document.getElementById('slot_f_jump').value;
+  var appidVal = document.getElementById('slot_f_appid').value.trim();
+  var extVal = document.getElementById('slot_f_extpath').value.trim();
+  var h5Val = document.getElementById('slot_f_h5').value.trim();
+  var codeVal = document.getElementById('slot_f_code').value.trim();
+  var codetoVal = document.getElementById('slot_f_codeto').value;
+  var offplatVal = document.getElementById('slot_f_offplat').value;
+  var offidVal = document.getElementById('slot_f_offid').value.trim();
+  var offtypeVal = document.getElementById('slot_f_offtype').value;
+  var stationVal = document.getElementById('slot_f_station').value;
+
+  if (!nameVal) { 显示提示('请填写「活动备注名称」（用于后台识别与异常兜底）', '信息', 2600); return; }
+  if (!imgVal) { 显示提示('请上传或从素材库选择「活动配置图」', '信息', 2600); return; }
+  if (jumpVal === '官方活动' && !offidVal) { 显示提示('跳转方式=官方活动时，请手动输入「活动ID」', '信息', 2800); return; }
+  if (jumpVal === '外部小程序' && (!appidVal || !extVal)) { 显示提示('跳转方式=外部小程序时，请填妥 AppID 与外部页面路径', '信息', 2800); return; }
+  if (jumpVal === 'H5链接' && (!h5Val || h5Val.indexOf('https://') !== 0)) { 显示提示('跳转方式=H5链接时，请填写以 https:// 开头的有效链接', '信息', 2800); return; }
+  if (jumpVal === '口令' && !codeVal) { 显示提示('跳转方式=口令时，请填写口令文本', '信息', 2800); return; }
+
+  st.slots[idx - 1] = {
+    slot: idx, name: nameVal, img: imgVal, jump: jumpVal,
+    appid: appidVal, extpath: extVal, h5: h5Val,
+    code: codeVal, codeto: codetoVal,
+    offplat: offplatVal, offid: offidVal, offtype: offtypeVal,
+    station: stationVal
+  };
+  if (st.topicId) window._预设专题坑位库[st.topicId] = _克隆坑位数组(st.slots, st.count);
+
+  关闭坑位居中弹窗();
+  渲染抽屉内版式方块区();
+  var stat = _统计当前配齐情况();
+  显示提示('已保存 #' + idx + ' 号坑位配置（当前进度：' + stat.text + '）', '成功', 2400);
+}
+
+function 清空当前坑位() {
+  var st = window._当前抽屉会话;
+  var idx = st.editingSlotIdx;
+  st.slots[idx - 1] = _空白坑位对象(idx);
+  var map = _读取抽屉行映射();
+  var stSel = map['状态'] && map['状态'].querySelector('select.field-select');
+  if (stSel && stSel.value === '启用') stSel.value = '关闭';
+  关闭坑位居中弹窗();
+  渲染抽屉内版式方块区();
+  显示提示('已重置 #' + idx + ' 号方块为待配置状态', '信息', 2200);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') 关闭坑位居中弹窗();
+});
+
+// ── 5. 列表筛选、快捷定位方块与启用态防误删 ──
+function 打开专题并定位方块(rowObj) {
+  打开表单弹窗('4.1', '编辑', rowObj);
+  setTimeout(function() {
+    var card = document.getElementById('grp_活动方块区');
+    if (card && card.scrollIntoView) card.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }, 120);
+}
+
+function 复制调用路径(p) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(p).catch(function(){});
+  }
+  显示提示('已复制站内调用路径：' + p, '成功', 2400);
+}
+
+function 筛选专题列表() {
+  var kw = ((document.getElementById('搜索_41') || {}).value || '').trim().toLowerCase();
+  var cnt = (document.getElementById('筛选_41_数量') || {}).value || '';
+  var st = (document.getElementById('筛选_41_状态') || {}).value || '';
+  var rows = document.querySelectorAll('tr[data-topic-row="1"]');
+  var shown = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var mKw = !kw || r.getAttribute('data-name').toLowerCase().indexOf(kw) >= 0 || r.getAttribute('data-id').toLowerCase().indexOf(kw) >= 0;
+    var mCnt = !cnt || r.getAttribute('data-cnt') === cnt;
+    var mSt = !st || r.getAttribute('data-status') === st;
+    var ok = mKw && mCnt && mSt;
+    r.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  }
+  var foot = document.getElementById('脚注_41');
+  if (foot) foot.textContent = '共 ' + shown + ' 条记录';
+}
+
+(function(){
+  var _origDel = window.确认删除;
+  window.确认删除 = function(节编号, 行数据) {
+    if (节编号 === '4.1' && 行数据 && 行数据.状态 === '启用') {
+      显示提示('防呆拦截：专题「' + 行数据.专题名称 + '」处于启用状态，不可直接删除！请先点击「编辑」将状态切换为「关闭」。', '信息', 3500);
+      return;
+    }
+    if (_origDel) _origDel(节编号, 行数据);
+  };
+})();
+
+(window._字段总库||[]).push(
+{名称:"专题ID",类型原文:"string",基础类型:"string",编辑性:"只读",数据来源:"系统首次保存按 TP_1001 格式自动生成",逻辑:"全局唯一不可修改",用途:"标识专题页并拼接站内调用路径",节编号:"4.1"},
+{名称:"专题名称",类型原文:"string",基础类型:"string",编辑性:"可编辑",数据来源:"运营人员必填（2~20字）",逻辑:"列表识别及小程序分享/导航兜底文案",用途:"区分不同运营档期或主题会场",节编号:"4.1"},
+{名称:"活动数量",类型原文:"enum（1~6个活动模板）",基础类型:"enum",枚举值:"1个活动（单核巨幅卡）、2个活动（上下双横卡）、3个活动（1主推+2双列）、4个活动（2×2四宫格）、5个活动（1主推+2×2四宫格）、6个活动（2×3六宫格）",编辑性:"可编辑",数据来源:"运营人员必选",逻辑:"切换后抽屉下方实时联动排布 C 端真版式 1~N 个小方块；调大补空方块并置回关闭，调小二次确认裁剪",用途:"控制专题版式与可视化活动坑位",节编号:"4.1"},
+{名称:"专题底图",类型原文:"file",基础类型:"file",编辑性:"可编辑",数据来源:"运营上传或素材库选择",逻辑:"建议尺寸 750×520px",用途:"C 端专题页顶部通铺主视觉",节编号:"4.1"},
+{名称:"活动坑位矩阵",类型原文:"组合字段（1~6联动方块）",基础类型:"string",编辑性:"可编辑",数据来源:"点击抽屉内版式小方块居中弹窗编辑",逻辑:"按模板 1:1 排布小方块，免填排序号，每个方块自动锁定切图尺寸",用途:"维护各坑位活动图与跳转方式",节编号:"4.1"},
+{名称:"配置完成度",类型原文:"string",基础类型:"string",编辑性:"只读",数据来源:"系统实时统计下方 1~N 个版式方块状态",逻辑:"格式为 已配齐数/总数，仅全部配齐允许启用",用途:"直观识别未配完专题并防呆校验",节编号:"4.1"},
+{名称:"站内调用路径",类型原文:"string",基础类型:"string",编辑性:"只读",数据来源:"系统按 pages/topic/index?id=专题ID 自动生成",逻辑:"只读可一键复制，启用后供《首页配置改造》关联调用",用途:"首页金刚区/Banner/弹窗跳转与分享路径",节编号:"4.1"},
+{名称:"状态",类型原文:"enum（启用、关闭）",基础类型:"enum",枚举值:"启用、关闭",编辑性:"可编辑",数据来源:"运营手动切换，默认关闭",逻辑:"未配齐全部方块禁设启用；关闭专题旧链接展示活动已结束兜底",用途:"控制专题上下线生命周期",节编号:"4.1"},
+{名称:"更新时间",类型原文:"date",基础类型:"date",编辑性:"只读",数据来源:"系统自动记录最近保存时间",逻辑:"yyyy-MM-dd HH:mm",用途:"追溯最近修改时间",节编号:"4.1"},
+{名称:"活动备注名称",类型原文:"string",基础类型:"string",编辑性:"可编辑",数据来源:"居中弹窗内运营必填",逻辑:"正常态 C 端纯图热区不叠字，仅后台方块识别与图裂降级兜底展示",用途:"后台识别与前端异常兜底",节编号:"4.1"},
+{名称:"活动配置图",类型原文:"file",基础类型:"file",编辑性:"可编辑",数据来源:"居中弹窗内按锁定尺寸上传或选素材",逻辑:"纯图热区卡片（含标题、利益点与按钮视觉）",用途:"C 端对应方块坑位展示图",节编号:"4.1"},
+{名称:"跳转方式",类型原文:"enum（当前小程序路径、口令、官方活动、外部小程序、H5链接）",基础类型:"enum",枚举值:"当前小程序路径、口令、官方活动、外部小程序、H5链接",编辑性:"可编辑",数据来源:"居中弹窗内运营必选",逻辑:"主控字段，选哪个仅动态展示下方对应的配置项",用途:"决定点击该活动图后的行为",节编号:"4.1"},
+{名称:"平台类型",类型原文:"enum（饿了么、美团）",基础类型:"enum",枚举值:"饿了么、美团",编辑性:"条件",数据来源:"运营下拉选择",逻辑:"仅跳转方式=官方活动时显示",用途:"指定官方活动所属平台",节编号:"4.1"},
+{名称:"活动ID",类型原文:"string",基础类型:"string",编辑性:"条件",数据来源:"运营手动输入",逻辑:"仅跳转方式=官方活动时显示",用途:"传入后端拉取官方活动转链",节编号:"4.1"},
+{名称:"类型",类型原文:"enum（淘宝弹窗、饿了么弹窗、外部小程序）",基础类型:"enum",枚举值:"淘宝弹窗、饿了么弹窗、外部小程序",编辑性:"条件",数据来源:"运营下拉选择",逻辑:"仅跳转方式=官方活动时显示",用途:"控制官方活动在 C 端的打开呈现形态",节编号:"4.1"},
+{名称:"小程序AppID",类型原文:"string",基础类型:"string",编辑性:"条件",数据来源:"运营填写",逻辑:"仅跳转方式=外部小程序时显示",用途:"拉起目标外部小程序",节编号:"4.1"},
+{名称:"外部页面路径",类型原文:"string",基础类型:"string",编辑性:"条件",数据来源:"运营填写",逻辑:"仅跳转方式=外部小程序时显示",用途:"目标外部小程序页面路径",节编号:"4.1"},
+{名称:"H5链接",类型原文:"string",基础类型:"string",编辑性:"条件",数据来源:"运营填写",逻辑:"仅跳转方式=H5链接时显示（https 校验）",用途:"小程序内 webview 打开网页",节编号:"4.1"},
+{名称:"口令文本",类型原文:"string",基础类型:"string",编辑性:"条件",数据来源:"运营填写",逻辑:"仅跳转方式=口令时显示",用途:"口令抽屉复制内容",节编号:"4.1"},
+{名称:"口令去向",类型原文:"enum（饿了么、淘宝）",基础类型:"enum",枚举值:"饿了么、淘宝",编辑性:"条件",数据来源:"运营选择",逻辑:"仅跳转方式=口令时显示，决定饿了么/淘宝抽屉样式",用途:"控制口令抽屉形态与引导",节编号:"4.1"},
+{名称:"站内页面路径",类型原文:"enum（站内路由表）",基础类型:"enum",枚举值:"记一账、晒单活动、签单日历、淘转链、门店转链、外卖转链、积分明细、邀请好友",编辑性:"条件",数据来源:"运营下拉选择站内路由",逻辑:"仅跳转方式=当前小程序路径时显示",用途:"跳转所选站内功能页",节编号:"4.1"}
+);
+</script>
+</body>
+</html>

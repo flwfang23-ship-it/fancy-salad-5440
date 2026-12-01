@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1201专题页 · C 端三栏交互稿（1~6 活动动态模板）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23141414'/><rect x='7' y='7' width='18' height='7' rx='2.5' fill='%23C97A42'/><rect x='7' y='16' width='8' height='9' rx='2.5' fill='white'/><rect x='17' y='16' width='8' height='9' rx='2.5' fill='white' opacity='.75'/></svg>">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   1. 工作台与 Cafeor 视觉基线 Tokens（严禁暖黄/米黄工作台底色）
+═══════════════════════════════════════════════════════════ */
+:root {
+  --ink: #141414;
+  --ink2: #6B6B6B;
+  --ink3: #A3A3A3;
+  --line: #F0F0F0;
+  --line2: #E7E7E7;
+  --soft: #FAFAFA;
+  --shell: #F3F3F4;
+
+  --p-canvas: #F5F5F7;
+  --p-surface: #FFFFFF;
+  --p-sub: #EFEFF2;
+  --p-ink: #1C1C1E;
+  --p-ink2: #636366;
+  --p-muted: #8E8E93;
+  --caramel: #C97A42;
+  --caramel-soft: #FBF1E9;
+  --sage: #5B8A68;
+  --sage-soft: #EAF3EC;
+  --grn: #17A05B;
+  --red: #D94832;
+
+  --sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "JetBrains Mono", "Liberation Mono", monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, select {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--caramel);
+  outline-offset: 2px;
+}
+
+body {
+  height: 100vh;
+  overflow: hidden;
+  background: var(--shell);
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   2. 三栏审阅骨架（唯一左栏 rail + 中栏清单 flowcol + 右栏舞台 stage）
+═══════════════════════════════════════════════════════════ */
+.app {
+  display: grid;
+  grid-template-columns: 236px 306px minmax(0, 1fr);
+  height: 100vh;
+}
+
+/* 第一栏：唯一导航 rail */
+.rail {
+  background: #FFFFFF;
+  border-right: 1px solid var(--line2);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.rail-h {
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.rail-h .k {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .2em;
+  color: var(--ink3);
+  font-weight: 700;
+}
+.rail-h .t {
+  margin-top: 8px;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.rail-h .s {
+  margin-top: 5px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ink3);
+}
+.mode-switch {
+  display: flex;
+  gap: 2px;
+  margin-top: 11px;
+  padding: 3px;
+  background: #F3F3F4;
+  border-radius: 7px;
+}
+.ms {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  color: #8A8A8A;
+  padding: 5.5px 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.ms.on {
+  background: #FFFFFF;
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+.rail-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 22px;
+  scrollbar-width: thin;
+}
+.rg {
+  margin-bottom: 4px;
+}
+.rg-h {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 8px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #444444;
+}
+.rg-h i {
+  width: 5px;
+  height: 5px;
+  background: #C9C9C9;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.rg-h em {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-style: normal;
+  color: var(--ink3);
+  font-weight: 400;
+}
+.ri, .rf-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #4A4A4A;
+}
+.ri:hover, .rf-row:hover {
+  background: #F6F6F7;
+}
+.ri.on, .rf-row.on {
+  background: #F0F0F2;
+  color: var(--ink);
+  font-weight: 700;
+}
+.ri .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #D5D5D5;
+  flex-shrink: 0;
+}
+.ri.on .dot {
+  background: var(--ink);
+}
+.ri .n, .rf-row .rf-n {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.38;
+}
+.ri .sub-em {
+  display: block;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 400;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.ri .ref, .rf-row .rf-id, .rf-row .rf-c {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: #B0B0B0;
+  flex-shrink: 0;
+}
+
+/* 第二栏：步骤 / 帧与抽屉清单 flowcol */
+.flowcol {
+  background: var(--soft);
+  border-right: 1px solid var(--line2);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.fc-h {
+  padding: 16px 16px 11px;
+  border-bottom: 1px solid var(--line);
+  background: #FFFFFF;
+}
+.fc-h .t {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .05em;
+}
+.fc-h .s {
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: var(--ink3);
+  line-height: 1.45;
+}
+.fc-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 12px 24px;
+  scrollbar-width: thin;
+}
+.sec-lbl {
+  margin: 14px 6px 7px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  color: var(--ink3);
+}
+.sec-lbl:first-child {
+  margin-top: 2px;
+}
+.step {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+  padding: 8px 9px;
+  border-radius: 8px;
+}
+.step:hover {
+  background: #F1F1F3;
+}
+.step.on {
+  background: #FFFFFF;
+  box-shadow: 0 0 0 1px var(--line2), 0 2px 6px rgba(0, 0, 0, .03);
+}
+.step .idx {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #BDBDBD;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: #6B6B6B;
+}
+.step.on .idx {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+.step.sheet-item .idx {
+  border-style: dashed;
+}
+.step-main {
+  min-width: 0;
+  flex: 1;
+}
+.step .t {
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.step .s {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--ink3);
+}
+.arrow {
+  margin: 0 0 0 19px;
+  height: 11px;
+  border-left: 1px dashed #DCDCDC;
+}
+.change-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 8.5px;
+  line-height: 1.5;
+  vertical-align: 1px;
+  font-weight: 700;
+}
+.change-tag.new {
+  background: #EAF6EF;
+  color: var(--grn);
+}
+.change-tag.modified {
+  background: #FFF1ED;
+  color: var(--red);
+}
+
+/* 第三栏：手机舞台 + 右侧说明面板 */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 16px 20px;
+  min-width: 0;
+  overflow: auto;
+}
+.stage-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.annot {
+  width: 392px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  color: #7A7A7A;
+}
+.annot .fl {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 600;
+}
+.annot .fl i {
+  width: 5px;
+  height: 5px;
+  background: var(--ink);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.annot .fl span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fsel {
+  background: #FFFFFF;
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 10.5px;
+  color: var(--ink);
+  max-width: 216px;
+  cursor: pointer;
+}
+
+/* 手机模拟器外壳 */
+.phone {
+  width: 392px;
+  height: min(820px, calc(100vh - 86px));
+  min-height: 640px;
+  background: var(--p-canvas);
+  border-radius: 44px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 18px 42px rgba(0, 0, 0, .11);
+  position: relative;
+}
+#screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   3. 手机内 · 专题二级页面（沉浸底图 + 大画幅纯图活动配置区）
+═══════════════════════════════════════════════════════════ */
+.mobile-page {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--topic-bg, #F5F5F7);
+  color: var(--p-ink);
+}
+
+/* 顶部悬浮系统状态栏 + 小程序沉浸导航栏 */
+.immersive-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  pointer-events: none;
+  transition: background .18s ease, backdrop-filter .18s ease;
+}
+.statusbar {
+  height: 38px;
+  padding: 13px 26px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--p-ink);
+}
+.status-icons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.status-icons i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--p-ink);
+  display: block;
+}
+.status-icons b {
+  width: 18px;
+  height: 9px;
+  border: 1.5px solid var(--p-ink);
+  border-radius: 3px;
+  display: block;
+  margin-left: 3px;
+  position: relative;
+}
+.status-icons b::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  background: var(--p-ink);
+  border-radius: 1px;
+}
+.mp-nav {
+  height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+.nav-back {
+  width: 34px;
+  height: 34px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: -5px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 22px;
+}
+.nav-back-pill {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0, 0, 0, .06);
+  display: grid;
+  place-items: center;
+  color: var(--p-ink);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+.rule-pill {
+  height: 28px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(0, 0, 0, .06);
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--p-ink2);
+  cursor: pointer;
+}
+.wx-capsule {
+  height: 28px;
+  padding: 0 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0, 0, 0, .08);
+  display: flex;
+  align-items: center;
+}
+.wx-capsule button {
+  height: 24px;
+  min-width: 32px;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  color: var(--p-ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.wx-capsule button + button {
+  border-left: 1px solid rgba(0, 0, 0, .09);
+  min-width: 28px;
+}
+
+/* 专题滚动画布 */
+.topic-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  position: relative;
+}
+.topic-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 第 1 层：后台可换「专题底图」区 */
+.topic-bg-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--topic-bg, #F5F5F7);
+}
+.topic-bg-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+/* 根据活动个数微调底图下方叠入锚点，使 1~6 个活动首屏重心都稳重饱满 */
+.topic-bg-wrap.count-1 { min-height: 232px; }
+.topic-bg-wrap.count-2 { min-height: 224px; }
+.topic-bg-wrap.count-3,
+.topic-bg-wrap.count-4,
+.topic-bg-wrap.count-5,
+.topic-bg-wrap.count-6 { min-height: 218px; }
+
+.bg-fallback {
+  padding: 90px 22px 46px;
+  background: linear-gradient(180deg, #E9ECEF 0%, var(--topic-bg, #F5F5F7) 100%);
+}
+.bg-fallback-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .8);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--p-ink2);
+}
+.bg-fallback h1 {
+  margin-top: 10px;
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--p-ink);
+}
+.bg-fallback p {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--p-ink2);
+}
+
+/* 第 2 层：大画幅「活动区配置图」容器（宽 368/392 = 93.8%，窄边距 12px） */
+.activity-zone {
+  position: relative;
+  z-index: 3;
+  margin-top: -54px;
+  padding: 0 12px 28px;
+  min-width: 0;
+}
+
+/* 6 套动态模板栅格系统 */
+.tpl-grid {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+/* F1: 1个活动 · 单核巨幅主卡 */
+.tpl-grid.tpl-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* F2: 2个活动 · 上下双主推大横卡 */
+.tpl-grid.tpl-2 {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+/* F3: 3个活动 · 1 通栏主推 + 2 双列宫格 */
+.tpl-grid.tpl-3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tpl-grid.tpl-3 .act-card:first-child {
+  grid-column: 1 / -1;
+}
+/* F4: 4个活动 · 2×2 对称双列四宫格 */
+.tpl-grid.tpl-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* F5: 5个活动 · 1 通栏主推 + 2×2 双列四宫格 */
+.tpl-grid.tpl-5 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tpl-grid.tpl-5 .act-card:first-child {
+  grid-column: 1 / -1;
+}
+/* F6: 6个活动 · 2×3 饱满双列六宫格 */
+.tpl-grid.tpl-6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 纯图热区卡片（不硬编码外部文字，整卡即配置图） */
+.act-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid rgba(0, 0, 0, .05);
+  border-radius: 18px;
+  background: var(--p-surface);
+  box-shadow: 0 4px 14px rgba(20, 24, 31, .04);
+  overflow: hidden;
+  padding: 0;
+  display: block;
+  cursor: pointer;
+  text-align: left;
+  transition: transform .14s cubic-bezier(.2, .8, .25, 1), box-shadow .14s ease;
+}
+.act-card.slot-s {
+  border-radius: 16px;
+}
+.act-card:hover {
+  box-shadow: 0 6px 18px rgba(20, 24, 31, .07);
+}
+.act-card:active {
+  transform: scale(.982);
+}
+.act-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+/* 异常态：单张活动图加载失败时的优雅占位（不破网格比例） */
+.act-fallback {
+  width: 100%;
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #FFFFFF;
+}
+.act-fallback.slot-l { min-height: 390px; }
+.act-fallback.slot-wt { min-height: 196px; }
+.act-fallback.slot-w { min-height: 166px; }
+.act-fallback.slot-s { min-height: 188px; }
+.act-fb-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--p-sub);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+.act-fb-body h3 {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--p-ink);
+}
+.act-fb-body p {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--p-muted);
+}
+.act-fb-cta {
+  margin-top: 14px;
+  align-self: flex-start;
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: var(--p-canvas);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--p-ink);
+}
+
+/* 标尺演示模式覆盖层（仅右侧开启「UI出图尺寸标尺」时浮现） */
+.spec-badge {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 5;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(20, 20, 20, .82);
+  backdrop-filter: blur(4px);
+  color: #FFFFFF;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  pointer-events: none;
+}
+.spec-badge.bg-spec {
+  right: 12px;
+  top: auto;
+  bottom: 62px;
+  background: rgba(20, 20, 20, .78);
+}
+
+/* 专题底部克制收尾留白 */
+.topic-foot {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--p-muted);
+  letter-spacing: .04em;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   4. 手机内底部抽屉（口令复制 / 跳转回执 / 专题规则）与 Toast
+═══════════════════════════════════════════════════════════ */
+#sheetRoot {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.sheet-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 22, .38);
+  pointer-events: auto;
+  animation: fadeIn .16s ease both;
+}
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82%;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 24px 24px 0 0;
+  padding: 10px 18px 24px;
+  pointer-events: auto;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .10);
+  animation: slideUp .22s cubic-bezier(.2, .8, .25, 1) both;
+}
+.sheet::-webkit-scrollbar {
+  display: none;
+}
+.sheet-bar {
+  width: 34px;
+  height: 4px;
+  border-radius: 4px;
+  background: #E2E2E6;
+  margin: 2px auto 14px;
+}
+.sheet-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sheet-hd h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--p-ink);
+}
+.sheet-x {
+  width: 30px;
+  height: 30px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -7px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sheet-x span {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--p-canvas);
+  color: var(--p-ink2);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.sheet-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.sheet-tag.eleme {
+  background: #EBF3FA;
+  color: #2B6CB0;
+}
+.sheet-tag.taobao {
+  background: #FBF1E9;
+  color: var(--caramel);
+}
+.sheet-tag.neutral {
+  background: var(--p-canvas);
+  color: var(--p-ink2);
+}
+.code-card {
+  margin-top: 14px;
+  padding: 15px 14px;
+  border-radius: 16px;
+  background: var(--p-canvas);
+  border: 1px solid rgba(0, 0, 0, .05);
+}
+.code-card code {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--p-ink);
+  word-break: break-all;
+}
+.sheet-desc {
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--p-ink2);
+}
+.meta-list {
+  margin-top: 14px;
+  border-radius: 15px;
+  background: var(--p-canvas);
+  padding: 4px 14px;
+}
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 11.5px;
+  border-bottom: 1px solid rgba(0, 0, 0, .05);
+}
+.meta-row:last-child {
+  border-bottom: 0;
+}
+.meta-row span {
+  color: var(--p-muted);
+  flex-shrink: 0;
+}
+.meta-row b {
+  font-weight: 700;
+  color: var(--p-ink);
+  text-align: right;
+  word-break: break-all;
+}
+.sheet-btn {
+  width: 100%;
+  height: 46px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--p-ink);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sheet-btn.eleme {
+  background: #2B6CB0;
+}
+.sheet-btn.taobao {
+  background: var(--caramel);
+}
+.rule-ol {
+  margin-top: 12px;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--p-ink2);
+}
+.rule-ol li + li {
+  margin-top: 6px;
+}
+
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translate(-50%, 8px);
+  background: rgba(28, 28, 30, .92);
+  color: #FFFFFF;
+  padding: 9px 15px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  z-index: 50;
+  white-space: nowrap;
+  max-width: 88%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   5. 第三栏右侧 · 改动记录与换图/异常状态演示面板（遵循 §4.6）
+═══════════════════════════════════════════════════════════ */
+.changelog {
+  width: 292px;
+  flex-shrink: 0;
+  background: var(--soft);
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: min(820px, calc(100vh - 86px));
+  margin-top: 36px;
+}
+.changelog-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line2);
+  background: #FFFFFF;
+}
+.changelog-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.changelog-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.changelog-top .change-tag {
+  margin-left: auto;
+}
+.changelog-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--ink3);
+  line-height: 1.4;
+}
+.changelog-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 15px 20px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--ink2);
+  scrollbar-width: thin;
+}
+
+/* §4.6 帧内换图与异常状态演示控件（仅在右侧评审面板，不污染手机画面） */
+.demo-box {
+  background: #FFFFFF;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  padding: 11px 12px;
+  margin-bottom: 14px;
+}
+.demo-box-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+.demo-box-h span {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--ink3);
+}
+.demo-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 9px;
+}
+.demo-pill {
+  border: 1px solid var(--line2);
+  background: var(--soft);
+  border-radius: 7px;
+  padding: 6px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer;
+  text-align: center;
+  transition: all .12s ease;
+}
+.demo-pill:hover {
+  background: #F0F0F2;
+}
+.demo-pill.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+.demo-hint {
+  margin-top: 8px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--ink3);
+}
+
+.cl-logic {
+  background: #F5F5F6;
+  border: 1px solid #EAEAEA;
+  border-radius: 9px;
+  padding: 10px 11px;
+  margin-bottom: 14px;
+}
+.cl-logic-h {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--ink3);
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.cl-logic-row {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin-top: 5px;
+}
+.cl-logic-row i {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 9.5px;
+  color: #B0B0B0;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.cl-sec-h {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--ink3);
+  font-weight: 700;
+  margin: 12px 0 8px;
+}
+.cl-item {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.cl-item .tag {
+  flex-shrink: 0;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.cl-item .tag.new { background: #E8F5E9; color: #2E7D32; }
+.cl-item .tag.mod { background: #FFF3E0; color: #E65100; }
+.cl-item .tag.note { background: #ECECEE; color: #555555; }
+
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes slideUp { from { opacity: .4; transform: translateY(28px); } }
+
+@media (max-width: 1220px) {
+  .changelog { display: none; }
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: 216px minmax(520px, 1fr); }
+  .flowcol { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 第一栏：唯一导航 rail（流程 / 页面 2 个 Tab） -->
+  <aside class="rail">
+    <div class="rail-h">
+      <div class="k">TOPIC · 1201</div>
+      <div class="t">1201专题页</div>
+      <div class="s">按后台所选活动数，自动匹配 1–6 套版式</div>
+      <div class="mode-switch">
+        <button class="ms on" data-mode="flow">流程</button>
+        <button class="ms" data-mode="page">页面</button>
+      </div>
+    </div>
+    <div class="rail-body" id="railBody"></div>
+  </aside>
+
+  <!-- 第二栏：被联动的清单 flowcol（步骤 / 帧 + 抽屉） -->
+  <section class="flowcol">
+    <div class="fc-h">
+      <div class="t" id="fcTitle"></div>
+      <div class="s" id="fcSub"></div>
+    </div>
+    <div class="fc-body" id="fcBody"></div>
+  </section>
+
+  <!-- 第三栏：唯一手机真画面 + 右侧说明与换图演示面板 -->
+  <main class="stage">
+    <div class="stage-main">
+      <div class="annot">
+        <div class="fl"><i></i><span id="stageLabel"></span></div>
+        <select class="fsel" id="frameSel" aria-label="直达任意帧"></select>
+      </div>
+      <div class="phone">
+        <div id="screen"></div>
+        <div id="sheetRoot"></div>
+        <div id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <aside class="changelog" aria-label="交互说明与改动记录">
+      <div class="changelog-head">
+        <div class="changelog-top">
+          <span class="changelog-title" id="clTitle">交互说明</span>
+          <span class="change-tag new" id="clBadge">新增</span>
+        </div>
+        <span class="changelog-sub" id="clSub"></span>
+      </div>
+      <div class="changelog-body" id="clBody"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ① 后台配置输入镜像（前端不关心后台如何存，只消费「活动数 N + 底图 + 活动图列表」）
+   支持切换两套真实业务视觉主题，证明「改活动就是改改图，模板骨架零改动」
+═══════════════════════════════════════════════════════════════════════ */
+const TOPIC_CONFIGS = {
+  themeA: {
+    topicId: "TP_1201_WINTER",
+    topicTitle: "冬日积分礼遇季",
+    bgColor: "#F5F5F7",
+    bgImg: "./assets/bg-theme-a.svg",
+    rules: [
+      "本专题聚合当期进行中的积分权益活动，点击任一活动卡片即可直达对应会场或领取专属口令。",
+      "外卖补贴与淘宝好物返积分以实际完成订单核销为准，积分到账明细可在「积分明细」内查阅。",
+      "后台调整专题底图或替换单个活动配置图后，C 端进入专题页即时展示最新配置素材。"
+    ],
+    activities: [
+      {
+        slot: 1,
+        name: "每日签单集印章",
+        imgs: {
+          hero: "./assets/a-act1-hero.svg",
+          wideTall: "./assets/a-act1-widetall.svg",
+          wide: "./assets/a-act1-wide.svg",
+          grid: "./assets/a-act1-grid.svg"
+        },
+        jumpType: "station",
+        stationPath: "签单日历"
+      },
+      {
+        slot: 2,
+        name: "饿了么补贴券包",
+        imgs: {
+          wideTall: "./assets/a-act2-widetall.svg",
+          grid: "./assets/a-act2-grid.svg"
+        },
+        jumpType: "code",
+        codeTo: "eleme",
+        codeText: "￥7k9W3pLm2Q￥ 复制打开饿了么领冬日补贴券包"
+      },
+      {
+        slot: 3,
+        name: "晒单审核赢积分",
+        imgs: { grid: "./assets/a-act3-grid.svg" },
+        jumpType: "station",
+        stationPath: "晒单活动"
+      },
+      {
+        slot: 4,
+        name: "淘好物搜券返利",
+        imgs: { grid: "./assets/a-act4-grid.svg" },
+        jumpType: "code",
+        codeTo: "taobao",
+        codeText: "88￥CZ0001 hAoWu1201￥/ 复制打开淘宝搜券返积分"
+      },
+      {
+        slot: 5,
+        name: "邀好友同行攒分",
+        imgs: { grid: "./assets/a-act5-grid.svg" },
+        jumpType: "miniapp",
+        appid: "wx8888888888",
+        extPath: "pages/invite/index"
+      },
+      {
+        slot: 6,
+        name: "积分商城精选场",
+        imgs: { grid: "./assets/a-act6-grid.svg" },
+        jumpType: "h5",
+        h5Url: "https://m.jifen.example.com/topic/year-end-mall"
+      }
+    ]
+  },
+  themeB: {
+    topicId: "TP_1201_WEEKEND",
+    topicTitle: "周末省钱企划",
+    bgColor: "#F2F5F3",
+    bgImg: "./assets/bg-theme-b.svg",
+    rules: [
+      "当前正在预览「换图方案 B」：后台仅替换 1 张专题底图与对应活动配置图，前端模板布局代码零改动。",
+      "各活动位的跳转方式（站内路径 / 口令弹层 / 外部小程序 / H5）随活动配置一并生效。",
+      "双列规格图（342×372px）在 3、4、5、6 活动模板间可直接跨模板复用。"
+    ],
+    activities: [
+      {
+        slot: 1,
+        name: "周末外卖免单抽选",
+        imgs: {
+          hero: "./assets/b-act1-hero.svg",
+          wideTall: "./assets/b-act1-widetall.svg",
+          wide: "./assets/b-act1-wide.svg",
+          grid: "./assets/b-act1-grid.svg"
+        },
+        jumpType: "code",
+        codeTo: "eleme",
+        codeText: "￥WkEnd99Free￥ 复制打开饿了么参与周末免单抽选"
+      },
+      {
+        slot: 2,
+        name: "周末签单双倍章",
+        imgs: {
+          wideTall: "./assets/b-act2-widetall.svg",
+          grid: "./assets/b-act2-grid.svg"
+        },
+        jumpType: "station",
+        stationPath: "签单日历"
+      },
+      {
+        slot: 3,
+        name: "淘宝周末百亿津贴",
+        imgs: { grid: "./assets/b-act3-grid.svg" },
+        jumpType: "code",
+        codeTo: "taobao",
+        codeText: "67￥CZ3920 wkSubsidy￥/ 复制打开淘宝领周末津贴"
+      },
+      {
+        slot: 4,
+        name: "周末晒单额外礼",
+        imgs: { grid: "./assets/b-act4-grid.svg" },
+        jumpType: "station",
+        stationPath: "晒单活动"
+      },
+      {
+        slot: 5,
+        name: "约搭子同领补贴",
+        imgs: { grid: "./assets/b-act5-grid.svg" },
+        jumpType: "miniapp",
+        appid: "wx8888888888",
+        extPath: "pages/partner/weekend"
+      },
+      {
+        slot: 6,
+        name: "周末生活卡券专场",
+        imgs: { grid: "./assets/b-act6-grid.svg" },
+        jumpType: "h5",
+        h5Url: "https://m.jifen.example.com/topic/weekend-vouchers"
+      }
+    ]
+  }
+};
+
+/* 根据模板活动总数 N 与当前坑位序号 idx（0-based），计算图位规格代号与标准像素标注 */
+function resolveSlotSpec(totalCount, idx) {
+  if (totalCount === 1) {
+    return { imgKey: "hero", cls: "slot-l", code: "SLOT-L", px: "702×780px", ratio: "单核巨幅图" };
+  }
+  if (totalCount === 2) {
+    return { imgKey: "wideTall", cls: "slot-wt", code: "SLOT-W", px: "702×380px", ratio: "双主推大横图" };
+  }
+  if ((totalCount === 3 || totalCount === 5) && idx === 0) {
+    return { imgKey: "wide", cls: "slot-w", code: "SLOT-W", px: "702×320px", ratio: "顶置通栏主推图" };
+  }
+  return { imgKey: "grid", cls: "slot-s", code: "SLOT-S", px: "342×372px", ratio: "双列通用宫格图" };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ② 单一真源数据表：PAGE_DEFS → 自动派生 ROUTES + PAGE_TREE
+   严格包含 6 个核心帧（对应后台配置 1~6 个活动的二级专题页）+ 宿主页挂载抽屉
+═══════════════════════════════════════════════════════════════════════ */
+const PAGE_DEFS = [
+  {
+    group: "二级页面",
+    tag: "P1",
+    key: "page-topic",
+    name: "专题页",
+    kind: "topic",
+    frames: [
+      { key: "topic-1", name: "1 个活动", sub: "单张大卡撑满首屏，避免下方留空", count: 1, change: "new" },
+      { key: "topic-2", name: "2 个活动", sub: "上下双横卡排布，放大点击区域", count: 2, change: "new" },
+      { key: "topic-3", name: "3 个活动", sub: "顶置主推横卡带双列卡，区分活动主次", count: 3, change: "new" },
+      { key: "topic-4", name: "4 个活动", sub: "2×2 等大宫格，支持后台任意调换顺序", count: 4, change: "new" },
+      { key: "topic-5", name: "5 个活动", sub: "顶置横卡吃掉奇数位，避免双列缺角", count: 5, change: "new" },
+      { key: "topic-6", name: "6 个活动", sub: "2×3 宫格排布，验证长页滚动与底色延展", count: 6, change: "new" }
+    ],
+    sheets: [
+      { key: "sheet-code-eleme", name: "饿了么口令", sub: "点击口令类活动后拉起并复制口令", change: "new" },
+      { key: "sheet-code-taobao", name: "淘宝口令", sub: "区分淘宝去向样式并复制口令", change: "new" },
+      { key: "sheet-jump", name: "跳转确认", sub: "核对站内路径、外部小程序与 H5 去向", change: "new" },
+      { key: "sheet-rule", name: "活动规则", sub: "收纳规则说明，不挤占活动图展示空间", change: "new" }
+    ]
+  }
+];
+
+const ROUTES = {};
+const PAGE_TREE = [];
+
+(function buildSingleSourceTables() {
+  let seq = 0;
+  const groupMap = new Map();
+  PAGE_DEFS.forEach(pd => {
+    const pEntry = {
+      g: pd.group,
+      tag: pd.tag,
+      k: pd.key,
+      n: pd.name,
+      frames: [],
+      sheets: [],
+      names: {},
+      subs: {},
+      changes: {}
+    };
+    pd.frames.forEach(f => {
+      seq += 1;
+      ROUTES[f.key] = {
+        id: "F" + seq,
+        seq,
+        n: f.name,
+        kind: pd.kind,
+        count: f.count,
+        pageTag: pd.tag,
+        pageName: pd.name
+      };
+      pEntry.frames.push(f.key);
+      pEntry.names[f.key] = f.name;
+      pEntry.subs[f.key] = f.sub;
+      pEntry.changes[f.key] = f.change;
+    });
+    pd.sheets.forEach(s => {
+      pEntry.sheets.push(s.key);
+      pEntry.names[s.key] = s.name;
+      pEntry.subs[s.key] = s.sub;
+      pEntry.changes[s.key] = s.change;
+    });
+    if (!groupMap.has(pd.group)) groupMap.set(pd.group, []);
+    groupMap.get(pd.group).push(pEntry);
+  });
+  groupMap.forEach((pages, g) => PAGE_TREE.push({ g, pages }));
+})();
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ③ FLOWS 流程树（按「用户参与主流程」与「模板巡览流程」两层切分，共用 ROUTES key）
+═══════════════════════════════════════════════════════════════════════ */
+const FLOWS = [
+  {
+    g: "核心流程",
+    id: "01",
+    n: "参与活动",
+    start: "验证用户进页、看规则与点击不同活动后的反馈",
+    steps: [
+      { t: "进入专题页", s: "加载专题底图与活动配置区", k: "topic-3" },
+      { t: "查看规则", s: "原位弹出规则说明，不离开当前页", k: "topic-3", autoSheet: "sheet-rule" },
+      { t: "领口令", s: "点击口令活动，原位拉起口令抽屉", k: "topic-3", autoSheet: "sheet-code-eleme" },
+      { t: "跳转活动", s: "点击常规活动，触发目标页面跳转", k: "topic-3", autoSheet: "sheet-jump" }
+    ]
+  },
+  {
+    g: "版式巡览",
+    id: "02",
+    n: "1–3 个活动",
+    start: "验证活动较少时，首屏如何撑满且主次分明",
+    steps: [
+      { t: "1 个活动", s: "单张大卡撑满首屏，避免下方留空", k: "topic-1" },
+      { t: "2 个活动", s: "上下双横卡排布，放大点击区域", k: "topic-2" },
+      { t: "3 个活动", s: "顶置主推横卡带双列卡，区分活动主次", k: "topic-3" }
+    ]
+  },
+  {
+    g: "版式巡览",
+    id: "03",
+    n: "4–6 个活动",
+    start: "验证活动较多时，宫格对齐与长页延伸效果",
+    steps: [
+      { t: "4 个活动", s: "2×2 等大宫格，支持后台任意调换顺序", k: "topic-4" },
+      { t: "5 个活动", s: "顶置横卡吃掉奇数位，避免双列缺角", k: "topic-5" },
+      { t: "6 个活动", s: "2×3 宫格排布，验证长页滚动与底色延展", k: "topic-6" }
+    ]
+  }
+];
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ④ CHANGELOG 逐帧 / 逐抽屉说明与规格定义（与 ROUTES / sheets key 一一对应）
+═══════════════════════════════════════════════════════════════════════ */
+const CHANGELOG = {
+  "topic-1": {
+    badge: "new",
+    logic: [
+      "触发条件：后台新建/编辑专题页，选择挂载活动数量 = 1",
+      "版式结构：通铺底图 + 1 张单核巨幅配置图（SLOT-L：702 × 780px）"
+    ],
+    items: [
+      { t: "new", text: "专为「单爆款 / 新人专场」设计：配置区占屏宽 93.8%（左右仅留 12px），避免只有 1 个活动时页面下半屏空旷。" },
+      { t: "new", text: "纯图热区机制：标题、插画与主按钮全部合入配置图内，后续换活动只需替换底图与这张巨幅图。" },
+      { t: "note", text: "点击右侧上方「换图方案 B」可实时验证同一单卡骨架替换全新活动素材的效果。" }
+    ]
+  },
+  "topic-2": {
+    badge: "new",
+    logic: [
+      "触发条件：后台选择挂载活动数量 = 2",
+      "版式结构：通铺底图 + 上下纵向 2 张高画幅通栏横图（SLOT-W：702 × 380px × 2）"
+    ],
+    items: [
+      { t: "new", text: "采用上下双通栏大横卡而非左右窄双列：两张卡均可做「左文右图」舒展排版，首屏刚好一屏塞满且点击热区极大。" },
+      { t: "new", text: "示例第 1 位绑定站内路径（签单日历），第 2 位绑定饿了么口令抽屉，点击卡片可直接体验不同跳转响应。" }
+    ]
+  },
+  "topic-3": {
+    badge: "new",
+    logic: [
+      "触发条件：后台选择挂载活动数量 = 3",
+      "版式结构：第 1 位通栏主推（SLOT-W：702 × 320px）+ 第 2、3 位左右双列（SLOT-S：342 × 372px × 2）"
+    ],
+    items: [
+      { t: "new", text: "经典「1 主会场 + 2 分会场」黄金构图：主次层级一目了然，392×820 标准屏内无需滚动即可完整看到全部 3 个活动。" },
+      { t: "note", text: "从本模板起引入的双列图规格（342×372px）与 4、5、6 活动模板完全通用，设计无需重复裁图。" }
+    ]
+  },
+  "topic-4": {
+    badge: "new",
+    logic: [
+      "触发条件：后台选择挂载活动数量 = 4",
+      "版式结构：2 列 × 2 行对称四宫格（SLOT-S：342 × 372px × 4，间距 10px）"
+    ],
+    items: [
+      { t: "new", text: "适用于 4 个平级日常任务或四大品类补贴入口，四张配置图尺寸 100% 一致，后台任意调整排序号均不会破坏版面。" },
+      { t: "new", text: "覆盖站内路径（签单/晒单）与双平台口令（饿了么/淘宝）两类高频动作。" }
+    ]
+  },
+  "topic-5": {
+    badge: "new",
+    logic: [
+      "触发条件：后台选择挂载活动数量 = 5",
+      "版式结构：第 1 位顶置通栏（SLOT-W：702 × 320px）+ 第 2~5 位 2×2 双列四宫格（SLOT-S：342 × 372px × 4）"
+    ],
+    items: [
+      { t: "new", text: "彻底解决「5 个奇数活动排双列会导致右下角缺一块留白」的排版痛点：第 1 位通栏破局引流，下方 4 张严丝合缝收束。" },
+      { t: "note", text: "复用 F3 同款通栏规格（702×320px）与 F4 同款双列规格（342×372px），零新增切图尺寸。" }
+    ]
+  },
+  "topic-6": {
+    badge: "new",
+    logic: [
+      "触发条件：后台选择挂载活动数量 = 6",
+      "版式结构：2 列 × 3 行双列六宫格（SLOT-S：342 × 372px × 6）+ 底图延伸色兜底"
+    ],
+    items: [
+      { t: "new", text: "大促全量聚合形态：6 张活动卡同规格排布，第 5、6 位支持顺滑纵向滚动浏览，并完整覆盖站内、口令、外部小程序、H5 四种跳转。" },
+      { t: "new", text: "长页面衔接保护：底图下方平滑过渡至主题延伸底色（bgColor），活动再多也不会出现底图被强行拉变形或断层白边。" }
+    ]
+  },
+  "sheet-code-eleme": {
+    badge: "new",
+    logic: [
+      "触发条件：点击跳转方式 = 口令（去向：饿了么）的活动配置图",
+      "宿主关系：挂载在 P1 专题页下，弹出与关闭均不改变当前专题帧路由"
+    ],
+    items: [
+      { t: "new", text: "原位底部抽屉展示口令框与一键复制按钮，复制成功后轻提示反馈，关闭抽屉仍在原专题帧浏览其他活动。" }
+    ]
+  },
+  "sheet-code-taobao": {
+    badge: "new",
+    logic: [
+      "触发条件：点击跳转方式 = 口令（去向：淘宝）的活动配置图",
+      "宿主关系：挂载在 P1 专题页下，不挤走当前页面状态"
+    ],
+    items: [
+      { t: "new", text: "按口令去向区分焦糖橙视觉标签与引导文案，与首页配置改造口令规范保持一致。" }
+    ]
+  },
+  "sheet-jump": {
+    badge: "new",
+    logic: [
+      "触发条件：点击跳转方式 = 站内路径 / 外部小程序 / H5 链接的活动配置图",
+      "宿主关系：轻量底部承接回执抽屉，清晰展示后台为该坑位绑定的跳转参数"
+    ],
+    items: [
+      { t: "new", text: "在同一抽屉内透明呈现当前点击坑位序号、活动名称、跳转类型枚举与目标路径，方便评审逐位核对配置联动。" }
+    ]
+  },
+  "sheet-rule": {
+    badge: "new",
+    logic: [
+      "触发条件：点击专题页右上角「规则」轻胶囊",
+      "宿主关系：原位底部说明抽屉，不占用首屏配置图展示面积"
+    ],
+    items: [
+      { t: "new", text: "把长文本规则收纳进顶部轻胶囊抽屉，让专题正文 100% 留给底图与活动配置图。" }
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ⑤ 运行时状态 state 与纯导航函数（严守红线二：go(key) + openSheet 不劫持路由）
+═══════════════════════════════════════════════════════════════════════ */
+const state = {
+  railMode: "flow",
+  activeFlowId: "01",
+  activeStep: 0,
+  current: "topic-3",
+  sheet: null,
+  sheetOrigin: null,
+  sceneMode: "normal",    // 'normal' | 'themeB' | 'ruler' | 'imgError'（§4.6 单一标志位）
+  selectedSlot: 0         // 记录最近点击的活动坑位 index，供抽屉展示对应配置详情
+};
+
+function activeConfig() {
+  return state.sceneMode === "themeB" ? TOPIC_CONFIGS.themeB : TOPIC_CONFIGS.themeA;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 1900);
+}
+
+function openSheet(sheetKey) {
+  state.sheetOrigin = state.current;
+  state.sheet = sheetKey;
+  renderSheet();
+  renderFlowCol();
+  renderChangelog();
+}
+
+function closeSheet() {
+  state.sheet = null;
+  renderSheet();
+  renderFlowCol();
+  renderChangelog();
+}
+
+/* 统一跳帧入口 go(key)：key 在 ROUTES 中则切帧；不在 ROUTES 中则走 openSheet */
+function go(key, keepFlow) {
+  if (ROUTES[key]) {
+    state.current = key;
+    state.sheet = null;
+    state.selectedSlot = 0;
+    if (!keepFlow && state.railMode === "flow") {
+      const flow = FLOWS.find(f => f.id === state.activeFlowId);
+      if (flow) {
+        const idx = flow.steps.findIndex(s => s.k === key && !s.autoSheet);
+        if (idx >= 0) state.activeStep = idx;
+      }
+    }
+    renderAll({ resetScroll: true });
+    return;
+  }
+  openSheet(key);
+}
+
+function applyStepState(flowId, stepIdx) {
+  const flow = FLOWS.find(f => f.id === flowId);
+  if (!flow || !flow.steps[stepIdx]) return;
+  const step = flow.steps[stepIdx];
+  state.activeFlowId = flowId;
+  state.activeStep = stepIdx;
+  state.current = step.k;
+  state.selectedSlot = step.autoSheet === "sheet-code-eleme" ? 1 : 0;
+  state.sheet = step.autoSheet || null;
+  state.sheetOrigin = state.current;
+  renderAll({ resetScroll: true });
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ⑥ 手机画面与抽屉渲染函数（按 ROUTES[key].kind 分派，无任何 page 字符串切页）
+═══════════════════════════════════════════════════════════════════════ */
+function renderTopicFrame(route) {
+  const cfg = activeConfig();
+  const count = route.count;
+  const acts = cfg.activities.slice(0, count);
+  const isRuler = state.sceneMode === "ruler";
+  const isErr = state.sceneMode === "imgError";
+
+  const bgHtml = isErr
+    ? `<div class="bg-fallback">
+         <span class="bg-fallback-tag">底图异常降级态 · 自动回退延伸底色 ${cfg.bgColor}</span>
+         <h1>${cfg.topicTitle}</h1>
+         <p>底图资源未就绪时由主题底色平稳承接，下方活动配置区正常可点</p>
+       </div>`
+    : `<img class="topic-bg-img" src="${cfg.bgImg}" alt="${cfg.topicTitle}专题底图">
+       ${isRuler ? `<span class="spec-badge bg-spec">BG 专题底图 · 750×520px + 底色延展</span>` : ""}`;
+
+  const cardsHtml = acts.map((act, idx) => {
+    const spec = resolveSlotSpec(count, idx);
+    const imgSrc = act.imgs[spec.imgKey] || act.imgs.grid;
+    const simulateBroken = isErr && (idx === 0 || (count >= 4 && idx === 3));
+
+    const inner = simulateBroken
+      ? `<div class="act-fallback ${spec.cls}">
+           <span class="act-fb-badge">活动位 #${pad2(idx + 1)} · 图裂兜底态</span>
+           <div class="act-fb-body">
+             <h3>${act.name}</h3>
+             <p>配置图加载失败时保持 ${spec.px} 容器比例不塌陷，点击仍可正常跳转</p>
+           </div>
+           <span class="act-fb-cta">点击验证跳转 →</span>
+         </div>`
+      : `<img src="${imgSrc}" alt="活动位${idx + 1}：${act.name}">`;
+
+    return `<button type="button" class="act-card ${spec.cls}" data-act="click-activity" data-idx="${idx}" aria-label="活动位${idx + 1}：${act.name}">
+      ${isRuler ? `<span class="spec-badge">#${pad2(idx + 1)} ${spec.code} · ${spec.px}</span>` : ""}
+      ${inner}
+    </button>`;
+  }).join("");
+
+  return `<div class="mobile-page" style="--topic-bg:${cfg.bgColor}">
+    <header class="immersive-top">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons"><i></i><i></i><i></i><b></b></span>
+      </div>
+      <div class="mp-nav">
+        <div class="nav-left">
+          <button type="button" class="nav-back" data-act="nav-back" aria-label="返回上一页">
+            <span class="nav-back-pill">‹</span>
+          </button>
+        </div>
+        <div class="nav-right">
+          <button type="button" class="rule-pill" data-act="open-rule">规则</button>
+          <div class="wx-capsule" aria-label="小程序系统胶囊">
+            <button type="button" data-act="wx-more" aria-label="更多">•••</button>
+            <button type="button" data-act="wx-close" aria-label="关闭">◎</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="topic-scroll" id="topicScroll">
+      <div class="topic-bg-wrap count-${count}">
+        ${bgHtml}
+      </div>
+      <div class="activity-zone">
+        <div class="tpl-grid tpl-${count}">
+          ${cardsHtml}
+        </div>
+        <div class="topic-foot">具体权益与规则以各活动详情为准</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderScreen(opts) {
+  const prevScrollEl = document.getElementById("topicScroll");
+  const prevTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+
+  const route = ROUTES[state.current];
+  const screenEl = document.getElementById("screen");
+  if (route.kind === "topic") {
+    screenEl.innerHTML = renderTopicFrame(route);
+  }
+
+  const nextScrollEl = document.getElementById("topicScroll");
+  if (nextScrollEl) {
+    nextScrollEl.scrollTop = (opts && opts.resetScroll) ? 0 : prevTop;
+  }
+
+  document.getElementById("stageLabel").textContent = `${route.id} · ${route.n}`;
+  const sel = document.getElementById("frameSel");
+  sel.innerHTML = PAGE_TREE.map(g =>
+    g.pages.map(p =>
+      `<optgroup label="${p.tag} ${p.n}">` +
+      p.frames.map(fk => {
+        const r = ROUTES[fk];
+        return `<option value="${fk}" ${fk === state.current ? "selected" : ""}>${r.id} · ${r.n}</option>`;
+      }).join("") +
+      `</optgroup>`
+    ).join("")
+  ).join("");
+}
+
+function renderSheet() {
+  const root = document.getElementById("sheetRoot");
+  if (!state.sheet) {
+    root.innerHTML = "";
+    return;
+  }
+  const cfg = activeConfig();
+  const route = ROUTES[state.current];
+  const safeIdx = Math.min(state.selectedSlot, route.count - 1);
+  const act = cfg.activities[safeIdx] || cfg.activities[0];
+
+  if (state.sheet === "sheet-code-eleme" || state.sheet === "sheet-code-taobao") {
+    const isEleme = state.sheet === "sheet-code-eleme";
+    const sampleAct = cfg.activities.find(a => a.jumpType === "code" && a.codeTo === (isEleme ? "eleme" : "taobao")) || act;
+    const codeStr = sampleAct.codeText || (isEleme ? "￥7k9W3pLm2Q￥ 打开饿了么领补贴" : "88￥CZ0001 hAoWu1201￥/ 打开淘宝领补贴");
+    root.innerHTML = `
+      <div class="sheet-mask" data-act="close-sheet"></div>
+      <div class="sheet" role="dialog" aria-label="复制专属口令">
+        <div class="sheet-bar"></div>
+        <div class="sheet-hd">
+          <h3>${sampleAct.name}</h3>
+          <button type="button" class="sheet-x" data-act="close-sheet" aria-label="关闭"><span>✕</span></button>
+        </div>
+        <div class="sheet-tag ${isEleme ? "eleme" : "taobao"}">口令去向 · ${isEleme ? "饿了么 App" : "手机淘宝 App"}</div>
+        <div class="code-card"><code>${codeStr}</code></div>
+        <p class="sheet-desc">复制上方专属口令后，打开${isEleme ? "饿了么" : "淘宝"} App 即可自动识别并直达活动会场；核销后积分按规则自动发放。</p>
+        <button type="button" class="sheet-btn ${isEleme ? "eleme" : "taobao"}" data-act="copy-code">一键复制口令</button>
+      </div>`;
+    return;
+  }
+
+  if (state.sheet === "sheet-rule") {
+    root.innerHTML = `
+      <div class="sheet-mask" data-act="close-sheet"></div>
+      <div class="sheet" role="dialog" aria-label="专题活动说明">
+        <div class="sheet-bar"></div>
+        <div class="sheet-hd">
+          <h3>专题说明 · ${cfg.topicTitle}</h3>
+          <button type="button" class="sheet-x" data-act="close-sheet" aria-label="关闭"><span>✕</span></button>
+        </div>
+        <ol class="rule-ol">
+          ${cfg.rules.map(r => `<li>${r}</li>`).join("")}
+        </ol>
+        <button type="button" class="sheet-btn" data-act="close-sheet">我知道了</button>
+      </div>`;
+    return;
+  }
+
+  if (state.sheet === "sheet-jump") {
+    const nonCodeAct = act.jumpType === "code" ? cfg.activities[0] : act;
+    const targetIdx = cfg.activities.indexOf(nonCodeAct);
+    const spec = resolveSlotSpec(route.count, Math.max(0, targetIdx));
+    const jtMap = {
+      station: ["当前小程序路径", `站内页面 · ${nonCodeAct.stationPath || "签单日历"}`],
+      miniapp: ["外部小程序跳转", `${nonCodeAct.appid || "wx8888888888"} · ${nonCodeAct.extPath || "pages/index"}`],
+      h5: ["内置 Webview H5", nonCodeAct.h5Url || "https://m.jifen.example.com"]
+    };
+    const [jtName, jtTarget] = jtMap[nonCodeAct.jumpType] || ["当前小程序路径", "签单日历"];
+    root.innerHTML = `
+      <div class="sheet-mask" data-act="close-sheet"></div>
+      <div class="sheet" role="dialog" aria-label="活动跳转目标确认">
+        <div class="sheet-bar"></div>
+        <div class="sheet-hd">
+          <h3>已触发活动位跳转</h3>
+          <button type="button" class="sheet-x" data-act="close-sheet" aria-label="关闭"><span>✕</span></button>
+        </div>
+        <div class="sheet-tag neutral">当前模板：${route.count} 个活动 · 坑位 #${pad2(Math.max(0, targetIdx) + 1)}（${spec.px}）</div>
+        <div class="meta-list">
+          <div class="meta-row"><span>活动名称</span><b>${nonCodeAct.name}</b></div>
+          <div class="meta-row"><span>配置跳转方式</span><b>${jtName}</b></div>
+          <div class="meta-row"><span>落地目标参数</span><b>${jtTarget}</b></div>
+        </div>
+        <p class="sheet-desc">真实小程序内将直接拉起对应目标页；本交互稿通过底部承接抽屉原位展示跳转参数，关闭后继续审阅当前专题帧。</p>
+        <button type="button" class="sheet-btn" data-act="confirm-jump" data-label="${nonCodeAct.name}">确认并模拟前往</button>
+      </div>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ⑦ 三栏外壳渲染器：renderRail / renderFlowCol / renderChangelog
+═══════════════════════════════════════════════════════════════════════ */
+function renderRail() {
+  document.querySelectorAll("[data-mode]").forEach(btn => {
+    btn.classList.toggle("on", btn.getAttribute("data-mode") === state.railMode);
+  });
+  const body = document.getElementById("railBody");
+  let html = "";
+  if (state.railMode === "flow") {
+    const grouped = new Map();
+    FLOWS.forEach(f => {
+      if (!grouped.has(f.g)) grouped.set(f.g, []);
+      grouped.get(f.g).push(f);
+    });
+    grouped.forEach((list, gName) => {
+      html += `<div class="rg"><div class="rg-h"><i></i><span>${gName}</span><em>${list.length}</em></div>`;
+      list.forEach(f => {
+        const on = state.activeFlowId === f.id;
+        html += `<button type="button" class="ri ${on ? "on" : ""}" data-flow="${f.id}">
+          <span class="dot"></span>
+          <span class="n">${f.n}</span>
+          <span class="ref">${f.steps.length}</span>
+        </button>`;
+      });
+      html += `</div>`;
+    });
+  } else {
+    PAGE_TREE.forEach(group => {
+      html += `<div class="rg"><div class="rg-h"><i></i><span>${group.g}</span><em>${group.pages.length}页</em></div>`;
+      group.pages.forEach(p => {
+        const on = p.frames.includes(state.current) || p.sheets.includes(state.sheet);
+        html += `<button type="button" class="rf-row ${on ? "on" : ""}" data-page="${p.k}">
+          <span class="rf-id">${p.tag}</span>
+          <span class="rf-n">${p.n}</span>
+          <span class="rf-c">${p.frames.length}帧</span>
+        </button>`;
+      });
+      html += `</div>`;
+    });
+  }
+  body.innerHTML = html;
+}
+
+function renderFlowCol() {
+  const fcTitle = document.getElementById("fcTitle");
+  const fcSub = document.getElementById("fcSub");
+  const fcBody = document.getElementById("fcBody");
+
+  if (state.railMode === "flow") {
+    const flow = FLOWS.find(f => f.id === state.activeFlowId) || FLOWS[0];
+    fcTitle.textContent = flow.n;
+    fcSub.textContent = flow.start;
+    fcBody.innerHTML = flow.steps.map((s, i) => {
+      const on = state.activeStep === i;
+      return `${i > 0 ? `<div class="arrow"></div>` : ""}
+        <button type="button" class="step ${on ? "on" : ""}" data-go="${s.k}" data-step="${i}">
+          <span class="idx">${pad2(i + 1)}</span>
+          <span class="step-main">
+            <div class="t">${s.t}</div>
+            <div class="s">${s.s}</div>
+          </span>
+        </button>`;
+    }).join("");
+    return;
+  }
+
+  const page = PAGE_TREE[0].pages[0];
+  fcTitle.textContent = page.n;
+  fcSub.textContent = "切换查看 1–6 个活动的页面排布与页内弹层";
+
+  let html = `<div class="sec-lbl">FRAMES · 页面帧</div>`;
+  html += page.frames.map((fk, idx) => {
+    const on = state.current === fk && !state.sheet;
+    const chg = page.changes[fk];
+    return `<button type="button" class="step ${on ? "on" : ""}" data-go="${fk}">
+      <span class="idx">${pad2(idx + 1)}</span>
+      <span class="step-main">
+        <div class="t">${page.names[fk]}<span class="change-tag ${chg}">${chg === "new" ? "新增" : "修改"}</span></div>
+        <div class="s">${page.subs[fk]}</div>
+      </span>
+    </button>`;
+  }).join("");
+
+  html += `<div class="sec-lbl">DRAWERS · 页内弹层</div>`;
+  html += page.sheets.map(sk => {
+    const on = state.sheet === sk;
+    return `<button type="button" class="step sheet-item ${on ? "on" : ""}" data-go="${sk}">
+      <span class="idx">▸</span>
+      <span class="step-main">
+        <div class="t">${page.names[sk]}</div>
+        <div class="s">${page.subs[sk]}</div>
+      </span>
+    </button>`;
+  }).join("");
+
+  fcBody.innerHTML = html;
+}
+
+function renderChangelog() {
+  const key = state.sheet || state.current;
+  const info = CHANGELOG[key] || CHANGELOG["topic-1"];
+  const route = ROUTES[state.current];
+
+  document.getElementById("clTitle").textContent = state.sheet ? "弹层说明" : `模板规格 · ${route.count}个活动`;
+  const badgeEl = document.getElementById("clBadge");
+  badgeEl.className = `change-tag ${info.badge}`;
+  badgeEl.textContent = info.badge === "new" ? "新增" : "修改";
+
+  if (state.railMode === "flow") {
+    const flow = FLOWS.find(f => f.id === state.activeFlowId) || FLOWS[0];
+    const step = flow.steps[state.activeStep] || flow.steps[0];
+    document.getElementById("clSub").textContent = `${flow.id} ${flow.n} · ${step.t}`;
+  } else {
+    const page = PAGE_TREE[0].pages[0];
+    document.getElementById("clSub").textContent = `${page.tag} ${page.n} · ${page.names[key] || route.n}`;
+  }
+
+  const demoHintMap = {
+    normal: "当前展示默认主题（冬日积分礼遇季），底图 + 活动配置图均为独立图片素材。",
+    themeB: "已切换至「周末省钱企划」整套新图：验证后续改活动只需换底图+活动图，模板代码零修改。",
+    ruler: "已在当前帧叠加 750 设计稿标准像素标尺，可直接用于提 UI 作图需求与切图验收。",
+    imgError: "正在模拟弱网/图片失效兜底态：延伸底色与等比例占位卡确保页面不塌陷且可继续点击。"
+  };
+
+  const demoBoxHtml = `
+    <div class="demo-box">
+      <div class="demo-box-h">换图与异常状态演示<span>仅评审 · 不进C端</span></div>
+      <div class="demo-pills">
+        <button type="button" class="demo-pill ${state.sceneMode === "normal" ? "on" : ""}" data-scene="normal">默认主题图</button>
+        <button type="button" class="demo-pill ${state.sceneMode === "themeB" ? "on" : ""}" data-scene="themeB">换图方案 B</button>
+        <button type="button" class="demo-pill ${state.sceneMode === "ruler" ? "on" : ""}" data-scene="ruler">UI 出图尺寸标尺</button>
+        <button type="button" class="demo-pill ${state.sceneMode === "imgError" ? "on" : ""}" data-scene="imgError">图片异常兜底</button>
+      </div>
+      <div class="demo-hint">${demoHintMap[state.sceneMode]}</div>
+    </div>`;
+
+  const logicHtml = `
+    <div class="cl-logic">
+      <div class="cl-logic-h">ENTRY & LAYOUT · 触发与版式</div>
+      ${info.logic.map((row, i) => `<div class="cl-logic-row"><i>${pad2(i + 1)}</i><span>${row}</span></div>`).join("")}
+    </div>`;
+
+  const tagLabel = { new: "新增", mod: "调整", note: "口径" };
+  const itemsHtml = `
+    <div class="cl-sec-h">SPEC & NOTES · 设计要点</div>
+    ${info.items.map(it => `<div class="cl-item"><span class="tag ${it.t}">${tagLabel[it.t] || "说明"}</span><span>${it.text}</span></div>`).join("")}`;
+
+  document.getElementById("clBody").innerHTML = demoBoxHtml + logicHtml + itemsHtml;
+}
+
+function renderAll(opts) {
+  renderScreen(opts);
+  renderSheet();
+  renderRail();
+  renderFlowCol();
+  renderChangelog();
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ⑧ 全局事件委托：data-mode / data-flow / data-page / data-go / data-scene / data-act
+═══════════════════════════════════════════════════════════════════════ */
+document.addEventListener("click", e => {
+  const modeBtn = e.target.closest("[data-mode]");
+  if (modeBtn) {
+    const nextMode = modeBtn.getAttribute("data-mode");
+    state.railMode = nextMode;
+    if (nextMode === "flow") {
+      applyStepState(state.activeFlowId, 0);
+    } else {
+      state.sheet = null;
+      renderAll({ resetScroll: false });
+    }
+    return;
+  }
+
+  const flowBtn = e.target.closest("[data-flow]");
+  if (flowBtn) {
+    state.railMode = "flow";
+    applyStepState(flowBtn.getAttribute("data-flow"), 0);
+    return;
+  }
+
+  const pageBtn = e.target.closest("[data-page]");
+  if (pageBtn) {
+    state.railMode = "page";
+    const page = PAGE_TREE[0].pages.find(p => p.k === pageBtn.getAttribute("data-page"));
+    if (page && page.frames.length) go(page.frames[0]);
+    return;
+  }
+
+  const stepBtn = e.target.closest("[data-step]");
+  if (stepBtn && state.railMode === "flow") {
+    applyStepState(state.activeFlowId, Number(stepBtn.getAttribute("data-step")));
+    return;
+  }
+
+  const goBtn = e.target.closest("[data-go]");
+  if (goBtn) {
+    go(goBtn.getAttribute("data-go"));
+    return;
+  }
+
+  const sceneBtn = e.target.closest("[data-scene]");
+  if (sceneBtn) {
+    state.sceneMode = sceneBtn.getAttribute("data-scene");
+    renderScreen({ resetScroll: false });
+    renderSheet();
+    renderChangelog();
+    return;
+  }
+
+  const actBtn = e.target.closest("[data-act]");
+  if (actBtn) {
+    const act = actBtn.getAttribute("data-act");
+    if (act === "close-sheet") {
+      closeSheet();
+      return;
+    }
+    if (act === "open-rule") {
+      openSheet("sheet-rule");
+      return;
+    }
+    if (act === "click-activity") {
+      const idx = Number(actBtn.getAttribute("data-idx") || 0);
+      state.selectedSlot = idx;
+      const item = activeConfig().activities[idx];
+      if (!item) return;
+      if (item.jumpType === "code") {
+        openSheet(item.codeTo === "taobao" ? "sheet-code-taobao" : "sheet-code-eleme");
+      } else {
+        openSheet("sheet-jump");
+      }
+      return;
+    }
+    if (act === "copy-code") {
+      closeSheet();
+      showToast("专属口令已复制，请打开对应 App 粘贴");
+      return;
+    }
+    if (act === "confirm-jump") {
+      const label = actBtn.getAttribute("data-label") || "目标活动";
+      closeSheet();
+      showToast(`已触发跳转：${label}`);
+      return;
+    }
+    if (act === "nav-back") {
+      showToast("返回来源页（积分首页 / Banner 入口）");
+      return;
+    }
+    if (act === "wx-more" || act === "wx-close") {
+      showToast("小程序原生系统胶囊（视觉还原占位）");
+      return;
+    }
+  }
+});
+
+document.getElementById("frameSel").addEventListener("change", e => {
+  go(e.target.value);
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && state.sheet) {
+    closeSheet();
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ⑨ 启动自检断言（every route filed once / every sheet filed once / 6帧完整性）
+═══════════════════════════════════════════════════════════════════════ */
+(function runBootAssertions() {
+  const filedRoutes = PAGE_TREE.flatMap(g => g.pages.flatMap(p => p.frames));
+  const filedSheets = PAGE_TREE.flatMap(g => g.pages.flatMap(p => p.sheets));
+  console.assert(filedRoutes.length === 6 && new Set(filedRoutes).size === 6, "QA FAIL: every route filed once (expected 6)");
+  console.assert(filedSheets.length === 4 && new Set(filedSheets).size === 4, "QA FAIL: every sheet filed once (expected 4)");
+  FLOWS.forEach(f => f.steps.forEach(s => {
+    console.assert(Boolean(ROUTES[s.k]), "QA FAIL: flow step route missing -> " + s.k);
+  }));
+})();
+
+/* 默认初始化落在左一「流程」Tab 第 1 步（参与活动 · topic-3） */
+applyStepState("01", 0);
+</script>
+</body>
+</html>
