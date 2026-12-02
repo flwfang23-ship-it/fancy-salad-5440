@@ -1,0 +1,2393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="1201专题页链路式测试执行手册">
+  <meta name="runbook-release" content="T004.1201-topic-page">
+  <title>1201专题页 · 测试执行台</title>
+  <style>
+    :root {
+      --ink: #17212b;
+      --muted: #68747f;
+      --line: #dce2e6;
+      --canvas: #f3f5f4;
+      --paper: #ffffff;
+      --nav: #14231f;
+      --nav-soft: #203630;
+      --accent: #167c68;
+      --accent-soft: #e5f4ef;
+      --warn: #b66b19;
+      --warn-soft: #fff2df;
+      --danger: #b3443d;
+      --danger-soft: #faeae8;
+      --shadow: 0 12px 32px rgba(30, 45, 40, .08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid rgba(22, 124, 104, .28); outline-offset: 2px; }
+
+    .app { min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      width: 282px;
+      padding: 24px 18px 28px;
+      overflow-y: auto;
+      color: var(--ink);
+      background: #fff;
+      border-right: 1px solid var(--line);
+      box-shadow: 8px 0 28px rgba(30, 45, 40, .045);
+      transition: transform .24s ease;
+    }
+    .brand { padding: 0 8px 20px; border-bottom: 1px solid var(--line); }
+    .brand-kicker { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+    .brand h1 { margin: 7px 0 5px; color: var(--ink); font-size: 21px; line-height: 1.3; }
+    .brand p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .brand-release { margin-top: 8px; color: #84918c; font-size: 11px; letter-spacing: .04em; }
+    .nav-section { margin-top: 22px; }
+    .nav-label {
+      padding: 0 10px 7px;
+      color: #7a8983;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .nav-list { display: grid; gap: 4px; }
+    .nav-item {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 10px;
+      color: #30443d;
+      background: transparent;
+      text-align: left;
+      transition: background .16s ease, color .16s ease;
+    }
+    .nav-item:hover { color: #173d33; background: #f3f8f6; }
+    .nav-item.active { color: #123f33; background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+    .nav-code { color: #4f9b87; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .nav-copy { min-width: 0; display: grid; gap: 2px; }
+    .nav-title { overflow: hidden; color: inherit; font-size: 13px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-subtitle { overflow: hidden; color: var(--warn); font-size: 10px; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-progress { color: #7f908a; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .nav-item.active .nav-code, .nav-item.active .nav-progress { color: #357a68; }
+    .nav-risk { padding: 1px 6px; border-radius: 999px; color: #ffd99b; background: rgba(209, 127, 32, .18); font-size: 10px; }
+
+    .shell { margin-left: 282px; min-height: 100vh; }
+    body.sidebar-collapsed .shell { margin-left: 0; }
+    body.sidebar-collapsed .sidebar { transform: translateX(-100%); }
+    body.sidebar-collapsed .backdrop.show { opacity: 0; pointer-events: none; }
+    .menu-toggle { color: var(--accent); border-color: #b8d9cf; background: var(--accent-soft); }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      min-height: 70px;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding: 12px 32px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.93);
+      backdrop-filter: blur(12px);
+    }
+    .menu-toggle { display: inline-flex; }
+    .top-context { min-width: 180px; flex: 1; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .top-title { margin-top: 1px; font-weight: 750; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #7c4d0d;
+      background: var(--warn-soft);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #d18a31; }
+    .global-progress { min-width: 170px; }
+    .progress-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .progress-track { height: 7px; margin-top: 5px; overflow: hidden; border-radius: 999px; background: #e8edeb; }
+    .progress-fill { height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+    .search {
+      width: min(230px, 22vw);
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #f8faf9;
+    }
+    .icon-button, .soft-button, .primary-button {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--ink);
+      background: #fff;
+      font-weight: 700;
+    }
+    .icon-button:hover, .soft-button:hover { border-color: #b7c4bf; background: #f7faf8; }
+    .primary-button { border-color: var(--accent); color: #fff; background: var(--accent); }
+    .primary-button:hover { background: #116b5a; }
+
+    .content { width: calc(100% - 48px); margin: 0 auto; padding: 38px 0 70px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 38px;
+      border-radius: 24px;
+      color: #fff;
+      background: linear-gradient(132deg, #163b32 0%, #1b6d5b 72%, #278873 100%);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      right: -110px;
+      top: -170px;
+      border: 52px solid rgba(255,255,255,.08);
+      border-radius: 50%;
+    }
+    .eyebrow { color: #8bd0bd; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+    .hero h2 { max-width: 760px; margin: 9px 0 12px; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; }
+    .hero p { max-width: 730px; margin: 0; color: #cde2db; font-size: 16px; }
+    .hero-points { max-width: 760px; color: #cde2db; font-size: 15px; }
+    .hero-points li::before { background: #8bd0bd; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .hero .primary-button { color: #154a3d; border-color: #fff; background: #fff; }
+    .hero .soft-button { color: #fff; border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.08); }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0 30px; }
+    .stat { padding: 19px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+    .stat-value { font-size: 27px; font-weight: 800; line-height: 1.1; }
+    .stat-label { margin-top: 6px; color: var(--muted); font-size: 12px; }
+
+    .section-heading { display: flex; gap: 14px; align-items: end; justify-content: space-between; margin: 32px 0 14px; }
+    .section-heading h2, .section-heading h3 { margin: 0; line-height: 1.25; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); }
+    .chain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .batch-block { margin: 0 0 30px; padding: 20px 20px 16px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #fbfdfc, #fff); box-shadow: 0 4px 18px rgba(30,45,40,.03); }
+    .batch-head { display: flex; align-items: center; gap: 14px; }
+    .batch-index { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 auto; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 22px; font-weight: 900; }
+    .batch-title { display: flex; flex-direction: column; gap: 2px; }
+    .batch-title h3 { margin: 0; font-size: 18px; line-height: 1.2; }
+    .batch-en { color: #8aa098; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .batch-progress { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+    .batch-progress strong { font-size: 18px; color: var(--accent); }
+    .batch-progress span { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .batch-info { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 10px; font-size: 12.5px; }
+    .batch-desc { color: #41534d; }
+    .batch-prereq { color: #8a6434; background: #fbf3e7; border: 1px solid #f0dfc5; border-radius: 7px; padding: 2px 9px; font-weight: 700; }
+    .batch-bar { height: 5px; margin-bottom: 16px; border-radius: 999px; background: #edf1ef; overflow: hidden; }
+    .batch-bar span { display: block; height: 100%; background: linear-gradient(90deg, #9fd2c1, var(--accent)); border-radius: 999px; }
+    .batch-next { margin: 16px 0 0; padding-top: 12px; border-top: 1px dashed #d7e1dc; color: #7f9890; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+    .batch-next.done { color: #3d7d6d; border-top-color: #b8d9cf; }
+    .nav-batch-no { color: var(--accent); font-weight: 900; letter-spacing: 0; }
+    .nav-batch-count { float: right; color: #9aada6; font-weight: 700; letter-spacing: 0; }
+    .chain-card {
+      position: relative;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 3px 12px rgba(30,45,40,.03);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .chain-card:hover { transform: translateY(-2px); border-color: #b9c9c3; box-shadow: var(--shadow); }
+    .chain-card button { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; }
+    .chain-card-head { display: flex; align-items: center; justify-content: space-between; }
+    .chain-number { color: var(--accent); font-size: 12px; font-weight: 850; letter-spacing: .08em; }
+    .chain-card h3 { margin: 9px 0 7px; font-size: 17px; line-height: 1.4; }
+    .chain-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .mini-progress { height: 5px; margin-top: 16px; overflow: hidden; border-radius: 999px; background: #edf1ef; }
+    .mini-progress span { display: block; height: 100%; background: var(--accent); }
+
+    .page-head { margin-bottom: 24px; }
+    .page-head-row { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; }
+    .page-kicker { color: var(--accent); font-size: 12px; font-weight: 850; letter-spacing: .11em; }
+    .page-head h2 { max-width: 850px; margin: 8px 0 8px; font-size: clamp(27px, 3.3vw, 39px); line-height: 1.25; }
+    .page-summary { max-width: 820px; margin: 0; color: var(--muted); font-size: 16px; }
+    .page-summary-list { max-width: 820px; margin-top: 10px; color: var(--muted); font-size: 14px; }
+    .page-meter { min-width: 110px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: center; }
+    .page-meter strong { display: block; font-size: 21px; }
+    .page-meter span { color: var(--muted); font-size: 11px; }
+
+    .panel { margin: 16px 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+    .panel h2, .panel h3, .panel h4 { margin-top: 0; }
+    .panel > :last-child { margin-bottom: 0; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+    .info-card { padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .info-card h3 { margin: 0 0 12px; font-size: 14px; }
+    .info-card p { margin: 0; }
+    .info-card.goal { border-color: #b9ded3; background: var(--accent-soft); }
+    .fact-list, .point-list, .operation-list { margin: 0; padding: 0; list-style: none; }
+    .fact-list { display: grid; gap: 10px; }
+    .fact-list li { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: start; }
+    .fact-label { color: #65746e; font-size: 12px; font-weight: 800; }
+    .fact-value { color: #27352f; }
+    .point-list { display: grid; gap: 7px; }
+    .point-list li { position: relative; padding-left: 17px; }
+    .point-list li::before { content: ""; position: absolute; left: 1px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .notice { margin: 14px 0; padding: 14px 16px; border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; background: #eff7f4; }
+    .notice p { margin: 0 0 6px; }
+    .notice p:last-child { margin-bottom: 0; }
+    .warning { border-left-color: var(--warn); background: var(--warn-soft); }
+
+    .flowline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 6px; }
+    .flow-step { padding: 7px 11px; border-radius: 999px; color: #1b5f50; background: var(--accent-soft); font-size: 12px; font-weight: 750; }
+    .flow-arrow { color: #91a09a; }
+
+    .prototype-banner {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 18px;
+      padding: 12px 15px;
+      border: 1px solid #b8d9cf;
+      border-radius: 13px;
+      color: #235a4c;
+      background: linear-gradient(90deg, #eef8f4, #f8fbfa);
+      font-size: 13px;
+    }
+    .prototype-banner strong { color: #154b3e; }
+    .prototype-badge { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; color: #fff; background: var(--accent); font-size: 10px; font-weight: 850; letter-spacing: .06em; }
+    .chain-workbench { width: 100%; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: start; }
+    .top-brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0 0 16px; }
+    .top-brief .brief-cell { margin: 0; }
+    .top-brief .info-card { padding: 16px 18px; }
+    .top-brief .notice { padding: 16px 18px; border-radius: 10px; }
+    .top-brief h3 { margin: 0 0 10px; font-size: 14px; }
+    .top-brief .point-list, .top-brief .fact-list { font-size: 13px; }
+    .route-panel { margin: 0; padding: 16px 22px; }
+    .route-panel h3 { margin: 0; font-size: 14px; }
+    .route-notes { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+    .route-notes li { position: relative; padding-left: 14px; }
+    .route-notes li::before { content: ""; position: absolute; left: 1px; top: .7em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    .chain-execution-column { min-width: 0; }
+    .mece-panel {
+      position: sticky;
+      top: 86px;
+      z-index: 8;
+      display: flex;
+      max-height: calc(100vh - 104px);
+      overflow: hidden;
+      flex-direction: column;
+      border: 1px solid #b9d5cc;
+      border-radius: 19px;
+      background: #f8fbfa;
+      box-shadow: 0 12px 34px rgba(24, 66, 55, .12);
+    }
+    .mece-panel.expanded {
+      position: fixed;
+      inset: 20px 24px 20px 306px;
+      z-index: 70;
+      max-height: none;
+      box-shadow: 0 0 0 100vmax rgba(9, 25, 21, .56), 0 22px 70px rgba(8, 37, 29, .28);
+    }
+    body.mece-modal-open { overflow: hidden; }
+    .mece-panel-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 17px 14px; border-bottom: 1px solid #d8e7e2; background: #fff; }
+    .mece-panel-kicker { color: var(--accent); font-size: 10px; font-weight: 900; letter-spacing: .12em; }
+    .mece-panel-head h3 { margin: 3px 0 2px; font-size: 17px; line-height: 1.3; }
+    .mece-panel-head p { margin: 0; color: var(--muted); font-size: 11px; }
+    .mece-expand { flex: 0 0 auto; padding: 7px 9px; border: 1px solid #c6d7d1; border-radius: 9px; color: #315c51; background: #f5faf8; font-size: 11px; font-weight: 800; }
+    .mece-viewport { min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; }
+    body.mece-pan-ready .mece-viewport,
+    body.mece-pan-ready .mece-viewport * { cursor: grab !important; }
+    .mece-viewport.panning,
+    .mece-viewport.panning * { cursor: grabbing !important; user-select: none; }
+    .mece-tree { position: relative; min-width: 0; padding: 2px 0 6px; }
+    .mece-tree::before { content: ""; position: absolute; left: 13px; top: 62px; bottom: 28px; width: 2px; border-radius: 2px; background: #bad2ca; }
+    .mece-root {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 13px 14px;
+      border: 1px solid #246d5b;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, #173f35, #22725e);
+      box-shadow: 0 8px 20px rgba(24, 83, 68, .2);
+    }
+    .mece-root .mece-root-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 10px; color: #15483b; background: #d7eee7; font-size: 14px; font-weight: 900; }
+    .mece-root strong { display: block; font-size: 13px; }
+    .mece-root span { display: block; color: #c9e4dc; font-size: 10px; }
+    .mece-root-count { padding: 3px 7px; border-radius: 999px; color: #d9eee8 !important; background: rgba(255,255,255,.12); font-size: 10px !important; font-weight: 800; white-space: nowrap; }
+    .mece-stage { position: relative; margin: 24px 0 0 28px; }
+    .mece-stage::before { content: ""; position: absolute; left: -15px; top: 22px; width: 15px; height: 2px; background: #bad2ca; }
+    .mece-stage-head { display: grid; grid-template-columns: 27px 1fr auto; gap: 9px; align-items: center; padding: 10px 11px; border: 1px solid #c7ddd6; border-radius: 11px; background: #edf6f3; }
+    .mece-stage-number { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; color: #fff; background: var(--accent); font-size: 11px; font-weight: 900; }
+    .mece-stage-head strong { display: block; color: #25463d; font-size: 12px; }
+    .mece-stage-head small { display: block; margin-top: 1px; color: #71817b; font-size: 9px; line-height: 1.4; }
+    .mece-stage-progress { padding: 2px 6px; border-radius: 999px; color: #35675a; background: #dcece7; font-size: 9px; font-weight: 850; white-space: nowrap; }
+    .mece-branch-grid { position: relative; display: grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0 0 13px; padding-left: 14px; }
+    .mece-branch-grid::before { content: ""; position: absolute; left: 0; top: -10px; bottom: 18px; width: 1px; background: #cfdfda; }
+    .mece-node {
+      position: relative;
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid #d7e1de;
+      border-radius: 11px;
+      color: #263b35;
+      background: #fff;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(29, 64, 54, .04);
+      transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .mece-node::before { content: ""; position: absolute; left: -15px; top: 21px; width: 14px; height: 1px; background: #cfdfda; }
+    .mece-node:hover { transform: translateX(2px); border-color: #8ebdaf; box-shadow: 0 7px 18px rgba(29, 76, 62, .1); }
+    .mece-node.done { border-color: #87c3b2; background: #eff9f5; }
+    .mece-node.risk { border-color: #e6a85e; background: #fffaf3; box-shadow: inset 3px 0 #dc8730; }
+    .mece-node.pass { border-color: #a9d4c7; }
+    .mece-node.end { border-color: #b7c4d9; background: #f7f9fc; }
+    .mece-node-top { display: flex; gap: 7px; align-items: center; }
+    .mece-test-id { color: var(--accent); font-size: 10px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .mece-tone { padding: 1px 6px; border-radius: 999px; color: #76501c; background: #f8e9d3; font-size: 8px; font-weight: 900; }
+    .mece-node.pass .mece-tone { color: #276553; background: #ddf0ea; }
+    .mece-node.risk .mece-tone { color: #9b4e18; background: #fde5cb; }
+    .mece-node.end .mece-tone { color: #4f607c; background: #e8edf6; }
+    .mece-node-state { margin-left: auto; color: #89958f; font-size: 9px; font-weight: 800; }
+    .mece-node.done .mece-node-state { color: #14735f; }
+    .mece-node-title { display: block; margin-top: 5px; font-size: 11px; font-weight: 850; line-height: 1.4; }
+    .mece-node-result { display: block; margin-top: 3px; color: #5d6b65; font-size: 9px; line-height: 1.45; }
+    .mece-node-next { display: block; margin-top: 5px; padding-top: 5px; border-top: 1px dashed #dce4e1; color: #4b685f; font-size: 9px; font-weight: 750; }
+    .mece-legend { display: flex; flex-wrap: wrap; gap: 9px 13px; padding: 11px 16px 13px; border-top: 1px solid #d8e7e2; color: #62716b; background: #fff; font-size: 9px; }
+    .mece-legend span { display: inline-flex; gap: 5px; align-items: center; }
+    .mece-summary { color: #174f41; font-weight: 900; }
+    .mece-dot { width: 7px; height: 7px; border-radius: 50%; background: #72ae9d; }
+    .mece-dot.risk { background: #dd8432; }
+    .mece-dot.end { background: #7b8ca8; }
+    .mece-dot.existing { background: #1b8a70; }
+    .mece-dot.new { background: #db7c28; }
+    .mece-dot.pending { background: #9b5db0; }
+    .mece-dot.combo { background: #496ca8; }
+    .mece-legend .mece-hint { margin-left: auto; color: #3d7d6d; font-weight: 800; }
+    .cross-refs { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5a6b64; font-size: 12px; }
+    .mece-toolbar { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+    .mece-toolbar button { min-width: 31px; padding: 6px 8px; border: 1px solid #c6d7d1; border-radius: 8px; color: #315c51; background: #f5faf8; font-size: 11px; font-weight: 850; }
+    .mece-toolbar [data-mece-zoom] { min-width: 38px; color: #56665f; font-size: 10px; font-weight: 800; text-align: center; }
+    .mece-graph-scale { position: relative; transform-origin: 0 0; }
+    .mece-graph-canvas {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #d7e5e0;
+      border-radius: 16px;
+      background-color: #fbfdfc;
+      background-image:
+        linear-gradient(rgba(35,105,87,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(35,105,87,.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .mece-graph-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+    .mece-graph-lines marker path { fill: #86a89e; }
+    .mece-edge { fill: none; stroke: #9db8af; stroke-width: 2; marker-end: url(#mece-arrow); opacity: .78; }
+    .mece-edge.edge-new { stroke: #d59a60; }
+    .mece-edge.edge-pending { stroke: #a77ab5; stroke-dasharray: 6 5; }
+    .mece-edge.edge-combo { stroke: #738bb4; }
+    .mece-edge.edge-audit { stroke: #3d6a92; stroke-width: 2.4; }
+    .mece-graph-node {
+      position: absolute;
+      z-index: 2;
+      display: block;
+      overflow: hidden;
+      padding: 9px 11px;
+      border: 1px solid #cad8d3;
+      border-left-width: 4px;
+      border-radius: 12px;
+      color: #263a34;
+      background: #fff;
+      text-align: left;
+      box-shadow: 0 5px 14px rgba(28,67,56,.08);
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .mece-graph-node:hover { z-index: 4; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(26,76,61,.16); }
+    .mece-graph-node.done { box-shadow: 0 0 0 3px rgba(31,143,112,.17), 0 7px 18px rgba(26,76,61,.12); }
+    .mece-graph-node-top { display: flex; gap: 6px; align-items: center; min-width: 0; }
+    .mece-graph-id { color: #47635a; font-size: 9px; font-weight: 900; }
+    .mece-graph-kind { padding: 1px 6px; border-radius: 999px; color: #53645e; background: #eaf0ee; font-size: 8px; font-weight: 900; }
+    .mece-graph-node .mece-node-state { margin-left: auto; }
+    .mece-graph-node.done .mece-node-state { color: #14735f; }
+    .mece-graph-node strong { display: block; overflow: hidden; margin-top: 5px; font-size: 11px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+    .mece-graph-node small { display: -webkit-box; overflow: hidden; margin-top: 4px; color: #68766f; font-size: 9px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .mece-graph-node.kind-root { border-color: #173f35; color: #fff; background: linear-gradient(135deg,#163f34,#1f715d); }
+    .mece-graph-node.kind-root .mece-graph-id, .mece-graph-node.kind-root small { color: #d2e9e2; }
+    .mece-graph-node.kind-root .mece-graph-kind { color: #174c3e; background: #d9eee8; }
+    .mece-graph-node.kind-phase { border-left-color: #15826a; background: #edf8f4; }
+    .mece-graph-node.kind-group { border-left-color: #6e8880; background: #f5f8f7; }
+    .mece-graph-node.kind-continue { border-left-color: #53a68f; background: #f4fbf8; }
+    .mece-graph-node.kind-existing { border-left-color: #16836b; background: #f2fbf8; }
+    .mece-graph-node.kind-existing .mece-graph-kind { color: #176b58; background: #dcefe9; }
+    .mece-graph-node.kind-new { border-left-color: #d77b28; background: #fff9f1; }
+    .mece-graph-node.kind-new .mece-graph-kind { color: #9a561d; background: #fbe8d2; }
+    .mece-graph-node.kind-pending { border-left-color: #9858a9; background: #fcf7fd; }
+    .mece-graph-node.kind-pending .mece-graph-kind { color: #7a4189; background: #f0e2f4; }
+    .mece-graph-node.kind-cross { border-left-color: #4872aa; background: #f5f8fc; }
+    .mece-graph-node.kind-cross .mece-graph-kind { color: #355f96; background: #e1e9f4; }
+    .mece-graph-node.kind-audit { border-left-color: #315f87; background: #f3f7fb; }
+    .mece-graph-node.kind-combo { border-left-color: #5977aa; background: #f5f7fc; }
+    .mece-graph-node.kind-combo .mece-graph-kind { color: #3f5f95; background: #e4e9f3; }
+    .mece-graph-node.kind-path { border-color: #78ad9e; border-left-width: 5px; background: linear-gradient(145deg, #edf8f4, #fff); }
+    .mece-graph-node.kind-path .mece-graph-kind { color: #176b58; background: #d8eee7; }
+    .mece-graph-node.is-path-summary { display: flex; flex-direction: column; padding: 13px 15px; }
+    .mece-graph-node.is-path-summary > strong { overflow: visible; margin-top: 7px; color: #183f34; font-size: 15px; line-height: 1.3; text-overflow: clip; white-space: normal; }
+    .mece-path-sections { display: grid; gap: 7px; margin-top: 10px; }
+    .mece-path-section { padding-top: 7px; border-top: 1px dashed #bfd5ce; }
+    .mece-path-section:first-child { padding-top: 0; border-top: 0; }
+    .mece-path-section b { display: block; color: #285a4d; font-size: 10px; }
+    .mece-path-section p { margin: 2px 0 0; color: #52665f; font-size: 9px; line-height: 1.45; }
+    .mece-path-note { margin-top: auto; padding-top: 8px; color: #2f7765; font-size: 9px; font-weight: 850; }
+    .mece-graph-node.is-executable { display: flex; flex-direction: column; padding: 13px 14px; }
+    .mece-graph-node.is-executable:hover { transform: none; }
+    .mece-graph-node.is-executable > strong {
+      overflow: visible;
+      margin-top: 8px;
+      color: #1f3730;
+      font-size: 15px;
+      line-height: 1.35;
+      text-overflow: clip;
+      white-space: normal;
+    }
+    .mece-card-section { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(90,117,107,.18); }
+    .mece-card-section-head { display: flex; gap: 7px; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .mece-card-section-head b { color: #24483e; font-size: 11px; }
+    .mece-card-execution { padding: 2px 7px; border-radius: 999px; color: #19634f; background: #dff1ea; font-size: 8px; font-weight: 900; }
+    .mece-card-execution.support { color: #92531d; background: #fbe7cf; }
+    .mece-card-execution.pending { color: #784388; background: #efe1f3; }
+    .mece-card-list { margin: 0; padding-left: 18px; color: #455950; font-size: 10px; line-height: 1.45; }
+    .mece-card-list li + li { margin-top: 3px; }
+    .mece-card-list.pass { color: #315c50; }
+    .mece-card-actions { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 10px; }
+    .mece-card-check-label { display: inline-flex; gap: 7px; align-items: center; min-height: 30px; padding: 6px 9px; border: 1px solid #bfd8d0; border-radius: 9px; color: #28594c; background: #eff8f5; font-size: 10px; font-weight: 850; cursor: pointer; }
+    .mece-card-check-label input { width: 15px; height: 15px; margin: 0; accent-color: #19836a; }
+    .mece-graph-node.done .mece-card-check-label { border-color: #63a995; color: #fff; background: #19836a; }
+    .mece-locate { margin-left: auto; padding: 6px 8px; border: 1px solid #cfddd8; border-radius: 8px; color: #4a675e; background: rgba(255,255,255,.78); font-size: 9px; font-weight: 800; }
+    .mece-pending-note { margin-top: auto; padding: 8px 9px; border: 1px dashed #bb8bc7; border-radius: 9px; color: #754384; background: rgba(250,241,252,.85); font-size: 9px; font-weight: 800; line-height: 1.4; }
+    /* === 三态判定按钮：通过 / 未通过 / 无需测试 === */
+    .verdict-actions { display: flex; gap: 5px; align-items: center; margin-top: auto; padding-top: 10px; flex-wrap: wrap; }
+    .verdict-btn { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; padding: 5px 8px; border: 1px solid #c9d8d2; border-radius: 8px; color: #4c6159; background: #fff; font-size: 10px; font-weight: 850; cursor: pointer; white-space: nowrap; }
+    .verdict-btn:hover { border-color: #93afa4; background: #f6faf8; }
+    .verdict-btn:focus-visible { outline: 2px solid #2aa784; outline-offset: 2px; }
+    .verdict-btn.pass.active { color: #fff; border-color: #14735f; background: #14735f; }
+    .verdict-btn.fail.active { color: #fff; border-color: #b93a2c; background: #b93a2c; }
+    .verdict-btn.skip.active { color: #fff; border-color: #6d7b76; background: #6d7b76; }
+    .mece-graph-node.verdict-fail, .priority-card.verdict-fail, .test-card.verdict-fail { border-color: #d98a80 !important; box-shadow: 0 0 0 3px rgba(185,58,44,.12); }
+    .mece-graph-node.verdict-skip, .priority-card.verdict-skip, .test-card.verdict-skip { opacity: .7; }
+    .page-head-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .export-fail-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border: 1px solid #e2b6af; border-radius: 10px; color: #a5342a; background: #fff5f3; font-size: 12px; font-weight: 850; cursor: pointer; }
+    .export-fail-btn:hover { border-color: #b93a2c; background: #ffece8; }
+    .export-fail-btn .fail-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; color: #fff; background: #b93a2c; font-size: 11px; font-weight: 900; }
+    .node-verdict-flag { padding: 2px 6px; border-radius: 999px; font-size: 9px; font-weight: 900; }
+    .node-verdict-flag.fail { color: #a5342a; background: #f9e3df; }
+    .node-verdict-flag.skip { color: #5f6d68; background: #e9eeec; }
+    .mece-graph-node.is-route { cursor: default; }
+    .l09-overview { display: grid; gap: 16px; }
+    .priority-workbench { display: grid; gap: 24px; margin-top: 24px; }
+    .priority-section {
+      overflow: hidden;
+      border: 1px solid #c9d9d3;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(29, 63, 53, .07);
+    }
+    .priority-section.high { border-color: #86bfae; box-shadow: 0 10px 32px rgba(22, 119, 91, .1); }
+    .priority-section-head { display: flex; gap: 18px; align-items: center; justify-content: space-between; padding: 21px 24px; border-bottom: 1px solid #dce6e2; background: #f7faf9; }
+    .priority-section.high .priority-section-head { background: linear-gradient(90deg, #e9f7f2, #f8fbfa); }
+    .priority-kicker { color: #17705a; font-size: 10px; font-weight: 900; letter-spacing: .12em; }
+    .priority-section-head h2 { margin: 4px 0 3px; font-size: 22px; }
+    .priority-section-head p { margin: 0; color: #66766f; font-size: 12px; }
+    .priority-progress { flex: 0 0 auto; min-width: 122px; padding: 11px 14px; border: 1px solid #bed9d0; border-radius: 14px; color: #1d5949; background: #fff; text-align: center; }
+    .priority-progress strong { display: block; font-size: 22px; line-height: 1; }
+    .priority-progress span { display: block; margin-top: 5px; font-size: 10px; font-weight: 800; }
+    .priority-progress.complete { color: #fff; border-color: #178069; background: #178069; }
+    .priority-section-body { padding: 22px 24px 26px; }
+    .priority-callout { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 20px; padding: 12px 14px; border-radius: 11px; color: #355d52; background: #eef7f4; font-size: 12px; line-height: 1.55; }
+    .priority-callout.low { color: #6a583e; background: #faf5ec; }
+    .priority-group + .priority-group { margin-top: 24px; }
+    .priority-group-head { display: flex; gap: 10px; align-items: center; margin: 0 0 11px; color: #33473f; font-size: 13px; }
+    .priority-group-head span { padding: 3px 8px; border-radius: 999px; color: #4c6d62; background: #eaf1ef; font-size: 9px; font-weight: 850; }
+    .priority-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; align-items: stretch; }
+    .priority-card {
+      display: flex;
+      min-width: 0;
+      min-height: 310px;
+      flex-direction: column;
+      padding: 16px 17px;
+      border: 1px solid #d3dfdb;
+      border-top: 4px solid #729b8f;
+      border-radius: 15px;
+      color: #263a34;
+      background: #fff;
+      box-shadow: 0 5px 16px rgba(28, 67, 56, .06);
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .priority-card.high { border-top-color: #17836a; }
+    .priority-card.low { border-top-color: #c08a42; background: #fffdf9; }
+    .priority-card.pending { border-top-color: #9858a9; background: #fcf8fd; }
+    .priority-card.done { border-color: #6ab59f; background: #f2faf7; box-shadow: 0 0 0 3px rgba(31,143,112,.12); }
+    .priority-card.done .mece-card-check-label { color: #fff; border-color: #178069; background: #178069; }
+    .priority-card-top { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .priority-rank { padding: 2px 7px; border-radius: 999px; color: #fff; background: #178069; font-size: 9px; font-weight: 900; }
+    .priority-card.low .priority-rank { background: #a96f28; }
+    .priority-card.pending .priority-rank { background: #8a4c99; }
+    .priority-stage { color: #597269; font-size: 9px; font-weight: 850; }
+    .priority-source { margin-left: auto; color: #7a8782; font-size: 9px; font-weight: 800; }
+    .priority-card-title { margin: 10px 0 0; font-size: 17px; line-height: 1.35; }
+    .priority-card .mece-card-section { margin-top: 12px; }
+    .priority-card .mece-card-section-head b { font-size: 12px; }
+    .priority-card .mece-card-list { font-size: 12px; line-height: 1.55; }
+    .priority-card .mece-card-actions { margin-top: auto; }
+    details.priority-low > summary { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 20px 24px; cursor: pointer; background: #fffaf2; }
+    details.priority-low > summary::after { content: "展开选测"; padding: 6px 10px; border: 1px solid #dfc79f; border-radius: 9px; color: #76572c; background: #fff; font-size: 10px; font-weight: 850; }
+    details.priority-low[open] > summary::after { content: "收起选测"; }
+    .priority-summary-main { min-width: 0; }
+    .priority-summary-main strong { display: block; color: #4f422f; font-size: 20px; }
+    .priority-summary-main span { display: block; margin-top: 4px; color: #7a6a54; font-size: 12px; }
+    .priority-summary-stats { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+    .priority-summary-stats span { padding: 5px 9px; border-radius: 999px; color: #715b38; background: #f4e9d7; font-size: 10px; font-weight: 850; white-space: nowrap; }
+    .priority-summary-stats .pending { color: #754384; background: #efe1f3; }
+    .priority-section .mece-panel:not(.expanded) { position: relative; top: auto; max-height: none; border-radius: 16px; box-shadow: 0 7px 22px rgba(24, 66, 55, .08); }
+    .priority-section .mece-panel:not(.expanded) .mece-viewport { height: 760px; min-height: 760px; }
+    .priority-section.high .mece-panel { border-color: #8fc6b6; }
+    .priority-section.high .mece-panel-head { background: linear-gradient(90deg, #eff9f5, #fff); }
+    .priority-low .mece-panel { border-color: #dbc49e; }
+    .priority-low .mece-panel-head { background: linear-gradient(90deg, #fffaf2, #fff); }
+    .mece-graph-node[data-search-scope="graph"].search-dim { opacity: .16; }
+    .mece-graph-node[data-search-scope="graph"].search-match { z-index: 5; border-color: #e38b2f; box-shadow: 0 0 0 4px rgba(227,139,47,.22), 0 10px 24px rgba(26,76,61,.16); }
+    .test-card.focus-flash { animation: focusFlash 1.2s ease; }
+    @keyframes focusFlash { 0%, 100% { box-shadow: none; } 25%, 70% { border-color: #2b9a7e; box-shadow: 0 0 0 5px rgba(43,154,126,.14); } }
+    .mece-panel.expanded .mece-branch-grid { grid-template-columns: repeat(2, minmax(230px, 1fr)); }
+    .mece-panel.expanded .mece-viewport { padding: 22px 28px; }
+
+    .check-section { margin-top: 28px; }
+    .check-section-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .check-section h3 { margin: 0; font-size: 18px; }
+    .count-chip { padding: 4px 9px; border-radius: 999px; color: var(--accent); background: var(--accent-soft); font-size: 11px; font-weight: 800; }
+    .test-list { display: grid; gap: 10px; }
+    .stage-list { display: grid; gap: 18px; margin-top: 16px; }
+    .stage-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 4px 16px rgba(30,45,40,.04); }
+    .stage-head { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); background: #f7faf8; }
+    .stage-number { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; color: #fff; background: var(--accent); font-size: 18px; font-weight: 850; }
+    .stage-head h3 { margin: 0; font-size: 19px; }
+    .stage-head p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .stage-progress { color: var(--accent); font-size: 12px; font-weight: 800; }
+    .stage-body { padding: 18px 20px 20px; }
+    .stage-start { padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); }
+    .stage-start strong { display: block; margin-bottom: 7px; font-size: 12px; }
+    .stage-start .point-list { font-size: 13px; }
+    .stage-subtitle { margin: 18px 0 10px; color: #3a4942; font-size: 13px; font-weight: 800; }
+    .stage-exit { margin-top: 14px; padding: 12px 14px; border-left: 3px solid #9ab8ad; border-radius: 0 9px 9px 0; color: #4c5d55; background: #f4f7f6; font-size: 12px; }
+    .test-card {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      transition: border-color .16s ease, background .16s ease;
+    }
+    .test-card:hover { border-color: #b8c7c1; }
+    .test-card.done { border-color: #b7dccf; background: #f5fbf8; }
+    .test-card[hidden] { display: none; }
+    .test-check { width: 19px; height: 19px; margin: 3px 0 0; accent-color: var(--accent); }
+    .test-title-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .test-id { color: var(--accent); font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .test-title { font-weight: 760; }
+    .test-tag { padding: 2px 7px; border-radius: 999px; color: #2d6959; background: #e6f3ef; font-size: 10px; font-weight: 800; }
+    .test-tag.branch { color: #81531c; background: var(--warn-soft); }
+    .operation-box { margin-top: 11px; padding: 12px 14px; border-radius: 10px; background: #f6f8f7; }
+    .operation-head { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .operation-head b { font-size: 12px; }
+    .execution-tag { padding: 2px 7px; border-radius: 999px; color: #57645e; background: #e8edeb; font-size: 10px; font-weight: 750; }
+    .execution-tag.support { color: #835019; background: var(--warn-soft); }
+    .operation-list { counter-reset: operation; display: grid; gap: 4px; color: #35423c; font-size: 13px; }
+    .operation-list li { position: relative; padding-left: 24px; }
+    .operation-list li::before { counter-increment: operation; content: counter(operation); position: absolute; left: 0; top: .15em; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #fff; background: #719589; font-size: 10px; font-weight: 800; }
+    .test-body { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; margin-top: 9px; color: #43505a; font-size: 13px; }
+    .test-body b { display: block; margin-bottom: 2px; color: #78837d; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .test-data { margin-top: 4px; color: #59665f; }
+    .test-next { margin-top: 9px; padding-top: 8px; border-top: 1px dashed #d7dfdb; color: #476159; font-size: 12px; font-weight: 700; }
+    details.branch-group, details.reference {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    details > summary {
+      list-style: none;
+      padding: 16px 18px;
+      font-weight: 760;
+      cursor: pointer;
+    }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::after { content: "＋"; float: right; color: var(--muted); }
+    details[open] > summary::after { content: "－"; }
+    .details-body { padding: 0 18px 18px; }
+    .risk-group { border-color: #edc99c !important; background: #fffdfa !important; }
+    .risk-group > summary { color: #8a5316; }
+
+    .markdown h2 { margin: 30px 0 12px; font-size: 24px; }
+    .markdown h3 { margin: 24px 0 10px; font-size: 18px; }
+    .markdown h4 { margin: 20px 0 8px; }
+    .markdown p { margin: 9px 0; }
+    .markdown ul, .markdown ol { padding-left: 22px; }
+    .markdown li { margin: 5px 0; }
+    .markdown code { padding: 2px 5px; border-radius: 5px; color: #195e50; background: #eaf3f0; font-family: Consolas, monospace; font-size: .9em; }
+    pre {
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 18px;
+      border-radius: 12px;
+      color: #d7e8e2;
+      background: #182a25;
+      font: 13px/1.65 Consolas, "Microsoft YaHei", monospace;
+    }
+    .table-wrap { max-width: 100%; overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+    th { color: #405049; background: #edf3f0; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+
+    .bottom-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .empty-search { padding: 24px; border: 1px dashed #bdc7c2; border-radius: 12px; color: var(--muted); text-align: center; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 50; padding: 11px 15px; border-radius: 10px; color: #fff; background: #183a31; box-shadow: var(--shadow); opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    /* === L01 占位卡入口布局：外层一屏总览，滚动/缩放/逐卡判定收敛到全屏执行现场 === */
+    .entry-overview { margin: 0 0 18px; }
+    .entry-overview > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #315c51; font-weight: 800; font-size: 13px; }
+    .entry-overview > summary::-webkit-details-marker { display: none; }
+    .entry-overview > summary::before { content: '\25B8'; font-size: 12px; color: var(--accent); }
+    .entry-overview[open] > summary::before { content: '\25BE'; }
+    .entry-overview > .entry-overview-body { padding: 16px 0 0; }
+    .entry-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+    .entry-card {
+      position: relative; display: flex; flex-direction: column; width: 100%;
+      padding: 24px 26px 20px; border: 1px solid #b9d5cc; border-radius: 18px;
+      background: linear-gradient(160deg, #f4fbf8, #fff 60%);
+      box-shadow: 0 10px 30px rgba(24,66,55,.08);
+      cursor: pointer; text-align: left; font-family: inherit; color: inherit;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .entry-card:hover { transform: translateY(-3px); border-color: #7fbfae; box-shadow: 0 16px 38px rgba(24,66,55,.15); }
+    .entry-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .entry-card.low { background: linear-gradient(160deg, #fffaf2, #fff 60%); border-color: #dbc49e; }
+    .entry-card.low:hover { border-color: #d0a95f; }
+    .entry-kicker { color: var(--accent); font-size: 11px; font-weight: 900; letter-spacing: .1em; }
+    .entry-card.low .entry-kicker { color: #a87b2e; }
+    .entry-card h3 { margin: 8px 0 6px; font-size: 21px; color: #173d33; }
+    .entry-card p.entry-desc { margin: 0 0 18px; color: #66766f; font-size: 12px; line-height: 1.6; }
+    .entry-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .entry-stat { padding: 12px 6px; border-radius: 11px; background: #fff; border: 1px solid #e2ece8; text-align: center; }
+    .entry-stat b { display: block; font-size: 24px; line-height: 1.1; }
+    .entry-stat span { display: block; margin-top: 4px; color: #6c7d76; font-size: 11px; }
+    .entry-stat.untest b { color: #6b7a74; }
+    .entry-stat.pass b { color: #14735f; }
+    .entry-stat.fail b { color: #c0392b; }
+    .entry-stat.skip b { color: #6d7b76; }
+    .entry-bar { display: block; height: 9px; border-radius: 999px; background: #e4efea; overflow: hidden; margin-bottom: 18px; }
+    .entry-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#2aa784,#14735f); transition: width .2s ease; }
+    .entry-card.low .entry-bar > span { background: linear-gradient(90deg,#e0a94a,#b98424); }
+    .entry-cta { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 11px; background: #14735f; color: #fff; font-weight: 900; font-size: 13px; }
+    .entry-card.low .entry-cta { background: #a87b2e; }
+    .entry-card:hover .entry-cta { filter: brightness(1.06); }
+    .entry-mece-host .mece-panel { display: none; }
+    .entry-mece-host .mece-panel.expanded { display: flex; }
+    body.sidebar-collapsed .mece-panel.expanded { inset: 20px 24px; }
+    .entry-note { margin: 16px 0 0; color: #6c7d76; font-size: 12px; text-align: center; }
+
+    .backdrop { display: none; }
+
+    @media (max-width: 1050px) {
+      .chain-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .global-progress { display: none; }
+      .status-pill { display: none; }
+      .search { width: 180px; }
+      .test-body { grid-template-columns: 1fr; gap: 8px; }
+      .top-brief { grid-template-columns: 1fr; }
+      .priority-card-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    }
+    @media (max-width: 1180px) {
+      .chain-workbench { width: 100%; grid-template-columns: 1fr; }
+      .mece-panel { position: relative; top: auto; max-height: none; order: -1; }
+      .mece-viewport { max-height: 680px; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      body.sidebar-collapsed .sidebar.open { transform: translateX(0); }
+      body.sidebar-collapsed .backdrop.show { opacity: 1; pointer-events: auto; }
+      .backdrop { position: fixed; inset: 0; z-index: 15; display: block; background: rgba(10,24,20,.45); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+      .backdrop.show { opacity: 1; pointer-events: auto; }
+      .shell { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .topbar { padding: 10px 18px; }
+      .status-pill { display: none; }
+      .search { width: 150px; }
+      .content { width: min(100% - 32px, 760px); padding-top: 24px; }
+      .hero { padding: 28px 24px; }
+      .info-grid { grid-template-columns: 1fr; }
+      .mece-panel.expanded { inset: 12px; }
+    }
+    @media (max-width: 560px) {
+      .top-context { min-width: 0; }
+      .breadcrumb { display: none; }
+      .top-title { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .search { display: none; }
+      .chain-grid, .stats { grid-template-columns: 1fr; }
+      .page-head-row { display: block; }
+      .page-meter { width: 100%; margin-top: 14px; text-align: left; }
+      .test-card { padding: 14px; }
+      .bottom-nav { flex-direction: column; }
+      .prototype-banner { align-items: flex-start; flex-direction: column; }
+      .mece-panel-head { align-items: flex-start; }
+      .mece-panel.expanded .mece-branch-grid { grid-template-columns: 1fr; }
+      .priority-section-head, details.priority-low > summary { align-items: flex-start; flex-direction: column; }
+      .priority-progress { width: 100%; }
+      .priority-summary-stats { margin-left: 0; }
+      .priority-card-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sidebar, .topbar, .bottom-nav, .hero-actions, .search { display: none !important; }
+      .shell { margin: 0; }
+      .content { width: 100%; padding: 0; }
+      body { background: #fff; }
+      .test-card, .panel, .info-card, .priority-card { break-inside: avoid; box-shadow: none; }
+      details > .details-body { display: block !important; }
+      details.priority-low > .priority-section-body { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="执行导航">
+      <div class="brand">
+        <div class="brand-kicker">TEST RUNBOOK</div>
+        <h1>1201专题页</h1>
+        <p>通用专题页（1~6活动自适应版式）测试执行台</p>
+        <div class="brand-release">T004.1201-topic-page · v1.0.0 · 草稿</div>
+      </div>
+      <nav id="main-nav"></nav>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="shell">
+      <header class="topbar">
+        <button class="icon-button menu-toggle" id="menu-toggle" aria-label="打开菜单">☰</button>
+        <div class="top-context">
+          <div class="breadcrumb" id="breadcrumb">执行台</div>
+          <div class="top-title" id="top-title">执行首页</div>
+        </div>
+        <div class="status-pill"><span class="status-dot"></span>开发前设计</div>
+        <div class="global-progress">
+          <div class="progress-row"><span>总进度</span><strong id="global-progress-text">0 / 0</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="global-progress-fill"></div></div>
+        </div>
+        <input class="search" id="search" type="search" placeholder="筛选当前页" aria-label="筛选当前页">
+        <button class="icon-button" id="export-button" title="导出执行进度">导出</button>
+      </header>
+
+      <main class="content" id="content" tabindex="-1"></main>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="text/plain" id="markdown-source">
+# 1201专题页 · 链路式测试执行手册
+
+> 5 条真实用户链路、34 张高优先级必测卡。勾选只代表本地人工执行记录，不代表 AI 已完成测试。
+
+---
+
+# 第一部分 · 测前准备
+
+> 开始任何链路前，先准备账号、配置、环境能力与核对口径。
+
+## 公共测试数据与配置
+
+### 测试账号（执行前置）
+
+| 代号 | 初始状态 |
+| --- | --- |
+| A01 | B端后台唯一测试账号，有专题页管理权限 |
+| U01 | 普通C端用户，可从各入口进入专题页 |
+| U02 | 用于外部小程序拉起取消/授权拒绝测试 |
+
+### 公共测试数据：B端专题配置
+
+| 专题ID | 活动数量N | 坑位配置状态 | 专题状态 | 用途 |
+| --- | --- | --- | --- | --- |
+| TP_1001 | 3（1主推+2双列） | #1签单日历station / #2饿了么口令 / #3淘宝口令 | 启用 | 批次2主渲染用 |
+| TP_1002 | 6（2×3六宫格） | #1~#6全部配齐，含5种跳转方式 | 启用 | 批次2长页面+批次3跳转全用 |
+| TP_1003 | 1（单核巨幅卡） | 配齐 | 关闭 | 批次3兜底态用 |
+| TP_1004 | 4（2×2四宫格） | #1#2配齐，#3#4未配 | 尝试启用（预期被拦截） | 批次1未配齐拦截用 |
+
+### 坑位跳转方式配置样例（TP_1002）
+
+| 坑位# | 跳转方式 | 参数 |
+| --- | --- | --- |
+| #1 | station 站内路径 | 站内页面路径=签单日历 |
+| #2 | code 口令 | 去向=饿了么，口令=￥￥示例饿了么口令￥￥ |
+| #3 | code 口令 | 去向=淘宝，口令=￥￥示例淘口令￥￥ |
+| #4 | miniapp 外部小程序 | AppID=测试AppID，路径=pages/index |
+| #5 | h5 H5链接 | https://test.example.com |
+| #6 | 官方活动 | 平台=饿了么，活动ID=TEST001，类型=饿了么弹窗 |
+
+### 故障模拟能力准备
+
+- 能将专题底图或活动图URL替换为无效地址，模拟图片加载失败
+- 能模拟弱网/断网环境
+- 能让外部小程序拉起时用户手动取消
+- 能让系统剪贴板授权被拒绝
+- 能在后台切换专题启用/关闭状态
+
+## 链路总览
+
+| 链路 | 中文简称 | 用户目标 | 分组 |
+| --- | --- | --- | --- |
+| L01 | 新建配置专题 | 运营新建专题并配齐所有坑位后启用 | B端运营配置 |
+| L02 | 编辑扩缩容与删除 | 运营编辑已有专题：扩缩容活动数量、启用态禁删 | B端运营配置 |
+| L03 | C端进入渲染版式 | C端用户从各入口进入专题页验证1~6版式自适应渲染 | C端页面渲染 |
+| L04 | 5种跳转方式承接 | C端用户点击活动卡执行5种跳转+口令抽屉交互 | C端跳转与异常态 |
+| L05 | 图裂降级与专题关闭兜底 | C端异常态：图片加载失败独立降级+专题关闭/删除兜底 | C端跳转与异常态 |
+
+# 第二部分 · 测试用例
+
+> 路径说明卡用于理解，不计测试数；实际测试卡才需要人工判定。
+
+## 链路 01｜运营新建专题并配齐所有坑位后启用
+
+### 用户目标
+
+- 用户目标：运营A从零开始新建一个专题，配置底图、选活动数量、逐个配齐坑位后成功启用
+
+### 起点与前置数据
+
+- 账号：A01运营账号已登录后台
+- 入口：专题页管理列表页可正常访问
+
+### 完整链路图（MECE）
+
+```text
+进入与基础配置 → 坑位弹窗配置 → 配齐校验与启用
+```
+
+### 执行清单（测到哪行勾哪行）
+
+| 完成 | 测试点 | 可见 | 数据 | 恢复 | 下一步 |
+| --- | --- | --- | --- | --- | --- |
+| ☐ | 1.1 打开新增抽屉并验证默认值 | 右侧抽屉滑出，专题ID隐藏（新建态） | 活动数量默认1，状态默认关闭；列表为空 | — | →T001-2 |
+| ☐ | 1.2 填写专题名称并验证字符边界 | 2字符和20字符可保存成功 | 21字符被截断或保存时提示超限 | — | →T001-3 |
+| ☐ | 1.3 上传专题底图并验证校验 | 有效图上传成功展示缩略图 | 超限和非图片被拦截并提示；取消后不影响其他字段 | — | →T001-4 |
+| ☐ | 1.4 切换活动数量N=1→6验证版式方块联动 | 每次切换后方块实时变形不延迟 | 1=单巨幅、2=上下双横、3=1横+2双列、4=2×2、5=1横+四宫格、6=2×3 | — | →T001-5 |
+| ☐ | 1.5 打开坑位弹窗验证尺寸锁定与5种跳转显隐 | 坑位尺寸只读显示702×320px不可编辑 | 切换跳转方式时仅显示对应字段，其他全部隐藏无残留 | — | →T001-6 |
+| ☐ | 1.6 填写备注名+上传活动图并保存单个坑位 | 弹窗关闭 | 对应版式方块从虚线变为实线+缩略图预览；配置完成度实时+1 | — | →T001-7 |
+| ☐ | 1.7 配置完成度未到N/N时拦截启用 | 切换被拦截 | 状态开关自动弹回关闭；提示文案明确「请先补齐所有活动坑位」 | — | →T001-8 |
+| ☐ | 1.8 全部配齐后成功启用并生成站内调用路径 | 保存成功无报错 | 列表该行显示绿色启用标签；站内调用路径为pages/topic/index?id=TP_xxxx格式；路径可一键复制 | — | →L02 或结束 |
+
+### 链路结束后的数据核对
+
+- 专题ID自动生成且格式正确（TP_加数字）
+- 站内调用路径可复制且格式正确
+- 列表中启用态专题有启用标签，关闭态有关闭标签
+
+### 本链路清理/恢复
+
+- 删除或关闭测试用临时专题（TP_99xx），保留正式测试专题供后续链路使用
+
+---
+
+## 链路 02｜运营编辑已有专题：扩缩容活动数量、启用态禁删
+
+### 用户目标
+
+- 用户目标：运营A编辑已有启用专题，扩缩容活动数量并验证自动置回关闭、二次确认裁剪，以及启用态禁止直接删除
+
+### 起点与前置数据
+
+- 账号：A01运营账号已登录后台
+- 前置专题：TP_1001已启用，活动数量N=3，全部配齐
+- 前置专题：另有一个已关闭状态的专题用于删除测试
+
+### 完整链路图（MECE）
+
+```text
+扩缩容联动 → 删除规则
+```
+
+### 执行清单（测到哪行勾哪行）
+
+| 完成 | 测试点 | 可见 | 数据 | 恢复 | 下一步 |
+| --- | --- | --- | --- | --- | --- |
+| ☐ | 1.1 启用态专题调大N自动置回关闭 | 原#1~#3版式方块完整保留缩略图 | #4#5自动补出虚线待配置方块；专题状态自动置回关闭而非保留启用 | — | →T002-2 |
+| ☐ | 1.2 调小N二次确认并裁剪末尾 | 二次确认框文案包含被裁坑位编号#4#5 | 确认后方块变为3个，原#4#5配置被清除 | — | →T002-3 |
+| ☐ | 1.3 启用态编辑单个坑位后即时生效 | B端保存成功无报错 | C端U01下一次进入TP_1001时看到新配置；无需重新启用专题 | — | →T002-4 |
+| ☐ | 1.4 启用态禁删与关闭态可删 | 启用态删除被拦截，提示文案正确 | 关闭态删除弹出二次确认后专题从列表消失；旧分享链接进入C端→A8兜底态 | — | →Batch 2 |
+
+### 链路结束后的数据核对
+
+- 启用态调大N后状态确实自动置回关闭
+- 调小N后被裁坑位配置无法恢复（列表不再展示）
+- 启用态删除被拦截且专题未被删除
+
+### 本链路清理/恢复
+
+- 保留至少3个不同N值的启用专题供Batch2使用
+- 保留一个关闭态专题供Batch3兜底态使用
+
+---
+
+## 链路 03｜C端用户从各入口进入专题页验证1~6版式自适应渲染
+
+### 用户目标
+
+- 用户目标：用户U01从首页各入口带专题ID进入，按活动数量N自适应渲染正确版式，底图延伸底色自然衔接，纯图热区零硬编码
+- 核心价值：验证PRD §3.2 的6套版式矩阵全部正确实现
+
+### 起点与前置数据
+
+- 账号：U01用户已登录小程序
+- 后台配置：Batch1完成后至少有N=1启用专题、N=3启用专题、N=6启用专题
+- 入口：首页金刚区/Banner/弹窗/分享卡片均已关联到测试专题
+
+### 完整链路图（MECE）
+
+```text
+入口与基础结构 → 6套版式自适应 → 底图过渡与延伸底色 → 纯图热区零硬编码
+```
+
+### 执行清单（测到哪行勾哪行）
+
+| 完成 | 测试点 | 可见 | 数据 | 恢复 | 下一步 |
+| --- | --- | --- | --- | --- | --- |
+| ☐ | 1.1 从首页金刚区进入专题页验证基础结构 | 页面不白屏 | 左上返回胶囊在安全区；通铺专题底图正常显示；活动配置网格加载成功 | — | →T003-2 |
+| ☐ | 1.2 从4种入口分别进入验证不串专题 | 四种入口均正常打开正确专题 | 每次版式渲染一致；返回后回到首页不残留专题状态 | — | →T003-3 |
+| ☐ | 1.3 N=1单核巨幅卡版式验证 | 仅1张巨幅竖卡占满首屏核心舞台 | 圆角18px，左右各12px边距；首屏饱满无空旷 | — | →T003-4 |
+| ☐ | 1.4 N=3 1主推+2双列版式验证 | #1顶置通栏横卡（约702×320） | #2#3左右双列卡（约342×372）；一屏完整露出无截断 | — | →T003-5 |
+| ☐ | 1.5 N=4和N=5版式验证 | N=4为2×2等尺寸对称排布 | N=5为1横+下方2×2无奇数缺角 | — | →T003-6 |
+| ☐ | 1.6 N=6双列六宫格长页面滚动与延伸底色 | 6张双列卡纵向顺滑滚动 | 底部自然衔接延伸底色；无白底断层或拉伸变形 | — | →T003-7 |
+| ☐ | 1.7 验证纯图热区零硬编码 | 每张活动卡图外无固定标题栏、副标题、价格或按钮 | 整张活动配置图即完整视觉卡与点击热区 | — | →T003-8 |
+| ☐ | 1.8 底图过渡区380px以下渐隐验证 | 底图下沿平滑渐隐，非硬切断 | 底部衔接中性灰#F5F5F7无露白 | — | →Batch 3 |
+
+### 链路结束后的数据核对
+
+- 6套版式均可独立渲染不串版
+- 左右边距各12px、卡间距10px、圆角正确
+- 延伸底色自然衔接不露白
+
+### 本链路清理/恢复
+
+- —
+
+---
+
+## 链路 04｜C端用户点击活动卡执行5种跳转+口令抽屉交互
+
+### 用户目标
+
+- 用户目标：用户U01/02点击专题页活动卡，按配置执行站内跳转/口令抽屉/外部小程序/H5/webview/官方活动转链
+- 核心价值：验证PRD §2 下游点击响应和 §6 第三阶段跳转承接完整闭环
+
+### 起点与前置数据
+
+- 账号：U01已登录小程序
+- 后台配置：TP_1002（N=6）全部坑位配置了station/code(饿)/code(淘)/miniapp/h5/官方活动各一种
+- 测试能力：剪贴板授权拒绝可模拟、外部小程序拉起可手动取消
+
+### 完整链路图（MECE）
+
+```text
+station 当前小程序路径 → code 口令抽屉 → miniapp 外部小程序 → h5 H5链接与官方活动
+```
+
+### 执行清单（测到哪行勾哪行）
+
+| 完成 | 测试点 | 可见 | 数据 | 恢复 | 下一步 |
+| --- | --- | --- | --- | --- | --- |
+| ☐ | 1.1 station当前小程序路径跳转签单日历成功 | 成功navigateTo到签单日历页 | 返回后回到专题页原位置 | — | →T004-2 |
+| ☐ | 1.2 code口令抽屉饿了么蓝系样式+一键复制 | 原位弹出底部抽屉而非跳转离开页面 | 抽屉为饿了么蓝系配色；口令文本在圆角框内；复制后Toast提示「口令已复制，请打开饿了么App」 | — | →T004-3 |
+| ☐ | 1.3 code口令抽屉淘宝橙系样式验证 | 抽屉为淘宝橙系配色，与饿了么蓝明显不同 | Toast提示「口令已复制，请打开手机淘宝」 | — | →T004-4 |
+| ☐ | 1.4 关闭抽屉留在原专题位置 | 两种关闭方式均能收起抽屉 | 关闭后回到点击前的专题页原位置（未滚动到顶部） | — | →T004-5 |
+| ☐ | 1.5 剪贴板授权拒绝时长按复制降级 | Toast提示「复制失败，请长按口令文本手动复制」 | 抽屉不关闭仍留在原页；口令框内文本可被长按选中 | — | →T004-6 |
+| ☐ | 1.6 miniapp外部小程序拉起成功 | 调用wx.navigateToMiniProgram拉起目标小程序 | 小程序正常打开 | — | →T004-7 |
+| ☐ | 1.7 miniapp拉起被用户取消时留在原页 | 留在专题页原位置 | 不跳转、不白屏、不崩溃 | — | →T004-8 |
+| ☐ | 1.8 h5链接打开内嵌webview | 打开内嵌webview加载目标H5页面 | 返回后回到专题页 | — | →T004-9 |
+| ☐ | 1.9 官方活动后端转链后按类型分发 | 后端转链成功返回口令 | 弹出饿了么蓝系底部抽屉（与纯code方式表现一致）；Toast反馈正确 | — | →Batch 3 异常态 |
+
+### 链路结束后的数据核对
+
+- 5种跳转方式每种至少一条成功路径可复现
+- 取消操作均能安全留在原页不丢失状态
+- 口令抽屉平台色配严格正确
+
+### 本链路清理/恢复
+
+- —
+
+---
+
+## 链路 05｜C端异常态：图片加载失败独立降级+专题关闭/删除兜底
+
+### 用户目标
+
+- 用户目标：用户U01/02在弱网/断网或通过旧分享链接进入关闭专题时，看到友好的降级或兜底页面，点击跳转能力不受图裂影响
+- 核心价值：验证PRD §5.1 A7图裂降级态和A8专题关闭兜底态完整实现
+
+### 起点与前置数据
+
+- 账号：U01已登录小程序
+- 后台配置：TP_1003已关闭状态（含可分享的旧链接）；TP_1001启用中但可临时将某坑位图URL改为无效地址
+- 故障能力：可单独替换某坑位或底图的URL为无效地址
+
+### 完整链路图（MECE）
+
+```text
+图裂降级态A7 → 专题关闭兜底态A8
+```
+
+### 执行清单（测到哪行勾哪行）
+
+| 完成 | 测试点 | 可见 | 数据 | 恢复 | 下一步 |
+| --- | --- | --- | --- | --- | --- |
+| ☐ | 1.1 底图加载失败退化为延伸底色不白屏 | 页面不白屏不崩溃 | 底图退化为中性灰#F5F5F7；所有活动卡正常渲染；可正常点击跳转 | 恢复底图URL | →T005-2 |
+| ☐ | 1.2 单张活动卡裂独立降级占位底板 | #1#3正常显示 | #2独立降级：品牌色占位底板+活动备注名称；其他卡片不受影响；点击降级的#2→跳转照常执行 | 恢复活动图URL | →T005-3 |
+| ☐ | 1.3 多张活动卡同时加载失败各自独立降级 | 每张异常卡各自独立展示备注名占位底板 | 正常卡不受影响；不整体崩溃 | 恢复所有URL | →T005-4 |
+| ☐ | 1.4 打开关闭专题的旧链接进入A8兜底态 | 不白屏不报错 | 不渲染底图和任何活动卡；居中展示柔和插画+主文案「专题活动已结束」+辅助说明；底部有「返回积分首页」按钮 | — | →T005-5 |
+| ☐ | 1.5 兜底态返回按钮与胶囊双入口验证 | 按钮→reLaunch跳转积分首页 | 胶囊→返回上一页；两种方式均不报错 | — | →链路结束 |
+
+### 链路结束后的数据核对
+
+- 关闭/不存在专题ID进入时兜底态稳定展示无异常
+- 图裂降级时热区完整性不受影响
+
+### 本链路清理/恢复
+
+- 恢复所有临时替换的无效图片URL，避免后续链路受影响
+
+---
+
+## 收尾
+
+- 本手册由 V2 结构化模型生成；规则变化时先更新模型再重新生成。
+- P0 决定链路完成；P1 与 Pending 不阻塞交付。
+  </script>
+  <script type="application/json" id="runbook-model">{"schema_version":2,"release":{"releaseId":"T004.1201-topic-page","version":"1.0.0","status":"draft","source":"04-测试与验证标准工作流生成","note":"1201专题页全新功能测试模型，开发完成后转frozen"},"project":{"id":"T004","title":"1201专题页","subtitle":"通用专题页（1~6活动自适应版式）测试执行台","status":"开发前设计","storage_key":"topic-page-test-t004","default_route":"home","hero_title":"一次只跑一条链路，清楚地知道下一步。","hero_description":"通用专题页的B端配置与C端渲染全链路测试，开发完成后开始执行。","batch_heading":"按 3 批顺序执行","batch_description":"批次1（B端配置）先跑完，批次2/3（C端）依赖B端配置好专题。"},"groups":["B端运营配置","C端页面渲染","C端跳转与异常态"],"accounts":[{"code":"A01","alias":"运营A","initial_state":"B端后台唯一测试账号，有专题页管理权限"},{"code":"U01","alias":"用户甲","initial_state":"普通C端用户，可从各入口进入专题页"},{"code":"U02","alias":"用户乙","initial_state":"用于外部小程序拉起取消/授权拒绝测试"}],"preparation":[{"title":"公共测试数据：B端专题配置","table":{"headers":["专题ID","活动数量N","坑位配置状态","专题状态","用途"],"rows":[["TP_1001","3（1主推+2双列）","#1签单日历station / #2饿了么口令 / #3淘宝口令","启用","批次2主渲染用"],["TP_1002","6（2×3六宫格）","#1~#6全部配齐，含5种跳转方式","启用","批次2长页面+批次3跳转全用"],["TP_1003","1（单核巨幅卡）","配齐","关闭","批次3兜底态用"],["TP_1004","4（2×2四宫格）","#1#2配齐，#3#4未配","尝试启用（预期被拦截）","批次1未配齐拦截用"]]}},{"title":"坑位跳转方式配置样例（TP_1002）","table":{"headers":["坑位#","跳转方式","参数"],"rows":[["#1","station 站内路径","站内页面路径=签单日历"],["#2","code 口令","去向=饿了么，口令=￥￥示例饿了么口令￥￥"],["#3","code 口令","去向=淘宝，口令=￥￥示例淘口令￥￥"],["#4","miniapp 外部小程序","AppID=测试AppID，路径=pages/index"],["#5","h5 H5链接","https://test.example.com"],["#6","官方活动","平台=饿了么，活动ID=TEST001，类型=饿了么弹窗"]]}},{"title":"故障模拟能力准备","points":["能将专题底图或活动图URL替换为无效地址，模拟图片加载失败","能模拟弱网/断网环境","能让外部小程序拉起时用户手动取消","能让系统剪贴板授权被拒绝","能在后台切换专题启用/关闭状态"]}],"cross_specs":[{"id":"X-01","title":"链接与口令专项","points":["站内调用路径格式 pages/topic/index?id=TP_xxxx 正确性","口令抽屉饿了么蓝/淘宝橙平台色配","剪贴板授权拒绝时的长按复制降级"],"refs":["L01","L04"]},{"id":"X-02","title":"生命周期专项","points":["专题启用→关闭→删除状态流转","C端访问已关闭/已删除专题均进入兜底态","启用态编辑即时在C端下一次进入时生效"],"refs":["L02","L03","L05"]}],"batches":[{"id":"batch-1","number":"1","name":"B端配置闭环","label":"Batch 1","description":"运营从新建到启用/关闭/删除的完整配置操作，必须先跑完才能进行C端测试。","prerequisite":"A01运营账号已登录后台，专题页管理入口可访问。","chains":["L01","L02"]},{"id":"batch-2","number":"2","name":"C端主渲染与版式","label":"Batch 2","description":"C端用户进入各启用专题验证1~6版式渲染、底图过渡、延伸底色。","prerequisite":"Batch 1 已完成，后台至少有 TP_1001（启用，N=3）和 TP_1002（启用，N=6）两个专题。","chains":["L03"]},{"id":"batch-3","number":"3","name":"C端跳转承接与异常态","label":"Batch 3","description":"验证5种跳转方式完整承接、口令抽屉交互、图裂降级态和专题关闭兜底态。","prerequisite":"Batch 2 已完成，TP_1001/TP_1002/TP_1003 的坑位配置已就绪。","chains":["L04","L05"]}],"chains":[{"id":"L01","short":"新建配置专题","title":"运营新建专题并配齐所有坑位后启用","group":"B端运营配置","risks":["活动数量联动失效导致版式方块不刷新","未配齐时能绕过拦截启用专题","站内调用路径格式错误"],"goal":[["用户目标","运营A从零开始新建一个专题，配置底图、选活动数量、逐个配齐坑位后成功启用"]],"preconditions":[["账号","A01运营账号已登录后台"],["入口","专题页管理列表页可正常访问"]],"stages":[{"id":"1","title":"进入列表并打开新增抽屉","start_steps":["点击新增按钮"]},{"id":"2","title":"填写名称、选模板、传底图","start_steps":["填写名称"]},{"id":"3","title":"逐个点击版式方块弹窗配置","start_steps":["点击第一个版式方块"]},{"id":"4","title":"全部配齐后启用专题","start_steps":["切换状态为启用"]}],"path_cards":{"p0":[{"id":"P0-P1","phase":"进入与基础配置","title":"进入列表→新增→填写名称→选活动数量N→传底图","sections":[{"title":"活动数量联动机制","text":"选择下拉框切换1到6，抽屉下半区版式方块实时联动变形，1→单核巨幅、2→上下双横卡、3→1横+2双列、4→2×2四宫格、5→1横+四宫格、6→2×3六宫格。方块位置和尺寸严格对应C端同构。"},{"title":"底图校验规则","text":"必填，PNG/JPG/WEBP≤2MB，不传则保存时拦截。专题名称2~20字符。"}]},{"id":"P0-P2","phase":"坑位弹窗配置","title":"点击版式方块→居中弹窗→填备注名→传活动图→选跳转方式","sections":[{"title":"坑位尺寸锁定","text":"弹窗内坑位位置与建议尺寸区域只读，随N和方块位置自动显示对应像素值：N=1时#1→702×780，N=3时#1→702×320、#2/#3→342×372。"},{"title":"5种跳转方式动态显隐","text":"切换跳转方式时仅显示当前方式对应字段，其他隐藏。station→仅站内路径下拉；code→口令文本+去向；官方活动→平台+活动ID+类型；miniapp→AppID+路径；h5→链接。"}]},{"id":"P0-P3","phase":"配齐校验与启用","title":"配置完成度实时计算→未配齐拦截→全部配齐后启用成功","sections":[{"title":"未配齐严禁启用","text":"配置完成度=已配齐/N，未到N/N时切换状态为启用会被拦截，开关自动弹回关闭。"},{"title":"站内调用路径","text":"专题首次保存时自动生成 pages/topic/index?id=TP_xxxx 格式路径，列表可一键复制。"}]}],"p1":[]},"tests":{"p0":[{"id":"T001-1","title":"打开新增抽屉并验证默认值","phase":"进入与基础配置","kind":"existing","source":"RULE-001","execution_type":"运营可执行","steps":["A01进入专题页管理列表","点击「+ 新增专题」"],"standards":["右侧抽屉滑出，专题ID隐藏（新建态）","活动数量默认1，状态默认关闭","列表为空"],"recovery":"—","next":"→T001-2","covers":["L01-R-001"]},{"id":"T001-2","title":"填写专题名称并验证字符边界","phase":"进入与基础配置","kind":"new","source":"L01-N-01","execution_type":"运营可执行","steps":["填写2字符名称「好名」保存草稿","清空后填20字符满值保存","尝试填21字符"],"standards":["2字符和20字符可保存成功","21字符被截断或保存时提示超限"],"recovery":"—","next":"→T001-3","covers":["L01-N-01"]},{"id":"T001-3","title":"上传专题底图并验证校验","phase":"进入与基础配置","kind":"new","source":"L01-N-02","execution_type":"运营可执行","steps":["上传有效PNG底图","尝试上传>2MB图片","尝试上传非图片文件如.txt","取消上传操作"],"standards":["有效图上传成功展示缩略图","超限和非图片被拦截并提示","取消后不影响其他字段"],"recovery":"—","next":"→T001-4","covers":["L01-N-02"]},{"id":"T001-4","title":"切换活动数量N=1→6验证版式方块联动","phase":"进入与基础配置","kind":"new","source":"RULE-002","execution_type":"运营可执行","steps":["依次切换下拉1→2→3→4→5→6","每次观察抽屉下半区版式方块排布"],"standards":["每次切换后方块实时变形不延迟","1=单巨幅、2=上下双横、3=1横+2双列、4=2×2、5=1横+四宫格、6=2×3"],"recovery":"—","next":"→T001-5","covers":["L01-R-002"]},{"id":"T001-5","title":"打开坑位弹窗验证尺寸锁定与5种跳转显隐","phase":"坑位弹窗配置","kind":"new","source":"RULE-003 + RULE-004","execution_type":"运营可执行","steps":["设N=3后点击#1顶置横卡方块","观察弹窗内坑位尺寸区域","依次切换跳转方式5种"],"standards":["坑位尺寸只读显示702×320px不可编辑","切换跳转方式时仅显示对应字段，其他全部隐藏无残留"],"recovery":"—","next":"→T001-6","covers":["L01-R-003","L01-R-004"]},{"id":"T001-6","title":"填写备注名+上传活动图并保存单个坑位","phase":"坑位弹窗配置","kind":"new","source":"RULE-016","execution_type":"运营可执行","steps":["填写活动备注名（50字符内）","上传有效活动配置图","选一种跳转方式配置完整参数","点击保存"],"standards":["弹窗关闭","对应版式方块从虚线变为实线+缩略图预览","配置完成度实时+1"],"recovery":"—","next":"→T001-7","covers":["L01-R-016"]},{"id":"T001-7","title":"配置完成度未到N/N时拦截启用","phase":"配齐校验与启用","kind":"new","source":"RULE-005","execution_type":"运营可执行","steps":["将活动数量设为4，仅配齐#1#2两个坑位","尝试把状态从关闭切为启用"],"standards":["切换被拦截","状态开关自动弹回关闭","提示文案明确「请先补齐所有活动坑位」"],"recovery":"—","next":"→T001-8","covers":["L01-R-005"]},{"id":"T001-8","title":"全部配齐后成功启用并生成站内调用路径","phase":"配齐校验与启用","kind":"new","source":"RULE-005 + RULE-017","execution_type":"运营可执行","steps":["配齐剩余所有坑位","确认配置完成度=N/N已配齐","切换状态为启用并保存","在列表查看该行"],"standards":["保存成功无报错","列表该行显示绿色启用标签","站内调用路径为pages/topic/index?id=TP_xxxx格式","路径可一键复制"],"recovery":"—","next":"→L02 或结束","covers":["L01-R-005","L01-R-017"]}],"p1":[],"pending":[]},"verification":["专题ID自动生成且格式正确（TP_加数字）","站内调用路径可复制且格式正确","列表中启用态专题有启用标签，关闭态有关闭标签"],"cleanup":["删除或关闭测试用临时专题（TP_99xx），保留正式测试专题供后续链路使用"]},{"id":"L02","short":"编辑扩缩容与删除","title":"运营编辑已有专题：扩缩容活动数量、启用态禁删","group":"B端运营配置","risks":["扩缩容时原配置丢失","启用态误删拦截失效","裁剪N后不二次确认导致数据丢失"],"goal":[["用户目标","运营A编辑已有启用专题，扩缩容活动数量并验证自动置回关闭、二次确认裁剪，以及启用态禁止直接删除"]],"preconditions":[["账号","A01运营账号已登录后台"],["前置专题","TP_1001已启用，活动数量N=3，全部配齐"],["前置专题","另有一个已关闭状态的专题用于删除测试"]],"stages":[{"id":"1","title":"调大N验证自动置回关闭","start_steps":["编辑TP_1001"]},{"id":"2","title":"调小N验证二次确认裁剪","start_steps":["将N=5改为N=3"]},{"id":"3","title":"启用态禁删与关闭态可删","start_steps":["尝试删除启用态专题"]}],"path_cards":{"p0":[{"id":"P1","phase":"扩缩容联动","title":"调大N→保留原配置+自动置回关闭；调小N→二次确认裁剪末尾","sections":[{"title":"扩容（3→5）","text":"原#1~#3配置完整保留，末尾自动补出#4#5虚线待配置方块。专题状态因启用态降级规则自动置回关闭，必须重新启用。"},{"title":"缩容（5→3）","text":"弹出二次确认提示：「末尾#4、#5方块的已配内容将被裁剪移除」，确认后版式变化，被裁坑位配置不可恢复。始终二次确认，不论当前状态。"}]},{"id":"P2","phase":"删除规则","title":"启用态严禁直接删除，关闭态可删","sections":[{"title":"启用态禁删","text":"点击行内删除按钮时拦截，提示「启用中的专题不可直接删除，请先将状态切换为关闭」。"},{"title":"关闭态删除","text":"二次确认后专题从列表移除，站内调用路径失效，旧分享链接进入C端→A8兜底态（与关闭态表现一致）。"}]}],"p1":[]},"tests":{"p0":[{"id":"T002-1","title":"启用态专题调大N自动置回关闭","phase":"扩缩容联动","kind":"new","source":"RULE-007","execution_type":"运营可执行","steps":["编辑TP_1001（原N=3，已启用）","将活动数量从3→5","点击保存"],"standards":["原#1~#3版式方块完整保留缩略图","#4#5自动补出虚线待配置方块","专题状态自动置回关闭而非保留启用"],"recovery":"—","next":"→T002-2","covers":["L02-R-007"]},{"id":"T002-2","title":"调小N二次确认并裁剪末尾","phase":"扩缩容联动","kind":"new","source":"RULE-007","execution_type":"运营可执行","steps":["把N=5的专题调为N=3","观察弹出二次确认框","点击确认"],"standards":["二次确认框文案包含被裁坑位编号#4#5","确认后方块变为3个，原#4#5配置被清除"],"recovery":"—","next":"→T002-3","covers":["L02-R-007"]},{"id":"T002-3","title":"启用态编辑单个坑位后即时生效","phase":"扩缩容联动","kind":"new","source":"RULE-008","execution_type":"需测试环境配合","steps":["重新配齐并启用TP_1001","编辑#1坑位替换活动图或跳转方式","保存后U01立刻在C端重新进入"],"standards":["B端保存成功无报错","C端U01下一次进入TP_1001时看到新配置","无需重新启用专题"],"recovery":"—","next":"→T002-4","covers":["L02-R-008"]},{"id":"T002-4","title":"启用态禁删与关闭态可删","phase":"删除规则","kind":"new","source":"RULE-006","execution_type":"运营可执行","steps":["尝试删除已启用的TP_1002","观察拦截提示","将另一专题先切为关闭","再删除关闭态专题"],"standards":["启用态删除被拦截，提示文案正确","关闭态删除弹出二次确认后专题从列表消失","旧分享链接进入C端→A8兜底态"],"recovery":"—","next":"→Batch 2","covers":["L02-R-006"]}],"p1":[],"pending":[]},"verification":["启用态调大N后状态确实自动置回关闭","调小N后被裁坑位配置无法恢复（列表不再展示）","启用态删除被拦截且专题未被删除"],"cleanup":["保留至少3个不同N值的启用专题供Batch2使用","保留一个关闭态专题供Batch3兜底态使用"]},{"id":"L03","short":"C端进入渲染版式","title":"C端用户从各入口进入专题页验证1~6版式自适应渲染","group":"C端页面渲染","risks":["6套版式错乱或破版","底图过渡区露白底","卡间距/圆角/尺寸不符PRD","纯图外被错误叠加固定文案"],"goal":[["用户目标","用户U01从首页各入口带专题ID进入，按活动数量N自适应渲染正确版式，底图延伸底色自然衔接，纯图热区零硬编码"],["核心价值","验证PRD §3.2 的6套版式矩阵全部正确实现"]],"preconditions":[["账号","U01用户已登录小程序"],["后台配置","Batch1完成后至少有N=1启用专题、N=3启用专题、N=6启用专题"],["入口","首页金刚区/Banner/弹窗/分享卡片均已关联到测试专题"]],"stages":[{"id":"1","title":"从各入口带参进入专题页","start_steps":["首页金刚区点击专题入口"]},{"id":"2","title":"依次检视6套版式渲染","start_steps":["进入N=1专题"]},{"id":"3","title":"验证底图过渡与延伸底色","start_steps":["观察N=6长页面底部"]},{"id":"4","title":"验证纯图热区零硬编码","start_steps":["观察所有活动卡无外挂文字"]}],"path_cards":{"p0":[{"id":"P1","phase":"入口与基础结构","title":"入口→带专题ID→沉浸式返回胶囊→通铺底图","sections":[{"title":"入口闭环","text":"首页金刚区、Banner、弹窗CTA、分享卡片四种入口均能正确携带专题ID进入，不白屏不错乱。返回胶囊在左上安全区内。"},{"title":"底图安全区","text":"0~88px为状态栏与胶囊安全区，88~380px为专题主标题与氛围区，380px以下渐隐过渡到延伸底色。"}]},{"id":"P2","phase":"6套版式自适应","title":"按N渲染对应版式，卡片间距10px、圆角正确","sections":[{"title":"N=1 单核巨幅卡","text":"单张702×780竖卡占满首屏核心舞台，圆角18px。"},{"title":"N=2 上下双横卡","text":"上下2张702×380横卡纵向排列，间距10px。"},{"title":"N=3 1主推+2双列","text":"#1顶置702×320横卡 + #2/#3左右342×372双列卡，一屏完整。"},{"title":"N=4 2×2四宫格","text":"2列×2行，4张等尺寸342×372，圆角16px。"},{"title":"N=5 1主推+四宫格","text":"#1顶置横卡 + #2~#5为2×2四宫格，无奇数缺角。"},{"title":"N=6 2×3六宫格","text":"2列×3行，6张342×372，纵向顺滑滚动。"}]},{"id":"P3","phase":"底图过渡与延伸底色","title":"底图从380px以下渐隐过渡，长页面底部衔接延伸底色不露白","sections":[{"title":"延伸底色","text":"底部衔接默认中性浅灰#F5F5F7，长页面底部自然衔接纯色，绝不拉伸变形、绝不露白底。"}]},{"id":"P4","phase":"纯图热区零硬编码","title":"活动卡外不叠加标题栏、副标题、价格或固定按钮","sections":[{"title":"零硬编码约束","text":"整张活动配置图即完整视觉卡与点击热区，正常渲染时图外看不到任何固定叠加文字。"}]}],"p1":[]},"tests":{"p0":[{"id":"T003-1","title":"从首页金刚区进入专题页验证基础结构","phase":"入口与基础结构","kind":"new","source":"RULE-009","execution_type":"运营可执行","steps":["U01点击首页金刚区专题入口","观察页面加载"],"standards":["页面不白屏","左上返回胶囊在安全区","通铺专题底图正常显示","活动配置网格加载成功"],"recovery":"—","next":"→T003-2","covers":["L03-R-009"]},{"id":"T003-2","title":"从4种入口分别进入验证不串专题","phase":"入口与基础结构","kind":"new","source":"L03-N-01","execution_type":"运营可执行","steps":["分别从Banner、弹窗CTA、分享卡片进入","对比四次渲染结果"],"standards":["四种入口均正常打开正确专题","每次版式渲染一致","返回后回到首页不残留专题状态"],"recovery":"—","next":"→T003-3","covers":["L03-N-01"]},{"id":"T003-3","title":"N=1单核巨幅卡版式验证","phase":"6套版式自适应","kind":"new","source":"RULE-009","execution_type":"运营可执行","steps":["进入N=1启用专题"],"standards":["仅1张巨幅竖卡占满首屏核心舞台","圆角18px，左右各12px边距","首屏饱满无空旷"],"recovery":"—","next":"→T003-4","covers":["L03-R-009"]},{"id":"T003-4","title":"N=3 1主推+2双列版式验证","phase":"6套版式自适应","kind":"new","source":"RULE-009","execution_type":"运营可执行","steps":["进入TP_1001（N=3）"],"standards":["#1顶置通栏横卡（约702×320）","#2#3左右双列卡（约342×372）","一屏完整露出无截断"],"recovery":"—","next":"→T003-5","covers":["L03-R-009"]},{"id":"T003-5","title":"N=4和N=5版式验证","phase":"6套版式自适应","kind":"new","source":"RULE-009","execution_type":"运营可执行","steps":["进入N=4四宫格专题","进入N=5主推+四宫格专题"],"standards":["N=4为2×2等尺寸对称排布","N=5为1横+下方2×2无奇数缺角"],"recovery":"—","next":"→T003-6","covers":["L03-R-009"]},{"id":"T003-6","title":"N=6双列六宫格长页面滚动与延伸底色","phase":"6套版式自适应","kind":"new","source":"RULE-009 + RULE-011","execution_type":"运营可执行","steps":["进入TP_1002（N=6）","纵向滚动到底部"],"standards":["6张双列卡纵向顺滑滚动","底部自然衔接延伸底色","无白底断层或拉伸变形"],"recovery":"—","next":"→T003-7","covers":["L03-R-009","L03-R-011"]},{"id":"T003-7","title":"验证纯图热区零硬编码","phase":"纯图热区零硬编码","kind":"new","source":"RULE-010","execution_type":"运营可执行","steps":["在任意专题页仔细观察所有活动卡"],"standards":["每张活动卡图外无固定标题栏、副标题、价格或按钮","整张活动配置图即完整视觉卡与点击热区"],"recovery":"—","next":"→T003-8","covers":["L03-R-010"]},{"id":"T003-8","title":"底图过渡区380px以下渐隐验证","phase":"底图过渡与延伸底色","kind":"new","source":"RULE-011","execution_type":"运营可执行","steps":["进入N=3专题观察底图下沿","进入N=6专题到底部观察"],"standards":["底图下沿平滑渐隐，非硬切断","底部衔接中性灰#F5F5F7无露白"],"recovery":"—","next":"→Batch 3","covers":["L03-R-011"]}],"p1":[],"pending":[]},"verification":["6套版式均可独立渲染不串版","左右边距各12px、卡间距10px、圆角正确","延伸底色自然衔接不露白"],"cleanup":["—"]},{"id":"L04","short":"5种跳转方式承接","title":"C端用户点击活动卡执行5种跳转+口令抽屉交互","group":"C端跳转与异常态","risks":["跳转参数错误导致目标页打不开","外部小程序拉起失败后白屏不留在原页","口令抽屉平台色配反了（饿蓝用淘宝橙）","剪贴板拒绝后无降级"],"goal":[["用户目标","用户U01/02点击专题页活动卡，按配置执行站内跳转/口令抽屉/外部小程序/H5/webview/官方活动转链"],["核心价值","验证PRD §2 下游点击响应和 §6 第三阶段跳转承接完整闭环"]],"preconditions":[["账号","U01已登录小程序"],["后台配置","TP_1002（N=6）全部坑位配置了station/code(饿)/code(淘)/miniapp/h5/官方活动各一种"],["测试能力","剪贴板授权拒绝可模拟、外部小程序拉起可手动取消"]],"stages":[{"id":"1","title":"station当前小程序路径跳转","start_steps":["点击#1station坑位"]},{"id":"2","title":"code口令抽屉（饿了么/淘宝）","start_steps":["点击#2饿了么口令坑位"]},{"id":"3","title":"miniapp外部小程序拉起","start_steps":["点击#4外部小程序坑位"]},{"id":"4","title":"h5与官方活动承接","start_steps":["点击#5 H5坑位"]}],"path_cards":{"p0":[{"id":"P1","phase":"station 当前小程序路径","title":"navigateTo站内功能页，返回后留在原专题位置","sections":[{"title":"跳转逻辑","text":"读取坑位配置的站内页面路径（签单日历/晒单活动/积分明细等），执行navigateTo。返回胶囊或reLaunch后回到专题页。"}]},{"id":"P2","phase":"code 口令抽屉","title":"饿了么蓝系/淘宝橙系底部抽屉，复制后Toast反馈","sections":[{"title":"抽屉交互","text":"原位半屏底部抽屉，右上角关闭热区。一键复制→剪贴板+Toast反馈。关闭/遮罩→留在原专题页。饿了么蓝/淘宝橙色配严格匹配。"},{"title":"异常降级","text":"剪贴板授权被拒时Toast提示长按复制，抽屉不关闭，用户可长按口令框手动复制。"}]},{"id":"P3","phase":"miniapp 外部小程序","title":"拉起外部小程序，用户取消时留在原页","sections":[{"title":"异常处理","text":"用户取消拉起或授权拒绝→留在专题页原位置，不白屏。AppID无效或路径不存在→明确提示或静默留在原页。"}]},{"id":"P4","phase":"h5 H5链接与官方活动","title":"H5打开内嵌webview；官方活动后端转链后按类型分发","sections":[{"title":"官方活动承接","text":"后端根据平台类型+活动ID实时转链，前端按配置类型执行：淘宝弹窗→同code(淘宝)抽屉、饿了么弹窗→同code(饿了么)抽屉、外部小程序→拉起miniapp。"}]}],"p1":[]},"tests":{"p0":[{"id":"T004-1","title":"station当前小程序路径跳转签单日历成功","phase":"station 当前小程序路径","kind":"new","source":"RULE-012","execution_type":"运营可执行","steps":["U01进入TP_1002","点击#1配置为station=签单日历的活动卡","点击返回胶囊"],"standards":["成功navigateTo到签单日历页","返回后回到专题页原位置"],"recovery":"—","next":"→T004-2","covers":["L04-R-012"]},{"id":"T004-2","title":"code口令抽屉饿了么蓝系样式+一键复制","phase":"code 口令抽屉","kind":"new","source":"RULE-012 + RULE-013","execution_type":"运营可执行","steps":["回到专题页","点击#2配置为code+饿了么的活动卡","观察抽屉样式","点击「一键复制口令」"],"standards":["原位弹出底部抽屉而非跳转离开页面","抽屉为饿了么蓝系配色","口令文本在圆角框内","复制后Toast提示「口令已复制，请打开饿了么App」"],"recovery":"—","next":"→T004-3","covers":["L04-R-012","L04-R-013"]},{"id":"T004-3","title":"code口令抽屉淘宝橙系样式验证","phase":"code 口令抽屉","kind":"new","source":"RULE-013","execution_type":"运营可执行","steps":["回到专题页关闭饿了么抽屉","点击#3配置为code+淘宝的活动卡"],"standards":["抽屉为淘宝橙系配色，与饿了么蓝明显不同","Toast提示「口令已复制，请打开手机淘宝」"],"recovery":"—","next":"→T004-4","covers":["L04-R-013"]},{"id":"T004-4","title":"关闭抽屉留在原专题位置","phase":"code 口令抽屉","kind":"new","source":"RULE-013","execution_type":"运营可执行","steps":["点击抽屉右上角关闭按钮","重新打开另一口令抽屉点击遮罩关闭"],"standards":["两种关闭方式均能收起抽屉","关闭后回到点击前的专题页原位置（未滚动到顶部）"],"recovery":"—","next":"→T004-5","covers":["L04-R-013"]},{"id":"T004-5","title":"剪贴板授权拒绝时长按复制降级","phase":"code 口令抽屉","kind":"new","source":"L04-N-02","execution_type":"需测试环境配合","steps":["模拟剪贴板wx.setClipboardData调用失败","点击一键复制"],"standards":["Toast提示「复制失败，请长按口令文本手动复制」","抽屉不关闭仍留在原页","口令框内文本可被长按选中"],"recovery":"—","next":"→T004-6","covers":["L04-N-02"]},{"id":"T004-6","title":"miniapp外部小程序拉起成功","phase":"miniapp 外部小程序","kind":"new","source":"RULE-012","execution_type":"需测试环境配合","steps":["回到专题页","点击#4配置为miniapp的活动卡"],"standards":["调用wx.navigateToMiniProgram拉起目标小程序","小程序正常打开"],"recovery":"—","next":"→T004-7","covers":["L04-R-012"]},{"id":"T004-7","title":"miniapp拉起被用户取消时留在原页","phase":"miniapp 外部小程序","kind":"new","source":"L04-N-01","execution_type":"需测试环境配合","steps":["U02在拉起过程中手动取消或拒绝授权"],"standards":["留在专题页原位置","不跳转、不白屏、不崩溃"],"recovery":"—","next":"→T004-8","covers":["L04-N-01"]},{"id":"T004-8","title":"h5链接打开内嵌webview","phase":"h5 H5链接与官方活动","kind":"new","source":"RULE-012","execution_type":"运营可执行","steps":["回到专题页","点击#5配置为h5的活动卡"],"standards":["打开内嵌webview加载目标H5页面","返回后回到专题页"],"recovery":"—","next":"→T004-9","covers":["L04-R-012"]},{"id":"T004-9","title":"官方活动后端转链后按类型分发","phase":"h5 H5链接与官方活动","kind":"new","source":"RULE-012","execution_type":"需测试环境配合","steps":["点击#6配置为官方活动+饿了么弹窗的坑位"],"standards":["后端转链成功返回口令","弹出饿了么蓝系底部抽屉（与纯code方式表现一致）","Toast反馈正确"],"recovery":"—","next":"→Batch 3 异常态","covers":["L04-R-012"]}],"p1":[],"pending":[]},"verification":["5种跳转方式每种至少一条成功路径可复现","取消操作均能安全留在原页不丢失状态","口令抽屉平台色配严格正确"],"cleanup":["—"]},{"id":"L05","short":"图裂降级与专题关闭兜底","title":"C端异常态：图片加载失败独立降级+专题关闭/删除兜底","group":"C端跳转与异常态","risks":["底图裂导致整体白屏而非降级","关闭态仍能渲染半成品活动卡","单卡裂不降级反而影响同页其他卡","兜底态无返回入口导致用户卡住"],"goal":[["用户目标","用户U01/02在弱网/断网或通过旧分享链接进入关闭专题时，看到友好的降级或兜底页面，点击跳转能力不受图裂影响"],["核心价值","验证PRD §5.1 A7图裂降级态和A8专题关闭兜底态完整实现"]],"preconditions":[["账号","U01已登录小程序"],["后台配置","TP_1003已关闭状态（含可分享的旧链接）；TP_1001启用中但可临时将某坑位图URL改为无效地址"],["故障能力","可单独替换某坑位或底图的URL为无效地址"]],"stages":[{"id":"1","title":"底图加载失败降级","start_steps":["替换底图URL"]},{"id":"2","title":"单张活动卡裂降级","start_steps":["替换单个坑位URL"]},{"id":"3","title":"专题关闭/删除兜底态","start_steps":["打开关闭专题的旧链接"]}],"path_cards":{"p0":[{"id":"P1","phase":"图裂降级态A7","title":"底图/单卡/多卡独立降级，展示活动备注名占位底板，点击跳转照常","sections":[{"title":"底图裂","text":"底图加载失败时退化为主题延伸底色（中性灰#F5F5F7），所有活动卡正常渲染，整体不白屏不崩溃。"},{"title":"单卡/多卡裂","text":"每张异常活动卡独立降级：展示克制品牌色占位底板+后台配置的活动备注名称。其他正常卡片不受影响。点击降级卡→跳转照常执行（热区完整可用）。"}]},{"id":"P2","phase":"专题关闭兜底态A8","title":"访问关闭/不存在专题ID→友好拦截，返回首页","sections":[{"title":"兜底内容","text":"不渲染底图和任何活动卡，居中展示：柔和状态插画+主文案「专题活动已结束」+辅助说明「去积分首页看看其他正在进行的福利吧」+底部主按钮「返回积分首页」。"},{"title":"返回入口","text":"底部按钮→reLaunch跳转积分首页；左上返回胶囊→返回上一页。两种方式均安全。"}]}],"p1":[]},"tests":{"p0":[{"id":"T005-1","title":"底图加载失败退化为延伸底色不白屏","phase":"图裂降级态A7","kind":"new","source":"RULE-014","execution_type":"需测试环境配合","steps":["在后台临时把TP_1001底图URL改为无效地址","U01重新进入TP_1001"],"standards":["页面不白屏不崩溃","底图退化为中性灰#F5F5F7","所有活动卡正常渲染","可正常点击跳转"],"recovery":"恢复底图URL","next":"→T005-2","covers":["L05-R-014"]},{"id":"T005-2","title":"单张活动卡裂独立降级占位底板","phase":"图裂降级态A7","kind":"new","source":"RULE-014","execution_type":"需测试环境配合","steps":["恢复底图URL","把TP_1001的#2坑位活动图URL改为无效地址","U01重新进入"],"standards":["#1#3正常显示","#2独立降级：品牌色占位底板+活动备注名称","其他卡片不受影响","点击降级的#2→跳转照常执行"],"recovery":"恢复活动图URL","next":"→T005-3","covers":["L05-R-014"]},{"id":"T005-3","title":"多张活动卡同时加载失败各自独立降级","phase":"图裂降级态A7","kind":"new","source":"RULE-014","execution_type":"需测试环境配合","steps":["把TP_1002的#2#3#4坑位URL全部改为无效地址","U01进入"],"standards":["每张异常卡各自独立展示备注名占位底板","正常卡不受影响","不整体崩溃"],"recovery":"恢复所有URL","next":"→T005-4","covers":["L05-R-014"]},{"id":"T005-4","title":"打开关闭专题的旧链接进入A8兜底态","phase":"专题关闭兜底态A8","kind":"new","source":"RULE-015","execution_type":"运营可执行","steps":["打开TP_1003（已关闭状态）的旧分享链接"],"standards":["不白屏不报错","不渲染底图和任何活动卡","居中展示柔和插画+主文案「专题活动已结束」+辅助说明","底部有「返回积分首页」按钮"],"recovery":"—","next":"→T005-5","covers":["L05-R-015"]},{"id":"T005-5","title":"兜底态返回按钮与胶囊双入口验证","phase":"专题关闭兜底态A8","kind":"new","source":"L05-N-01","execution_type":"运营可执行","steps":["点击「返回积分首页」按钮","再次进入兜底态后点击左上返回胶囊"],"standards":["按钮→reLaunch跳转积分首页","胶囊→返回上一页","两种方式均不报错"],"recovery":"—","next":"→链路结束","covers":["L05-N-01"]}],"p1":[],"pending":[]},"verification":["关闭/不存在专题ID进入时兜底态稳定展示无异常","图裂降级时热区完整性不受影响"],"cleanup":["恢复所有临时替换的无效图片URL，避免后续链路受影响"]}]}</script>
+
+  <script>
+    (() => {
+      const projectMeta = {"releaseId":"T004.1201-topic-page","releaseVersion":"1.0.0","releaseStatus":"draft","id":"T004","title":"1201专题页","subtitle":"通用专题页（1~6活动自适应版式）测试执行台","status":"开发前设计","storageKey":"topic-page-test-t004","routeKey":"topic-page-test-t004-route","defaultRoute":"home","heroTitle":"一次只跑一条链路，清楚地知道下一步。","heroDescription":"通用专题页的B端配置与C端渲染全链路测试，开发完成后开始执行。","batchHeading":"按 3 批顺序执行","batchDescription":"批次1（B端配置）先跑完，批次2/3（C端）依赖B端配置好专题。"};
+      const STORAGE_KEY = projectMeta.storageKey;
+      const ROUTE_KEY = projectMeta.routeKey;
+      const source = document.getElementById('markdown-source').textContent.replace(/^\n|\n\s*$/g, '');
+      const lines = source.split(/\r?\n/);
+
+      const chainMeta = [{"id":"L01","short":"新建配置专题","title":"运营新建专题并配齐所有坑位后启用","group":"B端运营配置","risk":null},{"id":"L02","short":"编辑扩缩容与删除","title":"运营编辑已有专题：扩缩容活动数量、启用态禁删","group":"B端运营配置","risk":null},{"id":"L03","short":"C端进入渲染版式","title":"C端用户从各入口进入专题页验证1~6版式自适应渲染","group":"C端页面渲染","risk":null},{"id":"L04","short":"5种跳转方式承接","title":"C端用户点击活动卡执行5种跳转+口令抽屉交互","group":"C端跳转与异常态","risk":null},{"id":"L05","short":"图裂降级与专题关闭兜底","title":"C端异常态：图片加载失败独立降级+专题关闭/删除兜底","group":"C端跳转与异常态","risk":null}];
+
+      const primaryIds = {"L01":["T001-1","T001-2","T001-3","T001-4","T001-5","T001-6","T001-7","T001-8"],"L02":["T002-1","T002-2","T002-3","T002-4"],"L03":["T003-1","T003-2","T003-3","T003-4","T003-5","T003-6","T003-7","T003-8"],"L04":["T004-1","T004-2","T004-3","T004-4","T004-5","T004-6","T004-7","T004-8","T004-9"],"L05":["T005-1","T005-2","T005-3","T005-4","T005-5"]};
+      const chainGuidance = {"L01":{"goal":[["用户目标","运营A从零开始新建一个专题，配置底图、选活动数量、逐个配齐坑位后成功启用"]],"pre":[["账号","A01运营账号已登录后台"],["入口","专题页管理列表页可正常访问"]],"stages":[{"n":"1","title":"进入列表并打开新增抽屉","start":["点击新增按钮"]},{"n":"2","title":"填写名称、选模板、传底图","start":["填写名称"]},{"n":"3","title":"逐个点击版式方块弹窗配置","start":["点击第一个版式方块"]},{"n":"4","title":"全部配齐后启用专题","start":["切换状态为启用"]}],"actions":{"T001-1":"A01进入专题页管理列表；点击「+ 新增专题」","T001-2":"填写2字符名称「好名」保存草稿；清空后填20字符满值保存；尝试填21字符","T001-3":"上传有效PNG底图；尝试上传>2MB图片；尝试上传非图片文件如.txt；取消上传操作","T001-4":"依次切换下拉1→2→3→4→5→6；每次观察抽屉下半区版式方块排布","T001-5":"设N=3后点击#1顶置横卡方块；观察弹窗内坑位尺寸区域；依次切换跳转方式5种","T001-6":"填写活动备注名（50字符内）；上传有效活动配置图；选一种跳转方式配置完整参数；点击保存","T001-7":"将活动数量设为4，仅配齐#1#2两个坑位；尝试把状态从关闭切为启用","T001-8":"配齐剩余所有坑位；确认配置完成度=N/N已配齐；切换状态为启用并保存；在列表查看该行"},"executionTypes":{"T001-1":"运营可执行","T001-2":"运营可执行","T001-3":"运营可执行","T001-4":"运营可执行","T001-5":"运营可执行","T001-6":"运营可执行","T001-7":"运营可执行","T001-8":"运营可执行"},"kinds":{"T001-1":"existing","T001-2":"new","T001-3":"new","T001-4":"new","T001-5":"new","T001-6":"new","T001-7":"new","T001-8":"new"},"riskPoints":["活动数量联动失效导致版式方块不刷新","未配齐时能绕过拦截启用专题","站内调用路径格式错误"]},"L02":{"goal":[["用户目标","运营A编辑已有启用专题，扩缩容活动数量并验证自动置回关闭、二次确认裁剪，以及启用态禁止直接删除"]],"pre":[["账号","A01运营账号已登录后台"],["前置专题","TP_1001已启用，活动数量N=3，全部配齐"],["前置专题","另有一个已关闭状态的专题用于删除测试"]],"stages":[{"n":"1","title":"调大N验证自动置回关闭","start":["编辑TP_1001"]},{"n":"2","title":"调小N验证二次确认裁剪","start":["将N=5改为N=3"]},{"n":"3","title":"启用态禁删与关闭态可删","start":["尝试删除启用态专题"]}],"actions":{"T002-1":"编辑TP_1001（原N=3，已启用）；将活动数量从3→5；点击保存","T002-2":"把N=5的专题调为N=3；观察弹出二次确认框；点击确认","T002-3":"重新配齐并启用TP_1001；编辑#1坑位替换活动图或跳转方式；保存后U01立刻在C端重新进入","T002-4":"尝试删除已启用的TP_1002；观察拦截提示；将另一专题先切为关闭；再删除关闭态专题"},"executionTypes":{"T002-1":"运营可执行","T002-2":"运营可执行","T002-3":"需测试环境配合","T002-4":"运营可执行"},"kinds":{"T002-1":"new","T002-2":"new","T002-3":"new","T002-4":"new"},"riskPoints":["扩缩容时原配置丢失","启用态误删拦截失效","裁剪N后不二次确认导致数据丢失"]},"L03":{"goal":[["用户目标","用户U01从首页各入口带专题ID进入，按活动数量N自适应渲染正确版式，底图延伸底色自然衔接，纯图热区零硬编码"],["核心价值","验证PRD §3.2 的6套版式矩阵全部正确实现"]],"pre":[["账号","U01用户已登录小程序"],["后台配置","Batch1完成后至少有N=1启用专题、N=3启用专题、N=6启用专题"],["入口","首页金刚区/Banner/弹窗/分享卡片均已关联到测试专题"]],"stages":[{"n":"1","title":"从各入口带参进入专题页","start":["首页金刚区点击专题入口"]},{"n":"2","title":"依次检视6套版式渲染","start":["进入N=1专题"]},{"n":"3","title":"验证底图过渡与延伸底色","start":["观察N=6长页面底部"]},{"n":"4","title":"验证纯图热区零硬编码","start":["观察所有活动卡无外挂文字"]}],"actions":{"T003-1":"U01点击首页金刚区专题入口；观察页面加载","T003-2":"分别从Banner、弹窗CTA、分享卡片进入；对比四次渲染结果","T003-3":"进入N=1启用专题","T003-4":"进入TP_1001（N=3）","T003-5":"进入N=4四宫格专题；进入N=5主推+四宫格专题","T003-6":"进入TP_1002（N=6）；纵向滚动到底部","T003-7":"在任意专题页仔细观察所有活动卡","T003-8":"进入N=3专题观察底图下沿；进入N=6专题到底部观察"},"executionTypes":{"T003-1":"运营可执行","T003-2":"运营可执行","T003-3":"运营可执行","T003-4":"运营可执行","T003-5":"运营可执行","T003-6":"运营可执行","T003-7":"运营可执行","T003-8":"运营可执行"},"kinds":{"T003-1":"new","T003-2":"new","T003-3":"new","T003-4":"new","T003-5":"new","T003-6":"new","T003-7":"new","T003-8":"new"},"riskPoints":["6套版式错乱或破版","底图过渡区露白底","卡间距/圆角/尺寸不符PRD","纯图外被错误叠加固定文案"]},"L04":{"goal":[["用户目标","用户U01/02点击专题页活动卡，按配置执行站内跳转/口令抽屉/外部小程序/H5/webview/官方活动转链"],["核心价值","验证PRD §2 下游点击响应和 §6 第三阶段跳转承接完整闭环"]],"pre":[["账号","U01已登录小程序"],["后台配置","TP_1002（N=6）全部坑位配置了station/code(饿)/code(淘)/miniapp/h5/官方活动各一种"],["测试能力","剪贴板授权拒绝可模拟、外部小程序拉起可手动取消"]],"stages":[{"n":"1","title":"station当前小程序路径跳转","start":["点击#1station坑位"]},{"n":"2","title":"code口令抽屉（饿了么/淘宝）","start":["点击#2饿了么口令坑位"]},{"n":"3","title":"miniapp外部小程序拉起","start":["点击#4外部小程序坑位"]},{"n":"4","title":"h5与官方活动承接","start":["点击#5 H5坑位"]}],"actions":{"T004-1":"U01进入TP_1002；点击#1配置为station=签单日历的活动卡；点击返回胶囊","T004-2":"回到专题页；点击#2配置为code+饿了么的活动卡；观察抽屉样式；点击「一键复制口令」","T004-3":"回到专题页关闭饿了么抽屉；点击#3配置为code+淘宝的活动卡","T004-4":"点击抽屉右上角关闭按钮；重新打开另一口令抽屉点击遮罩关闭","T004-5":"模拟剪贴板wx.setClipboardData调用失败；点击一键复制","T004-6":"回到专题页；点击#4配置为miniapp的活动卡","T004-7":"U02在拉起过程中手动取消或拒绝授权","T004-8":"回到专题页；点击#5配置为h5的活动卡","T004-9":"点击#6配置为官方活动+饿了么弹窗的坑位"},"executionTypes":{"T004-1":"运营可执行","T004-2":"运营可执行","T004-3":"运营可执行","T004-4":"运营可执行","T004-5":"需测试环境配合","T004-6":"需测试环境配合","T004-7":"需测试环境配合","T004-8":"运营可执行","T004-9":"需测试环境配合"},"kinds":{"T004-1":"new","T004-2":"new","T004-3":"new","T004-4":"new","T004-5":"new","T004-6":"new","T004-7":"new","T004-8":"new","T004-9":"new"},"riskPoints":["跳转参数错误导致目标页打不开","外部小程序拉起失败后白屏不留在原页","口令抽屉平台色配反了（饿蓝用淘宝橙）","剪贴板拒绝后无降级"]},"L05":{"goal":[["用户目标","用户U01/02在弱网/断网或通过旧分享链接进入关闭专题时，看到友好的降级或兜底页面，点击跳转能力不受图裂影响"],["核心价值","验证PRD §5.1 A7图裂降级态和A8专题关闭兜底态完整实现"]],"pre":[["账号","U01已登录小程序"],["后台配置","TP_1003已关闭状态（含可分享的旧链接）；TP_1001启用中但可临时将某坑位图URL改为无效地址"],["故障能力","可单独替换某坑位或底图的URL为无效地址"]],"stages":[{"n":"1","title":"底图加载失败降级","start":["替换底图URL"]},{"n":"2","title":"单张活动卡裂降级","start":["替换单个坑位URL"]},{"n":"3","title":"专题关闭/删除兜底态","start":["打开关闭专题的旧链接"]}],"actions":{"T005-1":"在后台临时把TP_1001底图URL改为无效地址；U01重新进入TP_1001","T005-2":"恢复底图URL；把TP_1001的#2坑位活动图URL改为无效地址；U01重新进入","T005-3":"把TP_1002的#2#3#4坑位URL全部改为无效地址；U01进入","T005-4":"打开TP_1003（已关闭状态）的旧分享链接","T005-5":"点击「返回积分首页」按钮；再次进入兜底态后点击左上返回胶囊"},"executionTypes":{"T005-1":"需测试环境配合","T005-2":"需测试环境配合","T005-3":"需测试环境配合","T005-4":"运营可执行","T005-5":"运营可执行"},"kinds":{"T005-1":"new","T005-2":"new","T005-3":"new","T005-4":"new","T005-5":"new"},"riskPoints":["底图裂导致整体白屏而非降级","关闭态仍能渲染半成品活动卡","单卡裂不降级反而影响同页其他卡","兜底态无返回入口导致用户卡住"]}};
+      const meceTrees = {};
+      const EXEC_MODELS = {"L01":{"phases":["进入与基础配置","坑位弹窗配置","配齐校验与启用"],"risks":["活动数量联动失效导致版式方块不刷新","未配齐时能绕过拦截启用专题","站内调用路径格式错误"],"pathHigh":[{"id":"P0-P1","phase":"进入与基础配置","title":"进入列表→新增→填写名称→选活动数量N→传底图","sections":[{"title":"活动数量联动机制","text":"选择下拉框切换1到6，抽屉下半区版式方块实时联动变形，1→单核巨幅、2→上下双横卡、3→1横+2双列、4→2×2四宫格、5→1横+四宫格、6→2×3六宫格。方块位置和尺寸严格对应C端同构。"},{"title":"底图校验规则","text":"必填，PNG/JPG/WEBP≤2MB，不传则保存时拦截。专题名称2~20字符。"}]},{"id":"P0-P2","phase":"坑位弹窗配置","title":"点击版式方块→居中弹窗→填备注名→传活动图→选跳转方式","sections":[{"title":"坑位尺寸锁定","text":"弹窗内坑位位置与建议尺寸区域只读，随N和方块位置自动显示对应像素值：N=1时#1→702×780，N=3时#1→702×320、#2/#3→342×372。"},{"title":"5种跳转方式动态显隐","text":"切换跳转方式时仅显示当前方式对应字段，其他隐藏。station→仅站内路径下拉；code→口令文本+去向；官方活动→平台+活动ID+类型；miniapp→AppID+路径；h5→链接。"}]},{"id":"P0-P3","phase":"配齐校验与启用","title":"配置完成度实时计算→未配齐拦截→全部配齐后启用成功","sections":[{"title":"未配齐严禁启用","text":"配置完成度=已配齐/N，未到N/N时切换状态为启用会被拦截，开关自动弹回关闭。"},{"title":"站内调用路径","text":"专题首次保存时自动生成 pages/topic/index?id=TP_xxxx 格式路径，列表可一键复制。"}]}],"pathLow":[],"p0":[{"id":"T001-1","title":"打开新增抽屉并验证默认值","kind":"existing","source":"RULE-001","pr":"P0","phase":"进入与基础配置","execType":"运营可执行","steps":["A01进入专题页管理列表","点击「+ 新增专题」"],"standards":["右侧抽屉滑出，专题ID隐藏（新建态）","活动数量默认1，状态默认关闭","列表为空"],"recovery":"—","next":"→T001-2","covers":["L01-R-001"]},{"id":"T001-2","title":"填写专题名称并验证字符边界","kind":"new","source":"L01-N-01","pr":"P0","phase":"进入与基础配置","execType":"运营可执行","steps":["填写2字符名称「好名」保存草稿","清空后填20字符满值保存","尝试填21字符"],"standards":["2字符和20字符可保存成功","21字符被截断或保存时提示超限"],"recovery":"—","next":"→T001-3","covers":["L01-N-01"]},{"id":"T001-3","title":"上传专题底图并验证校验","kind":"new","source":"L01-N-02","pr":"P0","phase":"进入与基础配置","execType":"运营可执行","steps":["上传有效PNG底图","尝试上传>2MB图片","尝试上传非图片文件如.txt","取消上传操作"],"standards":["有效图上传成功展示缩略图","超限和非图片被拦截并提示","取消后不影响其他字段"],"recovery":"—","next":"→T001-4","covers":["L01-N-02"]},{"id":"T001-4","title":"切换活动数量N=1→6验证版式方块联动","kind":"new","source":"RULE-002","pr":"P0","phase":"进入与基础配置","execType":"运营可执行","steps":["依次切换下拉1→2→3→4→5→6","每次观察抽屉下半区版式方块排布"],"standards":["每次切换后方块实时变形不延迟","1=单巨幅、2=上下双横、3=1横+2双列、4=2×2、5=1横+四宫格、6=2×3"],"recovery":"—","next":"→T001-5","covers":["L01-R-002"]},{"id":"T001-5","title":"打开坑位弹窗验证尺寸锁定与5种跳转显隐","kind":"new","source":"RULE-003 + RULE-004","pr":"P0","phase":"坑位弹窗配置","execType":"运营可执行","steps":["设N=3后点击#1顶置横卡方块","观察弹窗内坑位尺寸区域","依次切换跳转方式5种"],"standards":["坑位尺寸只读显示702×320px不可编辑","切换跳转方式时仅显示对应字段，其他全部隐藏无残留"],"recovery":"—","next":"→T001-6","covers":["L01-R-003","L01-R-004"]},{"id":"T001-6","title":"填写备注名+上传活动图并保存单个坑位","kind":"new","source":"RULE-016","pr":"P0","phase":"坑位弹窗配置","execType":"运营可执行","steps":["填写活动备注名（50字符内）","上传有效活动配置图","选一种跳转方式配置完整参数","点击保存"],"standards":["弹窗关闭","对应版式方块从虚线变为实线+缩略图预览","配置完成度实时+1"],"recovery":"—","next":"→T001-7","covers":["L01-R-016"]},{"id":"T001-7","title":"配置完成度未到N/N时拦截启用","kind":"new","source":"RULE-005","pr":"P0","phase":"配齐校验与启用","execType":"运营可执行","steps":["将活动数量设为4，仅配齐#1#2两个坑位","尝试把状态从关闭切为启用"],"standards":["切换被拦截","状态开关自动弹回关闭","提示文案明确「请先补齐所有活动坑位」"],"recovery":"—","next":"→T001-8","covers":["L01-R-005"]},{"id":"T001-8","title":"全部配齐后成功启用并生成站内调用路径","kind":"new","source":"RULE-005 + RULE-017","pr":"P0","phase":"配齐校验与启用","execType":"运营可执行","steps":["配齐剩余所有坑位","确认配置完成度=N/N已配齐","切换状态为启用并保存","在列表查看该行"],"standards":["保存成功无报错","列表该行显示绿色启用标签","站内调用路径为pages/topic/index?id=TP_xxxx格式","路径可一键复制"],"recovery":"—","next":"→L02 或结束","covers":["L01-R-005","L01-R-017"]}],"p1":[],"pending":[]},"L02":{"phases":["扩缩容联动","删除规则"],"risks":["扩缩容时原配置丢失","启用态误删拦截失效","裁剪N后不二次确认导致数据丢失"],"pathHigh":[{"id":"P1","phase":"扩缩容联动","title":"调大N→保留原配置+自动置回关闭；调小N→二次确认裁剪末尾","sections":[{"title":"扩容（3→5）","text":"原#1~#3配置完整保留，末尾自动补出#4#5虚线待配置方块。专题状态因启用态降级规则自动置回关闭，必须重新启用。"},{"title":"缩容（5→3）","text":"弹出二次确认提示：「末尾#4、#5方块的已配内容将被裁剪移除」，确认后版式变化，被裁坑位配置不可恢复。始终二次确认，不论当前状态。"}]},{"id":"P2","phase":"删除规则","title":"启用态严禁直接删除，关闭态可删","sections":[{"title":"启用态禁删","text":"点击行内删除按钮时拦截，提示「启用中的专题不可直接删除，请先将状态切换为关闭」。"},{"title":"关闭态删除","text":"二次确认后专题从列表移除，站内调用路径失效，旧分享链接进入C端→A8兜底态（与关闭态表现一致）。"}]}],"pathLow":[],"p0":[{"id":"T002-1","title":"启用态专题调大N自动置回关闭","kind":"new","source":"RULE-007","pr":"P0","phase":"扩缩容联动","execType":"运营可执行","steps":["编辑TP_1001（原N=3，已启用）","将活动数量从3→5","点击保存"],"standards":["原#1~#3版式方块完整保留缩略图","#4#5自动补出虚线待配置方块","专题状态自动置回关闭而非保留启用"],"recovery":"—","next":"→T002-2","covers":["L02-R-007"]},{"id":"T002-2","title":"调小N二次确认并裁剪末尾","kind":"new","source":"RULE-007","pr":"P0","phase":"扩缩容联动","execType":"运营可执行","steps":["把N=5的专题调为N=3","观察弹出二次确认框","点击确认"],"standards":["二次确认框文案包含被裁坑位编号#4#5","确认后方块变为3个，原#4#5配置被清除"],"recovery":"—","next":"→T002-3","covers":["L02-R-007"]},{"id":"T002-3","title":"启用态编辑单个坑位后即时生效","kind":"new","source":"RULE-008","pr":"P0","phase":"扩缩容联动","execType":"需测试环境配合","steps":["重新配齐并启用TP_1001","编辑#1坑位替换活动图或跳转方式","保存后U01立刻在C端重新进入"],"standards":["B端保存成功无报错","C端U01下一次进入TP_1001时看到新配置","无需重新启用专题"],"recovery":"—","next":"→T002-4","covers":["L02-R-008"]},{"id":"T002-4","title":"启用态禁删与关闭态可删","kind":"new","source":"RULE-006","pr":"P0","phase":"删除规则","execType":"运营可执行","steps":["尝试删除已启用的TP_1002","观察拦截提示","将另一专题先切为关闭","再删除关闭态专题"],"standards":["启用态删除被拦截，提示文案正确","关闭态删除弹出二次确认后专题从列表消失","旧分享链接进入C端→A8兜底态"],"recovery":"—","next":"→Batch 2","covers":["L02-R-006"]}],"p1":[],"pending":[]},"L03":{"phases":["入口与基础结构","6套版式自适应","底图过渡与延伸底色","纯图热区零硬编码"],"risks":["6套版式错乱或破版","底图过渡区露白底","卡间距/圆角/尺寸不符PRD","纯图外被错误叠加固定文案"],"pathHigh":[{"id":"P1","phase":"入口与基础结构","title":"入口→带专题ID→沉浸式返回胶囊→通铺底图","sections":[{"title":"入口闭环","text":"首页金刚区、Banner、弹窗CTA、分享卡片四种入口均能正确携带专题ID进入，不白屏不错乱。返回胶囊在左上安全区内。"},{"title":"底图安全区","text":"0~88px为状态栏与胶囊安全区，88~380px为专题主标题与氛围区，380px以下渐隐过渡到延伸底色。"}]},{"id":"P2","phase":"6套版式自适应","title":"按N渲染对应版式，卡片间距10px、圆角正确","sections":[{"title":"N=1 单核巨幅卡","text":"单张702×780竖卡占满首屏核心舞台，圆角18px。"},{"title":"N=2 上下双横卡","text":"上下2张702×380横卡纵向排列，间距10px。"},{"title":"N=3 1主推+2双列","text":"#1顶置702×320横卡 + #2/#3左右342×372双列卡，一屏完整。"},{"title":"N=4 2×2四宫格","text":"2列×2行，4张等尺寸342×372，圆角16px。"},{"title":"N=5 1主推+四宫格","text":"#1顶置横卡 + #2~#5为2×2四宫格，无奇数缺角。"},{"title":"N=6 2×3六宫格","text":"2列×3行，6张342×372，纵向顺滑滚动。"}]},{"id":"P3","phase":"底图过渡与延伸底色","title":"底图从380px以下渐隐过渡，长页面底部衔接延伸底色不露白","sections":[{"title":"延伸底色","text":"底部衔接默认中性浅灰#F5F5F7，长页面底部自然衔接纯色，绝不拉伸变形、绝不露白底。"}]},{"id":"P4","phase":"纯图热区零硬编码","title":"活动卡外不叠加标题栏、副标题、价格或固定按钮","sections":[{"title":"零硬编码约束","text":"整张活动配置图即完整视觉卡与点击热区，正常渲染时图外看不到任何固定叠加文字。"}]}],"pathLow":[],"p0":[{"id":"T003-1","title":"从首页金刚区进入专题页验证基础结构","kind":"new","source":"RULE-009","pr":"P0","phase":"入口与基础结构","execType":"运营可执行","steps":["U01点击首页金刚区专题入口","观察页面加载"],"standards":["页面不白屏","左上返回胶囊在安全区","通铺专题底图正常显示","活动配置网格加载成功"],"recovery":"—","next":"→T003-2","covers":["L03-R-009"]},{"id":"T003-2","title":"从4种入口分别进入验证不串专题","kind":"new","source":"L03-N-01","pr":"P0","phase":"入口与基础结构","execType":"运营可执行","steps":["分别从Banner、弹窗CTA、分享卡片进入","对比四次渲染结果"],"standards":["四种入口均正常打开正确专题","每次版式渲染一致","返回后回到首页不残留专题状态"],"recovery":"—","next":"→T003-3","covers":["L03-N-01"]},{"id":"T003-3","title":"N=1单核巨幅卡版式验证","kind":"new","source":"RULE-009","pr":"P0","phase":"6套版式自适应","execType":"运营可执行","steps":["进入N=1启用专题"],"standards":["仅1张巨幅竖卡占满首屏核心舞台","圆角18px，左右各12px边距","首屏饱满无空旷"],"recovery":"—","next":"→T003-4","covers":["L03-R-009"]},{"id":"T003-4","title":"N=3 1主推+2双列版式验证","kind":"new","source":"RULE-009","pr":"P0","phase":"6套版式自适应","execType":"运营可执行","steps":["进入TP_1001（N=3）"],"standards":["#1顶置通栏横卡（约702×320）","#2#3左右双列卡（约342×372）","一屏完整露出无截断"],"recovery":"—","next":"→T003-5","covers":["L03-R-009"]},{"id":"T003-5","title":"N=4和N=5版式验证","kind":"new","source":"RULE-009","pr":"P0","phase":"6套版式自适应","execType":"运营可执行","steps":["进入N=4四宫格专题","进入N=5主推+四宫格专题"],"standards":["N=4为2×2等尺寸对称排布","N=5为1横+下方2×2无奇数缺角"],"recovery":"—","next":"→T003-6","covers":["L03-R-009"]},{"id":"T003-6","title":"N=6双列六宫格长页面滚动与延伸底色","kind":"new","source":"RULE-009 + RULE-011","pr":"P0","phase":"6套版式自适应","execType":"运营可执行","steps":["进入TP_1002（N=6）","纵向滚动到底部"],"standards":["6张双列卡纵向顺滑滚动","底部自然衔接延伸底色","无白底断层或拉伸变形"],"recovery":"—","next":"→T003-7","covers":["L03-R-009","L03-R-011"]},{"id":"T003-7","title":"验证纯图热区零硬编码","kind":"new","source":"RULE-010","pr":"P0","phase":"纯图热区零硬编码","execType":"运营可执行","steps":["在任意专题页仔细观察所有活动卡"],"standards":["每张活动卡图外无固定标题栏、副标题、价格或按钮","整张活动配置图即完整视觉卡与点击热区"],"recovery":"—","next":"→T003-8","covers":["L03-R-010"]},{"id":"T003-8","title":"底图过渡区380px以下渐隐验证","kind":"new","source":"RULE-011","pr":"P0","phase":"底图过渡与延伸底色","execType":"运营可执行","steps":["进入N=3专题观察底图下沿","进入N=6专题到底部观察"],"standards":["底图下沿平滑渐隐，非硬切断","底部衔接中性灰#F5F5F7无露白"],"recovery":"—","next":"→Batch 3","covers":["L03-R-011"]}],"p1":[],"pending":[]},"L04":{"phases":["station 当前小程序路径","code 口令抽屉","miniapp 外部小程序","h5 H5链接与官方活动"],"risks":["跳转参数错误导致目标页打不开","外部小程序拉起失败后白屏不留在原页","口令抽屉平台色配反了（饿蓝用淘宝橙）","剪贴板拒绝后无降级"],"pathHigh":[{"id":"P1","phase":"station 当前小程序路径","title":"navigateTo站内功能页，返回后留在原专题位置","sections":[{"title":"跳转逻辑","text":"读取坑位配置的站内页面路径（签单日历/晒单活动/积分明细等），执行navigateTo。返回胶囊或reLaunch后回到专题页。"}]},{"id":"P2","phase":"code 口令抽屉","title":"饿了么蓝系/淘宝橙系底部抽屉，复制后Toast反馈","sections":[{"title":"抽屉交互","text":"原位半屏底部抽屉，右上角关闭热区。一键复制→剪贴板+Toast反馈。关闭/遮罩→留在原专题页。饿了么蓝/淘宝橙色配严格匹配。"},{"title":"异常降级","text":"剪贴板授权被拒时Toast提示长按复制，抽屉不关闭，用户可长按口令框手动复制。"}]},{"id":"P3","phase":"miniapp 外部小程序","title":"拉起外部小程序，用户取消时留在原页","sections":[{"title":"异常处理","text":"用户取消拉起或授权拒绝→留在专题页原位置，不白屏。AppID无效或路径不存在→明确提示或静默留在原页。"}]},{"id":"P4","phase":"h5 H5链接与官方活动","title":"H5打开内嵌webview；官方活动后端转链后按类型分发","sections":[{"title":"官方活动承接","text":"后端根据平台类型+活动ID实时转链，前端按配置类型执行：淘宝弹窗→同code(淘宝)抽屉、饿了么弹窗→同code(饿了么)抽屉、外部小程序→拉起miniapp。"}]}],"pathLow":[],"p0":[{"id":"T004-1","title":"station当前小程序路径跳转签单日历成功","kind":"new","source":"RULE-012","pr":"P0","phase":"station 当前小程序路径","execType":"运营可执行","steps":["U01进入TP_1002","点击#1配置为station=签单日历的活动卡","点击返回胶囊"],"standards":["成功navigateTo到签单日历页","返回后回到专题页原位置"],"recovery":"—","next":"→T004-2","covers":["L04-R-012"]},{"id":"T004-2","title":"code口令抽屉饿了么蓝系样式+一键复制","kind":"new","source":"RULE-012 + RULE-013","pr":"P0","phase":"code 口令抽屉","execType":"运营可执行","steps":["回到专题页","点击#2配置为code+饿了么的活动卡","观察抽屉样式","点击「一键复制口令」"],"standards":["原位弹出底部抽屉而非跳转离开页面","抽屉为饿了么蓝系配色","口令文本在圆角框内","复制后Toast提示「口令已复制，请打开饿了么App」"],"recovery":"—","next":"→T004-3","covers":["L04-R-012","L04-R-013"]},{"id":"T004-3","title":"code口令抽屉淘宝橙系样式验证","kind":"new","source":"RULE-013","pr":"P0","phase":"code 口令抽屉","execType":"运营可执行","steps":["回到专题页关闭饿了么抽屉","点击#3配置为code+淘宝的活动卡"],"standards":["抽屉为淘宝橙系配色，与饿了么蓝明显不同","Toast提示「口令已复制，请打开手机淘宝」"],"recovery":"—","next":"→T004-4","covers":["L04-R-013"]},{"id":"T004-4","title":"关闭抽屉留在原专题位置","kind":"new","source":"RULE-013","pr":"P0","phase":"code 口令抽屉","execType":"运营可执行","steps":["点击抽屉右上角关闭按钮","重新打开另一口令抽屉点击遮罩关闭"],"standards":["两种关闭方式均能收起抽屉","关闭后回到点击前的专题页原位置（未滚动到顶部）"],"recovery":"—","next":"→T004-5","covers":["L04-R-013"]},{"id":"T004-5","title":"剪贴板授权拒绝时长按复制降级","kind":"new","source":"L04-N-02","pr":"P0","phase":"code 口令抽屉","execType":"需测试环境配合","steps":["模拟剪贴板wx.setClipboardData调用失败","点击一键复制"],"standards":["Toast提示「复制失败，请长按口令文本手动复制」","抽屉不关闭仍留在原页","口令框内文本可被长按选中"],"recovery":"—","next":"→T004-6","covers":["L04-N-02"]},{"id":"T004-6","title":"miniapp外部小程序拉起成功","kind":"new","source":"RULE-012","pr":"P0","phase":"miniapp 外部小程序","execType":"需测试环境配合","steps":["回到专题页","点击#4配置为miniapp的活动卡"],"standards":["调用wx.navigateToMiniProgram拉起目标小程序","小程序正常打开"],"recovery":"—","next":"→T004-7","covers":["L04-R-012"]},{"id":"T004-7","title":"miniapp拉起被用户取消时留在原页","kind":"new","source":"L04-N-01","pr":"P0","phase":"miniapp 外部小程序","execType":"需测试环境配合","steps":["U02在拉起过程中手动取消或拒绝授权"],"standards":["留在专题页原位置","不跳转、不白屏、不崩溃"],"recovery":"—","next":"→T004-8","covers":["L04-N-01"]},{"id":"T004-8","title":"h5链接打开内嵌webview","kind":"new","source":"RULE-012","pr":"P0","phase":"h5 H5链接与官方活动","execType":"运营可执行","steps":["回到专题页","点击#5配置为h5的活动卡"],"standards":["打开内嵌webview加载目标H5页面","返回后回到专题页"],"recovery":"—","next":"→T004-9","covers":["L04-R-012"]},{"id":"T004-9","title":"官方活动后端转链后按类型分发","kind":"new","source":"RULE-012","pr":"P0","phase":"h5 H5链接与官方活动","execType":"需测试环境配合","steps":["点击#6配置为官方活动+饿了么弹窗的坑位"],"standards":["后端转链成功返回口令","弹出饿了么蓝系底部抽屉（与纯code方式表现一致）","Toast反馈正确"],"recovery":"—","next":"→Batch 3 异常态","covers":["L04-R-012"]}],"p1":[],"pending":[]},"L05":{"phases":["图裂降级态A7","专题关闭兜底态A8"],"risks":["底图裂导致整体白屏而非降级","关闭态仍能渲染半成品活动卡","单卡裂不降级反而影响同页其他卡","兜底态无返回入口导致用户卡住"],"pathHigh":[{"id":"P1","phase":"图裂降级态A7","title":"底图/单卡/多卡独立降级，展示活动备注名占位底板，点击跳转照常","sections":[{"title":"底图裂","text":"底图加载失败时退化为主题延伸底色（中性灰#F5F5F7），所有活动卡正常渲染，整体不白屏不崩溃。"},{"title":"单卡/多卡裂","text":"每张异常活动卡独立降级：展示克制品牌色占位底板+后台配置的活动备注名称。其他正常卡片不受影响。点击降级卡→跳转照常执行（热区完整可用）。"}]},{"id":"P2","phase":"专题关闭兜底态A8","title":"访问关闭/不存在专题ID→友好拦截，返回首页","sections":[{"title":"兜底内容","text":"不渲染底图和任何活动卡，居中展示：柔和状态插画+主文案「专题活动已结束」+辅助说明「去积分首页看看其他正在进行的福利吧」+底部主按钮「返回积分首页」。"},{"title":"返回入口","text":"底部按钮→reLaunch跳转积分首页；左上返回胶囊→返回上一页。两种方式均安全。"}]}],"pathLow":[],"p0":[{"id":"T005-1","title":"底图加载失败退化为延伸底色不白屏","kind":"new","source":"RULE-014","pr":"P0","phase":"图裂降级态A7","execType":"需测试环境配合","steps":["在后台临时把TP_1001底图URL改为无效地址","U01重新进入TP_1001"],"standards":["页面不白屏不崩溃","底图退化为中性灰#F5F5F7","所有活动卡正常渲染","可正常点击跳转"],"recovery":"恢复底图URL","next":"→T005-2","covers":["L05-R-014"]},{"id":"T005-2","title":"单张活动卡裂独立降级占位底板","kind":"new","source":"RULE-014","pr":"P0","phase":"图裂降级态A7","execType":"需测试环境配合","steps":["恢复底图URL","把TP_1001的#2坑位活动图URL改为无效地址","U01重新进入"],"standards":["#1#3正常显示","#2独立降级：品牌色占位底板+活动备注名称","其他卡片不受影响","点击降级的#2→跳转照常执行"],"recovery":"恢复活动图URL","next":"→T005-3","covers":["L05-R-014"]},{"id":"T005-3","title":"多张活动卡同时加载失败各自独立降级","kind":"new","source":"RULE-014","pr":"P0","phase":"图裂降级态A7","execType":"需测试环境配合","steps":["把TP_1002的#2#3#4坑位URL全部改为无效地址","U01进入"],"standards":["每张异常卡各自独立展示备注名占位底板","正常卡不受影响","不整体崩溃"],"recovery":"恢复所有URL","next":"→T005-4","covers":["L05-R-014"]},{"id":"T005-4","title":"打开关闭专题的旧链接进入A8兜底态","kind":"new","source":"RULE-015","pr":"P0","phase":"专题关闭兜底态A8","execType":"运营可执行","steps":["打开TP_1003（已关闭状态）的旧分享链接"],"standards":["不白屏不报错","不渲染底图和任何活动卡","居中展示柔和插画+主文案「专题活动已结束」+辅助说明","底部有「返回积分首页」按钮"],"recovery":"—","next":"→T005-5","covers":["L05-R-015"]},{"id":"T005-5","title":"兜底态返回按钮与胶囊双入口验证","kind":"new","source":"L05-N-01","pr":"P0","phase":"专题关闭兜底态A8","execType":"运营可执行","steps":["点击「返回积分首页」按钮","再次进入兜底态后点击左上返回胶囊"],"standards":["按钮→reLaunch跳转积分首页","胶囊→返回上一页","两种方式均不报错"],"recovery":"—","next":"→链路结束","covers":["L05-N-01"]}],"p1":[],"pending":[]}};
+      const groupOrder = ["B端运营配置","C端页面渲染","C端跳转与异常态"];
+      // === 三批执行分组：按业务先后与前置关系，把 12 条链路切成有序三批 ===
+      const BATCHES = [{"key":"batch-1","no":"1","name":"B端配置闭环","en":"Batch 1","desc":"运营从新建到启用/关闭/删除的完整配置操作，必须先跑完才能进行C端测试。","prereq":"A01运营账号已登录后台，专题页管理入口可访问。","chains":["L01","L02"]},{"key":"batch-2","no":"2","name":"C端主渲染与版式","en":"Batch 2","desc":"C端用户进入各启用专题验证1~6版式渲染、底图过渡、延伸底色。","prereq":"Batch 1 已完成，后台至少有 TP_1001（启用，N=3）和 TP_1002（启用，N=6）两个专题。","chains":["L03"]},{"key":"batch-3","no":"3","name":"C端跳转承接与异常态","en":"Batch 3","desc":"验证5种跳转方式完整承接、口令抽屉交互、图裂降级态和专题关闭兜底态。","prereq":"Batch 2 已完成，TP_1001/TP_1002/TP_1003 的坑位配置已就绪。","chains":["L04","L05"]}];
+      const batchOf = (() => {
+        const map = {};
+        BATCHES.forEach(batch => batch.chains.forEach(id => { map[id] = batch; }));
+        return map;
+      })();
+      const accountAliases = {"A01":"运营A","U01":"用户甲","U02":"用户乙"};
+      let progress = loadProgress();
+      let currentRoute = location.hash.slice(1) || localStorage.getItem(ROUTE_KEY) || projectMeta.defaultRoute || 'home';
+      let currentRows = [];
+      let spaceHeld = false;
+      let activePan = null;
+
+      function loadProgress() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+        catch { return {}; }
+      }
+      function saveProgress() { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }
+
+      // === 三态判定数据层 ===
+      // 值：'pass' 测试通过 / 'fail' 测试未通过 / 'skip' 无需测试；旧布尔 true 兼容为 pass。
+      const VERDICTS = { pass: '测试通过', fail: '测试未通过', skip: '无需测试' };
+      function verdictOf(key) {
+        const value = progress[key];
+        if (value === 'pass' || value === 'fail' || value === 'skip') return value;
+        if (value === true) return 'pass';
+        return '';
+      }
+      function vDone(key) { const v = verdictOf(key); return v === 'pass' || v === 'skip'; }
+      function vFailed(key) { return verdictOf(key) === 'fail'; }
+      function setVerdict(key, verdict) {
+        if (!key) return;
+        if (verdictOf(key) === verdict) delete progress[key];
+        else progress[key] = verdict;
+        saveProgress();
+      }
+      function verdictStatFor(chain) {
+        let pass = 0, fail = 0, skip = 0, total = 0;
+        [...execNodesFor(chain, 'high'), ...execNodesFor(chain, 'low')].forEach(node => {
+          total++;
+          const v = verdictOf(meceKeyFor(chain.id, node.id));
+          if (v === 'pass') pass++;
+          else if (v === 'fail') fail++;
+          else if (v === 'skip') skip++;
+        });
+        return { pass, fail, skip, total };
+      }
+      function failExportButton(chain) {
+        const fail = verdictStatFor(chain).fail;
+        return `<button type="button" class="export-fail-btn" data-action="export-failed" data-chain="${esc(chain.id)}" title="导出本链路所有测试未通过项为 JSON">导出未通过项 <span class="fail-count" data-fail-count="${esc(chain.id)}">${fail}</span></button>`;
+      }
+      function aliasText(value = '') {
+        return String(value).replace(/\bU\d{2,}\b/g, code => accountAliases[code] ? `「${accountAliases[code]}」` : code);
+      }
+      function aliasNamesIn(value = '') {
+        const names = [...new Set((String(value).match(/\bU\d{2,}\b/g) || []).map(code => accountAliases[code]).filter(Boolean))];
+        return names.join(' ');
+      }
+      function escRaw(value = '') {
+        return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      }
+      function esc(value = '') { return escRaw(aliasText(value)); }
+      function stripMd(value = '') { return value.replace(/\*\*/g, '').replace(/`/g, '').trim(); }
+      function inline(value = '') {
+        let text = esc(value);
+        text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+        text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        return text;
+      }
+      function splitPoints(value = '') {
+        return String(value).split(/[；。]\s*/).map(item => item.trim()).filter(Boolean);
+      }
+      function pointMarkup(value = '') {
+        const item = stripMd(value);
+        const match = item.match(/^([^：:]{2,16})[：:]\s*(.+)$/);
+        return match ? `<strong>${inline(match[1])}：</strong>${inline(match[2])}` : inline(item);
+      }
+      function renderPointList(value, className = 'point-list') {
+        const items = Array.isArray(value) ? value : splitPoints(value);
+        return `<ul class="${className}">${items.map(item => `<li>${pointMarkup(item)}</li>`).join('')}</ul>`;
+      }
+      function renderFactList(items = []) {
+        return `<ul class="fact-list">${items.map(([label, value]) => `<li><span class="fact-label">${inline(label)}</span><span class="fact-value">${inline(value)}</span></li>`).join('')}</ul>`;
+      }
+      function findHeading(text) { return lines.findIndex(line => line.trim() === text); }
+      function sliceSection(startHeading, endHeading) {
+        const start = findHeading(startHeading);
+        const end = endHeading ? findHeading(endHeading) : lines.length;
+        return lines.slice(start + 1, end < 0 ? lines.length : end);
+      }
+      function splitTableRow(line) {
+        return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
+      }
+      function isSeparatorRow(row) { return row.every(cell => /^:?-{3,}:?$/.test(cell)); }
+
+      function parseBlocks(blockLines) {
+        let html = '';
+        let i = 0;
+        while (i < blockLines.length) {
+          const line = blockLines[i];
+          const trim = line.trim();
+          if (!trim || trim === '---') { i++; continue; }
+          if (/^```/.test(trim)) {
+            const code = [];
+            i++;
+            while (i < blockLines.length && !/^```/.test(blockLines[i].trim())) code.push(blockLines[i++]);
+            i++;
+            html += `<pre>${esc(code.join('\n'))}</pre>`;
+            continue;
+          }
+          const heading = trim.match(/^(#{2,5})\s+(.+)$/);
+          if (heading) {
+            const level = Math.min(4, heading[1].length - 1);
+            html += `<h${level}>${inline(heading[2])}</h${level}>`;
+            i++;
+            continue;
+          }
+          if (trim.startsWith('>')) {
+            const quote = [];
+            while (i < blockLines.length && blockLines[i].trim().startsWith('>')) quote.push(blockLines[i++].trim().replace(/^>\s?/, ''));
+            html += `<div class="notice">${quote.filter(Boolean).map(q => renderPointList(q)).join('')}</div>`;
+            continue;
+          }
+          if (trim.startsWith('|')) {
+            const rows = [];
+            while (i < blockLines.length && blockLines[i].trim().startsWith('|')) rows.push(splitTableRow(blockLines[i++]));
+            const header = rows[0] || [];
+            const body = rows.slice(1).filter(row => !isSeparatorRow(row));
+            const isAccountTable = header[0] === '代号' && body.some(row => /\bU\d{2,}\b/.test(row[0] || ''));
+            if (isAccountTable) {
+              const accountHeader = ['内部代号', '中文简称', ...header.slice(1)];
+              const accountBody = body.map(row => {
+                const codes = row[0].match(/\bU\d{2,}\b/g) || [];
+                const names = codes.map(code => accountAliases[code]).join(' / ');
+                return [row[0], names, ...row.slice(1)];
+              });
+              html += `<div class="table-wrap"><table><thead><tr>${accountHeader.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${accountBody.map(row => `<tr>${row.map((c, index) => `<td>${index < 2 ? escRaw(c) : inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+            } else {
+              html += `<div class="table-wrap"><table><thead><tr>${header.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map(row => `<tr>${row.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+            }
+            continue;
+          }
+          if (/^-\s+/.test(trim)) {
+            const items = [];
+            while (i < blockLines.length && /^-\s+/.test(blockLines[i].trim())) items.push(blockLines[i++].trim().replace(/^-\s+/, ''));
+            html += `<ul>${items.map(item => `<li>${inline(item)}</li>`).join('')}</ul>`;
+            continue;
+          }
+          if (/^\d+\.\s+/.test(trim)) {
+            const items = [];
+            while (i < blockLines.length && /^\d+\.\s+/.test(blockLines[i].trim())) items.push(blockLines[i++].trim().replace(/^\d+\.\s+/, ''));
+            html += `<ol>${items.map(item => `<li>${inline(item)}</li>`).join('')}</ol>`;
+            continue;
+          }
+          const paragraph = [trim];
+          i++;
+          while (i < blockLines.length) {
+            const next = blockLines[i].trim();
+            if (!next || /^(#{2,5})\s+/.test(next) || next.startsWith('>') || next.startsWith('|') || /^```/.test(next) || /^-\s+/.test(next) || /^\d+\.\s+/.test(next) || next === '---') break;
+            paragraph.push(next); i++;
+          }
+          const paragraphText = paragraph.join(' ');
+          html += paragraphText.length > 58 || /[；。].+[；。]/.test(paragraphText) ? renderPointList(paragraphText) : `<p>${inline(paragraphText)}</p>`;
+        }
+        return html;
+      }
+
+      function getChainSegment(id) {
+        const number = id.slice(1);
+        const start = lines.findIndex(line => line.startsWith(`## 链路 ${number}`));
+        let end = lines.findIndex((line, idx) => idx > start && (/^## 链路 \d+/.test(line) || line === '## 收尾'));
+        if (end < 0) end = lines.length;
+        return lines.slice(start, end);
+      }
+      function splitChainSections(segment) {
+        const title = (segment[0] || '').replace(/^##\s+/, '');
+        const sections = {};
+        let current = 'intro';
+        sections[current] = [];
+        segment.slice(1).forEach(line => {
+          const match = line.match(/^###\s+(.+)$/);
+          if (match) { current = match[1]; sections[current] = []; }
+          else sections[current].push(line);
+        });
+        return { title, sections };
+      }
+      function plainText(block = []) {
+        return block
+          .filter(line => line.trim() && line.trim() !== '---' && !line.startsWith('>'))
+          .map(line => line.trim().replace(/^[-*>]\s*/, ''))
+          .join('；')
+          .trim();
+      }
+      function extractChecklist(section = []) {
+        const tableStart = section.findIndex(line => line.trim().startsWith('| 完成 |'));
+        if (tableStart < 0) return [];
+        const rows = [];
+        for (let i = tableStart + 2; i < section.length && section[i].trim().startsWith('|'); i++) {
+          const cells = splitTableRow(section[i]);
+          if (cells.length >= 6) {
+            const rawTitle = stripMd(cells[1]);
+            const idMatch = rawTitle.match(/(\d+\.\d+)/);
+            rows.push({
+              id: idMatch ? idMatch[1] : String(rows.length + 1),
+              title: rawTitle.replace(/^\d+\.\d+\s*/, ''),
+              visible: cells[2], data: cells[3], recovery: cells[4], next: cells[5]
+            });
+          }
+        }
+        return rows;
+      }
+      function chainData(id) {
+        const meta = chainMeta.find(item => item.id === id);
+        const parsed = splitChainSections(getChainSegment(id));
+        const sec = parsed.sections;
+        const rows = extractChecklist(sec['执行清单（测到哪行勾哪行）']);
+        return {
+          ...meta,
+          fullTitle: parsed.title,
+          goal: plainText(sec['用户目标']),
+          precondition: plainText(sec['起点与前置数据']),
+          graph: sec['完整链路图（MECE）'] || [],
+          rows,
+          verify: plainText(sec['链路结束后的数据核对']),
+          cleanup: plainText(sec['本链路清理/恢复'])
+        };
+      }
+      const allChains = chainMeta.map(meta => chainData(meta.id));
+      const allRows = allChains.flatMap(chain => chain.rows.map(row => ({...row, chainId: chain.id})));
+
+      function keyFor(chainId, rowId) { return `${chainId}-${rowId}`; }
+      function completedFor(chain) { return chain.rows.filter(row => vDone(keyFor(chain.id, row.id))).length; }
+      function chainProgress(chain) {
+        const nodes = execNodesFor(chain, 'high');
+        return { done: nodes.filter(node => vDone(meceKeyFor(chain.id, node.id))).length, total: nodes.length };
+      }
+      function trackedProgress() {
+        return allChains.reduce((result, chain) => {
+          const state = chainProgress(chain);
+          result.done += state.done;
+          result.total += state.total;
+          return result;
+        }, { done: 0, total: 0 });
+      }
+      function percent(done, total) { return total ? Math.round(done / total * 100) : 0; }
+      function toast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message; el.classList.add('show');
+        clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+
+      function navButton(route, code, title, extra = '', subtitle = '') {
+        return `<button class="nav-item" data-route="${route}"><span class="nav-code">${code}</span><span class="nav-copy"><span class="nav-title">${esc(title)}</span>${subtitle ? `<span class="nav-subtitle">${esc(subtitle)}</span>` : ''}</span><span class="nav-progress">${extra}</span></button>`;
+      }
+      function renderNav() {
+        let html = `<div class="nav-section"><div class="nav-label">开始</div><div class="nav-list">
+          ${navButton('home', '⌂', '执行首页')}
+          ${navButton('prep', '✓', '测前准备')}
+        </div></div>`;
+        BATCHES.forEach(batch => {
+          const batchChains = batch.chains.map(id => chainMeta.find(m => m.id === id)).filter(Boolean);
+          const bDone = batchChains.reduce((sum, meta) => sum + chainProgress(allChains.find(c => c.id === meta.id)).done, 0);
+          const bTotal = batchChains.reduce((sum, meta) => sum + chainProgress(allChains.find(c => c.id === meta.id)).total, 0);
+          html += `<div class="nav-section nav-batch"><div class="nav-label"><span class="nav-batch-no">批次${batch.no}</span> ${batch.name} <span class="nav-batch-count">${bDone}/${bTotal}</span></div><div class="nav-list">`;
+          batchChains.forEach(meta => {
+            const chain = allChains.find(item => item.id === meta.id);
+            const state = chainProgress(chain);
+            html += navButton(meta.id.toLowerCase(), meta.id.slice(1), meta.short, `${state.done}/${state.total}`, meta.risk || '');
+          });
+          html += `</div></div>`;
+        });
+        html += `<div class="nav-section"><div class="nav-label">收尾与审计</div><div class="nav-list">
+          ${navButton('xspec', '⊞', '横向专项')}
+        </div></div>`;
+        document.getElementById('main-nav').innerHTML = html;
+        document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => navigate(button.dataset.route)));
+      }
+
+      function updateGlobalProgress() {
+        const state = trackedProgress();
+        document.getElementById('global-progress-text').textContent = `${state.done} / ${state.total}`;
+        document.getElementById('global-progress-fill').style.width = `${percent(state.done, state.total)}%`;
+      }
+      function updateActiveNav() {
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.route === currentRoute));
+      }
+      function setTop(title, breadcrumb = '执行台') {
+        document.getElementById('top-title').textContent = title;
+        document.getElementById('breadcrumb').textContent = breadcrumb;
+      }
+
+      function renderHome() {
+        const state = trackedProgress();
+        const finished = allChains.filter(chain => { const item = chainProgress(chain); return item.done === item.total; }).length;
+        setTop('执行首页');
+        currentRows = [];
+        return `<section class="hero">
+          <h2>${esc(projectMeta.heroTitle)}</h2><p>${esc(projectMeta.heroDescription)}</p>
+          <div class="hero-actions">
+            <button class="primary-button" data-action="continue">继续上次执行</button>
+            <button class="soft-button" data-route="prep">查看测前准备</button>
+          </div>
+        </section>
+        <section class="stats">
+          <div class="stat"><div class="stat-value">${allChains.length}</div><div class="stat-label">端到端测试链路</div></div>
+          <div class="stat"><div class="stat-value">${state.total}</div><div class="stat-label">必测检查项</div></div>
+          <div class="stat"><div class="stat-value">${finished}/${allChains.length}</div><div class="stat-label">已完成链路</div></div>
+          <div class="stat"><div class="stat-value">${percent(state.done, state.total)}%</div><div class="stat-label">必测总体进度</div></div>
+        </section>
+        <div class="section-heading"><div><h2>${esc(projectMeta.batchHeading)}</h2><p>${esc(projectMeta.batchDescription)}</p></div></div>
+        ${BATCHES.map((batch, batchIdx) => {
+          const batchChains = batch.chains.map(id => allChains.find(c => c.id === id)).filter(Boolean);
+          const bDone = batchChains.reduce((sum, c) => sum + chainProgress(c).done, 0);
+          const bTotal = batchChains.reduce((sum, c) => sum + chainProgress(c).total, 0);
+          const bPct = percent(bDone, bTotal);
+          return `<section class="batch-block">
+            <div class="batch-head">
+              <span class="batch-index">${batch.no}</span>
+              <div class="batch-title"><h3>批次${batch.no} · ${batch.name}</h3><span class="batch-en">${batch.en}</span></div>
+              <div class="batch-progress"><strong>${bDone}/${bTotal}</strong><span>${bPct}%</span></div>
+            </div>
+            <div class="batch-info"><span class="batch-desc">${esc(batch.desc)}</span><span class="batch-prereq">${esc(batch.prereq)}</span></div>
+            <div class="batch-bar"><span style="width:${bPct}%"></span></div>
+            <section class="chain-grid">${batchChains.map(chain => {
+              const chainState = chainProgress(chain); const complete = chainState.done; const pct = percent(complete, chainState.total);
+              return `<article class="chain-card" data-searchable="${esc(chain.id + ' ' + chain.short + ' ' + chain.title + ' ' + batch.name)}">
+                <div class="chain-card-head"><span class="chain-number">${chain.id}</span>${chain.risk ? `<span class="nav-risk">重点风险 · ${complete}/${chainState.total}</span>` : `<span class="nav-progress">${complete}/${chainState.total}</span>`}</div>
+                <h3>${esc(chain.short)}</h3><p>${esc(chain.title)}</p>
+                <div class="mini-progress"><span style="width:${pct}%"></span></div>
+                <button data-route="${chain.id.toLowerCase()}" aria-label="打开${esc(chain.short)}"></button>
+              </article>`;
+            }).join('')}</section>
+            ${batchIdx < BATCHES.length - 1 ? `<div class="batch-next">↓ 完成本批后进入 ${BATCHES[batchIdx + 1].no} ${BATCHES[batchIdx + 1].name}</div>` : `<div class="batch-next done">✓ 全部批次完成后执行“跨链路检查”与“横向专项”收尾审计</div>`}
+          </section>`;
+        }).join('')}`;
+      }
+
+      function renderDocPage(title, kicker, bodyLines, summary) {
+        setTop(title, '执行台 / 文档'); currentRows = [];
+        return `<header class="page-head"><div class="page-kicker">${kicker}</div><h2>${title}</h2>${summary ? renderPointList(summary, 'point-list page-summary-list') : ''}</header><section class="panel markdown">${parseBlocks(bodyLines)}</section>`;
+      }
+
+      function flowFromGraph(graph) {
+        const steps = graph.filter(line => /环节\d+/.test(line)).map(line => {
+          const match = line.match(/环节\d+\s*([^\n]*)$/);
+          return match ? match[1].trim() : '';
+        }).filter(Boolean);
+        return steps.length ? `<div class="flowline">${steps.map((step, idx) => `${idx ? '<span class="flow-arrow">→</span>' : ''}<span class="flow-step">${esc(step)}</span>`).join('')}</div>` : '';
+      }
+
+      function firstRowForStage(chain, stageNumber) {
+        const stageRows = chain.rows.filter(row => row.id.split('.')[0] === String(stageNumber));
+        return stageRows.find(row => primaryIds[chain.id].includes(row.id)) || stageRows[0];
+      }
+      function exactNext(chain, row) {
+        const raw = stripMd(row.next || '').replace(/^→/, '').trim();
+        const stageNumber = row.id.split('.')[0];
+        const stageMainRows = chain.rows.filter(item => item.id.split('.')[0] === stageNumber && primaryIds[chain.id].includes(item.id));
+        const mainIndex = stageMainRows.findIndex(item => item.id === row.id);
+        if (mainIndex >= 0 && stageMainRows[mainIndex + 1]) {
+          const nextMain = stageMainRows[mainIndex + 1];
+          return `本项通过后，继续执行 ${nextMain.id} ${nextMain.title}`;
+        }
+        if (!raw || raw === '—') return '完成本项后，继续当前环节的下一项';
+        if (/结束或换有效入口/.test(raw)) return '本异常验证完成后可以结束；若继续主链路，换回有效入口并重新执行 1.1';
+        const stageMatch = raw.match(/环节\s*(\d+)/);
+        if (stageMatch) {
+          const target = firstRowForStage(chain, stageMatch[1]);
+          const targetText = target ? `${target.id} ${target.title}` : `环节 ${stageMatch[1]}`;
+          if (/重试/.test(raw)) return `失败时重新执行 ${row.id}；通过后继续执行 ${targetText}`;
+          if (/回到/.test(raw)) return `返回并继续执行 ${targetText}`;
+          return `本项通过后，继续执行 ${targetText}`;
+        }
+        if (/链路结束/.test(raw)) return '本项完成后进入“结束账”和“清理与复位”，本链路结束';
+        if (/重新选图/.test(raw)) return '返回图片选择页，重新执行当前检查项';
+        if (/重新识别/.test(raw)) return '保持当前图片，重新发起 AI 识别';
+        if (/换渠道/.test(raw)) return '需要继续验证时更换另一渠道；否则结束本分支';
+        if (/重试或结束/.test(raw)) return '需要复测时重新执行当前项；否则结束本分支';
+        if (/重试/.test(raw)) return '按“失败恢复”处理后，重新执行当前检查项';
+        if (/结束/.test(raw)) return `本项完成后：${raw}`;
+        return `本项完成后：${raw}`;
+      }
+      function operationFor(chain, row) {
+        return chainGuidance[chain.id]?.actions?.[row.id] || `根据“${row.title}”准备对应状态；从本环节入口完成操作；核对下方通过标准。`;
+      }
+      function renderOperation(action) {
+        const steps = splitPoints(action);
+        const needsSupport = /测试环境|测试后台|后台|模拟|投递|调整|控制|模板次数/.test(action);
+        return `<div class="operation-box"><div class="operation-head"><b>怎么测</b><span class="execution-tag${needsSupport ? ' support' : ''}">${needsSupport ? '需测试环境配合' : '运营可执行'}</span></div><ol class="operation-list">${steps.map(step => `<li>${inline(step)}</li>`).join('')}</ol></div>`;
+      }
+      function verdictButtons(key, options = {}) {
+        if (!key) return options.pendingNote ? `<div class="mece-pending-note">${options.pendingNote}</div>` : '';
+        const state = verdictOf(key);
+        const btns = [
+          ['pass', '✓ 测试通过'],
+          ['fail', '✗ 测试未通过'],
+          ['skip', '— 无需测试']
+        ].map(([value, label]) => `<button type="button" class="verdict-btn ${value}${state === value ? ' active' : ''}" data-verdict="${value}" data-key="${esc(key)}" aria-pressed="${state === value}">${label}</button>`).join('');
+        return `<div class="verdict-actions" data-verdict-key="${esc(key)}">${btns}</div>`;
+      }
+      function verdictChip(key) {
+        const state = verdictOf(key);
+        if (!state) return '○ 待测';
+        return state === 'pass' ? '✓ 已通过' : (state === 'fail' ? '✗ 未通过' : '— 无需测试');
+      }
+      function renderTestCards(chain, rows) {
+        if (!rows.length) return '';
+        return `<div class="test-list">${rows.map(row => {
+          const key = keyFor(chain.id, row.id);
+          const state = verdictOf(key);
+          const action = operationFor(chain, row);
+          const isMain = primaryIds[chain.id].includes(row.id) || chain.id === 'L09';
+          const search = stripMd([row.id,row.title,action,row.visible,row.data,row.recovery,row.next].join(' '));
+          return `<div class="test-card${vDone(key) ? ' done' : ''}${state === 'fail' ? ' verdict-fail' : ''}${state === 'skip' ? ' verdict-skip' : ''}" data-row-id="${esc(row.id)}" data-searchable="${escRaw(search + ' ' + aliasNamesIn(search))}">
+            <span>
+              <span class="test-title-row"><span class="test-id">${esc(row.id)}</span><span class="test-title">${inline(row.title)}</span><span class="test-tag${isMain ? '' : ' branch'}">${chain.id === 'L09' ? '重点场景' : (isMain ? '主线' : '补充/异常')}</span>${state === 'fail' ? '<span class="node-verdict-flag fail">未通过</span>' : (state === 'skip' ? '<span class="node-verdict-flag skip">无需测试</span>' : '')}</span>
+              ${renderOperation(action)}
+              <span class="test-body">
+                <span><b>通过标准</b>${inline(row.visible)}<span class="test-data">数据：${inline(row.data)}</span></span>
+                <span><b>失败恢复</b>${inline(row.recovery === '—' ? '无需额外恢复' : row.recovery)}</span>
+              </span>
+              <span class="test-next">下一步：${inline(exactNext(chain, row))}</span>
+              ${verdictButtons(key)}
+            </span>
+          </div>`;
+        }).join('')}</div>`;
+      }
+
+      function renderStageFlow(chain) {
+        const stages = chainGuidance[chain.id]?.stages || [];
+        return `<div class="flowline">${stages.map((stage, index) => `${index ? '<span class="flow-arrow">→</span>' : ''}<span class="flow-step">环节 ${stage.n} · ${inline(stage.title)}</span>`).join('')}</div>`;
+      }
+      function uniqueMeceIds(nodes) {
+        return [...new Set(nodes.map(node => node.testId).filter(Boolean))];
+      }
+      function meceKeyFor(chainId, nodeId) { return `MECE-${chainId}-${nodeId}`; }
+      function executableMeceNodes(nodes) { return nodes.filter(node => node.card && node.executable !== false); }
+      function meceKindLabel(kind) {
+        return ({root:'根目标',group:'分组',phase:'判断层',continue:'继续',path:'路径说明',existing:'现有',new:'新增',pending:'待确认',cross:'跨链路',audit:'核对',combo:'组合'})[kind] || kind;
+      }
+      function layoutMeceGraph(graph) {
+        const columnWidth = 348;
+        const routeWidth = 238;
+        const cardWidth = 338;
+        const routeHeight = 92;
+        const cardHeight = 306;
+        const pendingHeight = 248;
+        const xGap = 92;
+        const yGap = 24;
+        const padX = 44;
+        const nodeMap = new Map(graph.nodes.map(node => [node.id, node]));
+        const outgoing = new Map(graph.nodes.map(node => [node.id, []]));
+        const incoming = new Map(graph.nodes.map(node => [node.id, []]));
+        const indegree = new Map(graph.nodes.map(node => [node.id, 0]));
+        graph.edges.forEach(edge => {
+          outgoing.get(edge.from)?.push(edge.to);
+          incoming.get(edge.to)?.push(edge.from);
+          indegree.set(edge.to, (indegree.get(edge.to) || 0) + 1);
+        });
+        const depth = new Map(graph.nodes.map(node => [node.id, 0]));
+        const queue = graph.nodes.filter(node => indegree.get(node.id) === 0).map(node => node.id);
+        const topo = [];
+        while (queue.length) {
+          const id = queue.shift();
+          topo.push(id);
+          (outgoing.get(id) || []).forEach(target => {
+            depth.set(target, Math.max(depth.get(target) || 0, (depth.get(id) || 0) + 1));
+            indegree.set(target, indegree.get(target) - 1);
+            if (indegree.get(target) === 0) queue.push(target);
+          });
+        }
+        graph.nodes.forEach(node => { if (!topo.includes(node.id)) topo.push(node.id); });
+        const layers = [];
+        topo.forEach(id => {
+          const d = depth.get(id) || 0;
+          (layers[d] ||= []).push(id);
+        });
+        const dimensions = new Map(graph.nodes.map(node => [node.id, {
+          width: node.kind === 'path' ? cardWidth : (node.card ? cardWidth : routeWidth),
+          height: node.kind === 'path'
+            ? Math.max(232, 104 + (node.pathSections || []).length * 56)
+            : (node.card ? (node.executable === false ? pendingHeight : cardHeight) : routeHeight)
+        }]));
+        const layerSpans = layers.map(ids => (ids || []).reduce((sum, id, index) => sum + dimensions.get(id).height + (index ? yGap : 0), 0));
+        const canvasHeight = Math.max(1360, ...layerSpans.map(span => span + 120));
+        const canvasWidth = Math.max(1500, layers.length * (columnWidth + xGap) + padX * 2);
+        const positions = new Map();
+        layers.forEach((ids, layerIndex) => {
+          if (!ids?.length) return;
+          ids.sort((a, b) => {
+            const parentsA = incoming.get(a) || [];
+            const parentsB = incoming.get(b) || [];
+            const parentOrder = idsList => idsList.length ? Math.min(...idsList.map(id => graph.nodes.findIndex(node => node.id === id))) : 0;
+            return parentOrder(parentsA) - parentOrder(parentsB) || graph.nodes.findIndex(node => node.id === a) - graph.nodes.findIndex(node => node.id === b);
+          });
+          const span = ids.reduce((sum, id, index) => sum + dimensions.get(id).height + (index ? yGap : 0), 0);
+          const startY = 50;
+          let cursorY = startY;
+          ids.forEach(id => {
+            const size = dimensions.get(id);
+            positions.set(id, {
+              x: padX + layerIndex * (columnWidth + xGap),
+              y: cursorY,
+              width: size.width,
+              height: size.height
+            });
+            cursorY += size.height + yGap;
+          });
+        });
+        return { nodeMap, positions, canvasWidth, canvasHeight };
+      }
+      function renderMeceGraphNode(chain, node, position, options = {}) {
+        const key = node.card && node.executable !== false ? meceKeyFor(chain.id, node.id) : '';
+        const state = verdictOf(key);
+        const checked = vDone(key);
+        const label = node.testId || node.id;
+        const aria = `${meceKindLabel(node.kind)} ${node.title}`;
+        const search = stripMd([node.id, node.title, node.summary, ...(node.steps || []), ...(node.standards || [])].join(' '));
+        if (node.kind === 'path') {
+          return `<article class="mece-graph-node is-path-summary kind-path" style="left:${position.x}px;top:${position.y}px;width:${position.width}px;height:${position.height}px" data-node-id="${esc(node.id)}" data-review-status="path" data-searchable="${escRaw(search + ' ' + (node.pathSections || []).map(section => `${section.title} ${section.text}`).join(' '))}" data-search-scope="graph" aria-label="${esc(aria)}">
+            <span class="mece-graph-node-top"><span class="mece-graph-id">${esc(label)}</span><span class="mece-graph-kind">路径说明</span></span>
+            <strong>${esc(node.title)}</strong>
+            <div class="mece-path-sections">${(node.pathSections || []).map(section => `<section class="mece-path-section"><b>${esc(section.title)}</b><p>${inline(section.text)}</p></section>`).join('')}</div>
+            <div class="mece-path-note">仅说明判断顺序，不计入测试项，无需勾选。</div>
+          </article>`;
+        }
+        if (!node.card) {
+          return `<button type="button" class="mece-graph-node is-route kind-${esc(node.kind)}" style="left:${position.x}px;top:${position.y}px;width:${position.width}px;height:${position.height}px" data-node-id="${esc(node.id)}" data-review-status="${esc(node.kind)}" data-searchable="${escRaw(search)}" data-search-scope="graph" aria-label="${esc(aria)}" title="${esc(node.title + (node.summary ? '｜' + node.summary : ''))}">
+            <span class="mece-graph-node-top"><span class="mece-graph-id">${esc(label)}</span><span class="mece-graph-kind">${esc(meceKindLabel(node.kind))}</span></span>
+            <strong>${esc(node.title)}</strong>
+            <small>${esc(node.summary)}</small>
+          </button>`;
+        }
+        const typeClass = node.executionType === '待产品确认' ? ' pending' : (/配合/.test(node.executionType || '') ? ' support' : '');
+        return `<article class="mece-graph-node is-executable kind-${esc(node.kind)}${checked ? ' done' : ''}${state === 'fail' ? ' verdict-fail' : ''}${state === 'skip' ? ' verdict-skip' : ''}" style="left:${position.x}px;top:${position.y}px;width:${position.width}px;height:${position.height}px" data-node-id="${esc(node.id)}" data-review-status="${esc(node.kind)}" data-searchable="${escRaw(search + ' ' + aliasNamesIn(search))}" data-search-scope="graph" ${key ? `data-progress-key="${esc(key)}"` : ''} aria-label="${esc(aria)}">
+          <span class="mece-graph-node-top"><span class="mece-graph-id">${esc(label)}</span><span class="mece-graph-kind">${esc(meceKindLabel(node.kind))}</span>${key ? `<span class="mece-node-state">${verdictChip(key)}</span>` : ''}</span>
+          <strong>${esc(node.title)}</strong>
+          <section class="mece-card-section">
+            <div class="mece-card-section-head"><b>怎么测运</b><span class="mece-card-execution${typeClass}">${esc(node.executionType || '运营可执行')}</span></div>
+            <ol class="mece-card-list">${(node.steps || []).map(step => `<li>${inline(step)}</li>`).join('')}</ol>
+          </section>
+          <section class="mece-card-section">
+            <div class="mece-card-section-head"><b>通过标准</b></div>
+            <ol class="mece-card-list pass">${(node.standards || []).map(standard => `<li>${inline(standard)}</li>`).join('')}</ol>
+          </section>
+          ${verdictButtons(key, { pendingNote: '规则未确认，不提供完成勾选。' })}${key && node.testId && !options.hideLocate ? `<button type="button" class="mece-locate" data-test-id="${esc(node.testId)}">查看原检查项 ${esc(node.testId)}</button>` : ''}
+        </article>`;
+      }
+      function renderMeceTree(chain, graphOverride = null, options = {}) {
+        const graph = graphOverride || meceTrees[chain.id];
+        if (!graph) return '';
+        const scope = options.scope || chain.id.toLowerCase();
+        const markerId = `mece-arrow-${scope}`;
+        const initialZoom = Number(options.zoom || .8);
+        const layout = layoutMeceGraph(graph);
+        const executableNodes = executableMeceNodes(graph.nodes);
+        const done = executableNodes.filter(node => vDone(meceKeyFor(chain.id, node.id))).length;
+        const originalIds = uniqueMeceIds(graph.nodes);
+        const counts = graph.nodes.reduce((result, node) => { result[node.kind] = (result[node.kind] || 0) + 1; return result; }, {});
+        const paths = graph.edges.map(edge => {
+          const from = layout.positions.get(edge.from);
+          const to = layout.positions.get(edge.to);
+          if (!from || !to) return '';
+          const x1 = from.x + from.width;
+          const y1 = from.y + from.height / 2;
+          const x2 = to.x;
+          const y2 = to.y + to.height / 2;
+          const bend = Math.max(38, (x2 - x1) * .46);
+          const targetKind = layout.nodeMap.get(edge.to)?.kind || 'default';
+          return `<path class="mece-edge edge-${esc(targetKind)}" style="marker-end:url(#${esc(markerId)})" d="M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}"/>`;
+        }).join('');
+        return `<aside class="mece-panel" data-mece-scope="${esc(scope)}" data-mece-zoom="${initialZoom}" aria-label="${esc(chain.short)} MECE 可视化覆盖树">
+          <header class="mece-panel-head">
+            <div><div class="mece-panel-kicker">RENDERED EXHAUSTIVE MECE MAP</div><h3>${esc(graph.title)}</h3><p>${esc(graph.subtitle)}</p></div>
+            <div class="mece-toolbar">
+              <button type="button" data-action="mece-zoom-out" aria-label="缩小脑图">−</button>
+              <span data-mece-zoom>${Math.round(initialZoom * 100)}%</span>
+              <button type="button" data-action="mece-zoom-in" aria-label="放大脑图">＋</button>
+              <button type="button" data-action="mece-zoom-reset">100%</button>
+              <button type="button" class="mece-expand" data-action="toggle-mece" aria-expanded="false">展开大图</button>
+            </div>
+          </header>
+          <div class="mece-viewport">
+            <div class="mece-graph-scale" data-mece-scale style="zoom:${initialZoom};width:${layout.canvasWidth}px;height:${layout.canvasHeight}px">
+              <div class="mece-graph-canvas" style="width:${layout.canvasWidth}px;height:${layout.canvasHeight}px">
+                <svg class="mece-graph-lines" width="${layout.canvasWidth}" height="${layout.canvasHeight}" viewBox="0 0 ${layout.canvasWidth} ${layout.canvasHeight}" aria-hidden="true">
+                  <defs><marker id="${esc(markerId)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"></path></marker></defs>
+                  ${paths}
+                </svg>
+                ${graph.nodes.map(node => renderMeceGraphNode(chain, node, layout.positions.get(node.id), options)).join('')}
+              </div>
+            </div>
+          </div>
+          <footer class="mece-legend">
+            <span class="mece-summary" data-mece-overall>${done}/${executableNodes.length} 张泳道卡片已测</span>
+            <span>关联原检查 ${originalIds.length} 项</span>
+            <span><i class="mece-dot existing"></i>现有映射 ${counts.existing || 0}</span>
+            <span><i class="mece-dot new"></i>新增边界 ${counts.new || 0}</span>
+            <span><i class="mece-dot pending"></i>待确认 ${counts.pending || 0}</span>
+            <span><i class="mece-dot combo"></i>复合边界 ${counts.combo || 0}</span>
+            <span>${options.footerNote ? esc(options.footerNote) : '卡片内可勾选/取消；“查看原检查项”定位左侧'}</span>
+            <span class="mece-hint">Ctrl+滚轮缩放 · 空格+拖动平移</span>
+          </footer>
+        </aside>`;
+      }
+      
+      
+      
+      
+      
+      
+      function renderStages(chain) {
+        const guidance = chainGuidance[chain.id];
+        return `<div class="stage-list">${guidance.stages.map((stage, index) => {
+          const rows = chain.rows.filter(row => row.id.split('.')[0] === stage.n);
+          const mainRows = rows.filter(row => primaryIds[chain.id].includes(row.id));
+          const extraRows = rows.filter(row => !primaryIds[chain.id].includes(row.id));
+          const done = rows.filter(row => vDone(keyFor(chain.id, row.id))).length;
+          const nextStage = guidance.stages[index + 1];
+          const nextRow = nextStage ? firstRowForStage(chain, nextStage.n) : null;
+          const exitText = nextRow
+            ? `完成本环节的主线检查后，继续执行 ${nextRow.id} ${nextRow.title}。补充/异常项完成后，先按各自“下一步”恢复正常状态。`
+            : '完成本环节后，进入“结束账”和“清理与复位”，本链路结束。';
+          return `<section class="stage-card">
+            <header class="stage-head"><span class="stage-number">${stage.n}</span><span><h3>${inline(stage.title)}</h3><p>包含检查项：${rows.map(row => row.id).join('、')}</p></span><span class="stage-progress">${done}/${rows.length}</span></header>
+            <div class="stage-body">
+              <div class="stage-start"><strong>本环节怎么开始</strong>${renderPointList(stage.start)}</div>
+              ${chain.id === 'L09'
+                ? `<div class="stage-subtitle">重点检查项</div>${renderTestCards(chain, rows)}`
+                : `${mainRows.length ? `<div class="stage-subtitle">主线检查项 · 按顺序执行</div>${renderTestCards(chain, mainRows)}` : ''}${extraRows.length ? `<div class="stage-subtitle">补充与异常 · 单独复位后执行</div>${renderTestCards(chain, extraRows)}` : ''}`}
+              <div class="stage-exit"><strong>本环节流转：</strong>${inline(exitText)}</div>
+            </div>
+          </section>`;
+        }).join('')}</div>`;
+      }
+
+      // === 全链路占位卡入口：外层一屏总览 + 两张并列入口卡；全屏展开后才滚动/缩放/逐卡判定 ===
+      // 统一适配层：全部链路使用 execModel
+      function entryNodesFor(chain, group) {
+        return execNodesFor(chain, group);
+      }
+      function entryPendingFor(chain) {
+        return execPendingFor(chain);
+      }
+      function entryGraphFor(chain, group) {
+        return buildGenericPriorityGraph(chain, group);
+      }
+      function entryRisksFor(chain) {
+        const model = execModel(chain.id);
+        return model ? (model.risks || []) : [];
+      }
+      function verdictGroupStat(chain, group) {
+        const nodes = entryNodesFor(chain, group);
+        const stat = { untested: 0, pass: 0, fail: 0, skip: 0, total: nodes.length };
+        nodes.forEach(node => {
+          const v = verdictOf(meceKeyFor(chain.id, node.id));
+          if (v === 'pass') stat.pass++;
+          else if (v === 'fail') stat.fail++;
+          else if (v === 'skip') stat.skip++;
+          else stat.untested++;
+        });
+        stat.done = stat.pass + stat.skip;
+        stat.pct = stat.total ? Math.round(stat.done / stat.total * 100) : 0;
+        return stat;
+      }
+      function entryCardHtml(chain, group) {
+        const high = group === 'high';
+        const stat = verdictGroupStat(chain, group);
+        const scope = high ? 'high' : 'low';
+        const kicker = high ? 'P0 · MUST TEST' : 'P1 · OPTIONAL';
+        const title = high ? '高优先级 · 必须测试' : '低优先级 · 选测';
+        const desc = high
+          ? `决定 ${chain.id} 是否完成；${stat.total} 张必测卡需全部判定（通过或无需测试）。`
+          : `AI 补充边界与复合场景；${stat.total} 张选测卡不阻塞交付，时间允许再测。`;
+        const cta = high ? '进入必测执行 →' : '进入选测执行 →';
+        return `<button type="button" class="entry-card${high ? '' : ' low'}" data-open-mece-scope="${scope}" aria-label="${title}，点击进入全屏执行">
+          <span class="entry-kicker">${kicker}</span>
+          <h3>${title}</h3>
+          <p class="entry-desc">${desc}</p>
+          <span class="entry-stats" data-entry-stats="${scope}">
+            <span class="entry-stat untest"><b data-stat="untested">${stat.untested}</b><span>未测试</span></span>
+            <span class="entry-stat pass"><b data-stat="pass">${stat.pass}</b><span>测试通过</span></span>
+            <span class="entry-stat fail"><b data-stat="fail">${stat.fail}</b><span>测试未通过</span></span>
+            <span class="entry-stat skip"><b data-stat="skip">${stat.skip}</b><span>无需测试</span></span>
+          </span>
+          <span class="entry-bar"><span style="width:${stat.pct}%" data-entry-bar="${scope}"></span></span>
+          <span class="entry-cta">${cta}</span>
+        </button>`;
+      }
+      function renderCardEntry(chain, guidance) {
+        const highNodes = entryNodesFor(chain, 'high');
+        const lowNodes = entryNodesFor(chain, 'low');
+        const pendingNodes = entryPendingFor(chain);
+        const state = chainProgress(chain);
+        currentRows = [...highNodes, ...lowNodes].map(node => meceKeyFor(chain.id, node.id));
+        const riskList = entryRisksFor(chain);
+        const riskTitle = chain.risk ? '重点风险' : '风险提醒';
+        const highGraph = entryGraphFor(chain, 'high');
+        const lowGraph = entryGraphFor(chain, 'low');
+        const scope = chain.id.toLowerCase();
+        const highRisk = !!chain.risk;
+        return `<header class="page-head">
+          <div class="page-head-row"><div><div class="page-kicker">${chain.id} · ${chain.group}${highRisk ? ' · 高风险' : ''}</div><h2>${esc(chain.fullTitle.replace(/^链路 \d+｜/, ''))}</h2><p class="page-summary">${esc(chain.title)}</p></div>
+          <div class="page-head-tools"><div class="page-meter"><strong>${state.done}/${state.total}</strong><span>必测进度</span></div>${failExportButton(chain)}</div></div>
+        </header>
+        <details class="entry-overview" open><summary>链路说明：用户目标 / 起点前置 / ${riskTitle} / 执行路径 / 结束账 / 清理复位（点击收起）</summary>
+          <div class="entry-overview-body l09-overview">
+            <section class="top-brief">
+              ${riskList.length ? `<div class="notice warning brief-cell"><strong>${riskTitle}</strong>${renderPointList(riskList)}</div>` : ''}
+              <article class="info-card goal brief-cell"><h3>用户目标</h3>${renderFactList(guidance.goal)}</article>
+              <article class="info-card brief-cell"><h3>起点与前置数据</h3>${renderFactList(guidance.pre)}</article>
+            </section>
+            <section class="panel route-panel"><h3>执行路径</h3>${renderStageFlow(chain)}</section>
+            <section class="info-grid"><article class="info-card"><h3>结束账</h3>${renderPointList(chain.verify)}</article><article class="info-card"><h3>清理与复位</h3>${renderPointList(chain.cleanup)}</article></section>
+          </div>
+        </details>
+        <div class="entry-cards">
+          ${entryCardHtml(chain, 'high')}
+          ${entryCardHtml(chain, 'low')}
+        </div>
+        <p class="entry-note">点击入口卡片进入全屏画布执行；外层只做总览、不滚动。判定结果实时回写上方数字。${pendingNodes.length ? `本链路另有 ${pendingNodes.length} 个待确认问题，仅在画布中记录。` : ''}</p>
+        <div class="entry-mece-host">
+          ${renderMeceTree(chain, highGraph, { scope: scope + '-high', zoom: .7, hideLocate: true, footerNote: `路径说明卡不计数；${highNodes.length} 张必测卡决定 ${chain.id} 完成状态。` })}
+          ${renderMeceTree(chain, lowGraph, { scope: scope + '-low', zoom: .6, hideLocate: true, footerNote: `路径说明卡不计数；${lowNodes.length} 张选测卡不阻塞交付；${pendingNodes.length} 个待确认节点不可勾选。` })}
+        </div>
+        ${renderBottomNav(chain.id)}`;
+      }
+
+      
+
+      // === 通用分级执行渲染器：驱动 L01-L08、L10-L12（L09 沿用专用样板） ===
+      function execModel(chainId) { return EXEC_MODELS[chainId] || null; }
+
+      function enrichExecNode(chain, node) {
+        const g = chainGuidance[chain.id];
+        const actions = (g && g.actions) || {};
+        const steps = node.steps && node.steps.length ? node.steps.slice()
+          : (node.testId && actions[node.testId] ? actions[node.testId].split('；').map(x => x.trim()).filter(Boolean) : []);
+        const standards = node.standards && node.standards.length ? node.standards.slice()
+          : [node.visible, node.data].filter(x => x && x !== '无' && x !== '只读' && x !== '—');
+        return {
+          id: node.id, title: node.title, kind: node.kind || 'existing',
+          card: true, executable: node.pr !== 'pending',
+          testId: node.testId || '', sourceCheckId: node.testId || '',
+          executionType: node.execType || '运营可执行',
+          steps, standards, recovery: node.recovery || '', next: node.next || '',
+          summary: node.source || '', phase: node.phase || '', source: node.source || '',
+          pr: node.pr, tcIds: []
+        };
+      }
+
+      function execNodesFor(chain, priority) {
+        const m = execModel(chain.id);
+        if (!m) return [];
+        const key = priority === 'high' ? 'p0' : 'p1';
+        return (m[key] || []).map(node => enrichExecNode(chain, node));
+      }
+      function execPendingFor(chain) {
+        const m = execModel(chain.id);
+        if (!m) return [];
+        return (m.pending || []).map(node => enrichExecNode(chain, node));
+      }
+
+      function buildGenericPriorityGraph(chain, priority) {
+        const m = execModel(chain.id);
+        const high = priority === 'high';
+        const tests = high ? execNodesFor(chain, 'high') : [...execNodesFor(chain, 'low'), ...execPendingFor(chain)];
+        const paths = (high ? m.pathHigh : m.pathLow).map(path => ({
+          id: path.id, phase: path.phase, title: path.title,
+          kind: 'path', pathSections: path.sections,
+          summary: path.sections.map(section => section.text).join(' ')
+        }));
+        const pathByPhase = new Map(paths.map(path => [path.phase, path]));
+        const nodes = [...paths, ...tests];
+        const edges = [];
+        // 路径说明卡按阶段时序串联
+        paths.forEach((path, i) => { if (paths[i + 1]) edges.push({ from: path.id, to: paths[i + 1].id }); });
+        // 每张测试卡从所属阶段的路径卡分支出去
+        tests.forEach(node => {
+          const path = pathByPhase.get(node.phase) || (paths.length ? paths[0] : null);
+          if (path) edges.push({ from: path.id, to: node.id });
+        });
+        const cntHigh = m.p0.length;
+        const cntLow = m.p1.length;
+        const cntPending = m.pending.length;
+        return {
+          title: `${chain.id} · ${high ? '高优先级必测路径图' : '低优先级选测路径图'}`,
+          subtitle: high
+            ? `${paths.length} 张路径说明卡 + ${cntHigh} 张必测卡；只有实际测试卡计入完成`
+            : `${paths.length} 张路径说明卡 + ${cntLow} 张选测卡 + ${cntPending} 张待确认；均不阻塞交付`,
+          nodes, edges, rootId: paths[0]?.id
+        };
+      }
+
+      function renderGenericPriorityWorkbench(chain) {
+        const m = execModel(chain.id);
+        const highNodes = execNodesFor(chain, 'high');
+        const lowNodes = execNodesFor(chain, 'low');
+        const pendingNodes = execPendingFor(chain);
+        const highDone = highNodes.filter(node => vDone(meceKeyFor(chain.id, node.id))).length;
+        const lowDone = lowNodes.filter(node => vDone(meceKeyFor(chain.id, node.id))).length;
+        const highComplete = highNodes.length > 0 && highDone === highNodes.length;
+        const highGraph = buildGenericPriorityGraph(chain, 'high');
+        const lowGraph = buildGenericPriorityGraph(chain, 'low');
+        const scope = chain.id.toLowerCase();
+        return `<div class="priority-workbench">
+          <section class="priority-section high" aria-label="高优先级必须测试">
+            <header class="priority-section-head"><div><div class="priority-kicker">P0 · MUST TEST</div><h2>高优先级 · 必须测试</h2><p>这些场景决定链路 ${chain.id} 是否完成；运营应优先逐项执行。</p></div><div class="priority-progress${highComplete ? ' complete' : ''}" data-gen-high-progress="${esc(chain.id)}"><strong>${highDone}/${highNodes.length}</strong><span>${highComplete ? '必测已完成' : '必测进度'}</span></div></header>
+            <div class="priority-section-body"><div class="priority-callout"><strong>执行规则：</strong><span>${m.pathHigh.length} 张路径说明卡只解释流程、无需测试；运营只需完成图中 ${highNodes.length} 张必测卡，全部勾选后该链路才标记为“必测已完成”。</span></div>${renderMeceTree(chain, highGraph, { scope: scope + '-high', zoom: .7, hideLocate: true, footerNote: `路径说明卡不计数；${highNodes.length} 张必测卡决定 ${chain.id} 完成状态。` })}</div>
+          </section>
+          <details class="priority-section priority-low">
+            <summary><span class="priority-summary-main"><strong>低优先级 · 时间允许再测</strong><span>AI 补充边界、跨链路、复合边界与生命周期场景；人力不足时可跳过。</span></span><span class="priority-summary-stats"><span data-gen-low-progress="${esc(chain.id)}">选测 ${lowDone}/${lowNodes.length}</span><span class="pending">待确认 ${pendingNodes.length}</span></span></summary>
+            <div class="priority-section-body"><div class="priority-callout low"><strong>不阻塞交付：</strong><span>${m.pathLow.length} 张路径说明卡用于分段阅读、不计入测试；${lowNodes.length} 张选测卡单独记录，${pendingNodes.length} 个待确认节点只记录问题，均不影响 ${chain.id} 必测完成率。</span></div>${renderMeceTree(chain, lowGraph, { scope: scope + '-low', zoom: .6, hideLocate: true, footerNote: `路径说明卡不计数；${lowNodes.length} 张选测卡不阻塞交付；${pendingNodes.length} 个待确认节点不可勾选。` })}</div>
+          </details>
+        </div>`;
+      }
+
+      function renderGenericChain(chain, guidance) {
+        const m = execModel(chain.id);
+        const highNodes = execNodesFor(chain, 'high');
+        const lowNodes = execNodesFor(chain, 'low');
+        const pendingNodes = execPendingFor(chain);
+        const done = highNodes.filter(node => vDone(meceKeyFor(chain.id, node.id))).length;
+        const total = highNodes.length;
+        currentRows = [...highNodes, ...lowNodes].map(node => meceKeyFor(chain.id, node.id));
+        const riskList = m.risks || [];
+        return `<header class="page-head">
+          <div class="page-head-row"><div><div class="page-kicker">${chain.id} · ${chain.group}</div><h2>${esc(chain.fullTitle.replace(/^链路 \d+｜/, ''))}</h2><p class="page-summary">${esc(chain.title)}</p></div>
+          <div class="page-head-tools"><div class="page-meter"><strong>${done}/${total}</strong><span>必测进度</span></div>${failExportButton(chain)}</div></div>
+        </header>
+        <div class="prototype-banner"><span><strong>MECE 分级执行台：</strong>连续逻辑合并为分段路径说明卡，只有真正需要操作的场景才保留测试卡；必测与选测分别计数。</span><span class="prototype-badge">V2 · 正式版</span></div>
+        <section class="l09-overview" aria-label="链路说明">
+          <section class="top-brief">
+            ${riskList.length ? `<div class="notice warning brief-cell"><strong>风险提醒</strong>${renderPointList(riskList)}</div>` : ''}
+            <article class="info-card goal brief-cell"><h3>用户目标</h3>${renderFactList(guidance.goal)}</article>
+            <article class="info-card brief-cell"><h3>起点与前置数据</h3>${renderFactList(guidance.pre)}</article>
+          </section>
+          <section class="panel route-panel"><h3>执行路径</h3>${renderStageFlow(chain)}<ul class="route-notes"><li>先完成 ${total} 张高优先级必测卡。</li><li>${lowNodes.length} 张低优先级卡时间允许再测，不阻塞链路完成。</li><li>${pendingNodes.length} 个待确认问题只记录，不判定通过。</li></ul></section>
+          <section class="info-grid"><article class="info-card"><h3>结束账</h3>${renderPointList(chain.verify)}</article><article class="info-card"><h3>清理与复位</h3>${renderPointList(chain.cleanup)}</article></section>
+        </section>
+        ${renderGenericPriorityWorkbench(chain)}
+        ${renderBottomNav(chain.id)}`;
+      }
+
+      // === 横向专项共享定义（X1/X2/X3）：不复制进各链路正文，用 cross 节点引用 ===
+      const CROSS_SPECS = [{"id":"X-01","title":"链接与口令专项","points":["站内调用路径格式 pages/topic/index?id=TP_xxxx 正确性","口令抽屉饿了么蓝/淘宝橙平台色配","剪贴板授权拒绝时的长按复制降级"],"refs":["L01","L04"]},{"id":"X-02","title":"生命周期专项","points":["专题启用→关闭→删除状态流转","C端访问已关闭/已删除专题均进入兜底态","启用态编辑即时在C端下一次进入时生效"],"refs":["L02","L03","L05"]}];
+
+      function renderCrossSpecPage() {
+        const sections = CROSS_SPECS.map(spec => `<section class="panel">
+          <h3>${esc(spec.id)} · ${esc(spec.title)}</h3>
+          ${renderPointList(spec.points)}
+          <p class="cross-refs">适用链路：${spec.refs.map(ref => `<button type="button" class="soft-button" data-route="${ref.toLowerCase()}">${ref}</button>`).join(' ')}</p>
+        </section>`).join('');
+        return `<header class="page-head"><div class="page-head-row"><div><div class="page-kicker">共享专项 · SHARED CHECKS</div><h2>小程序横向专项</h2><p class="page-summary">X1/X2/X3 为跨链路共享检查项，不复制进各链路正文；适用链路在图中以“跨链路引用”节点引用。</p></div></div></header>
+        ${sections}
+        <div class="notice"><strong>使用规则</strong>${renderPointList(['专项默认作为低优先级选测；若是当前链路的核心入口或历史高风险，则提升为必测。','点击“适用链路”可跳转到对应链路的分级执行台。'])}</div>`;
+      }
+
+      function renderChain(chain) {
+        const state = chainProgress(chain); const done = state.done; const total = state.total;
+        const guidance = chainGuidance[chain.id];
+        setTop(`${chain.id} ${chain.short}`, `执行台 / ${chain.group}`);
+        // 12 条链路统一走占位卡入口：外层一屏总览，点卡片进入全屏画布执行
+        if (execModel(chain.id)) return renderCardEntry(chain, guidance);
+        currentRows = chain.rows.map(row => keyFor(chain.id, row.id));
+        const hasMece = !!meceTrees[chain.id];
+        const executionContent = `<div class="chain-execution-column">
+          <div class="section-heading"><div><h2>按环节执行</h2><p>左侧保留现有执行项；右侧用 A–N 多层决策树暴露新增边界与待确认规则。</p></div></div>
+          ${renderStages(chain)}
+          <section class="info-grid" style="margin-top:18px">
+            <article class="info-card"><h3>结束账</h3>${renderPointList(chain.verify)}</article>
+            <article class="info-card"><h3>清理与复位</h3>${renderPointList(chain.cleanup)}</article>
+          </section>
+        </div>`;
+        return `<header class="page-head">
+          <div class="page-head-row"><div><div class="page-kicker">${chain.id} · ${chain.group}${chain.risk ? ' · 高风险' : ''}</div><h2>${esc(chain.fullTitle.replace(/^链路 \d+｜/, ''))}</h2><p class="page-summary">${esc(chain.title)}</p></div>
+          <div class="page-head-tools"><div class="page-meter"><strong>${done}/${total}</strong><span>本链路进度</span></div>${failExportButton(chain)}</div></div>
+        </header>
+        ${hasMece ? `<div class="prototype-banner"><span><strong>MECE 穷尽树：</strong>实际场景节点使用“标题 + 怎么测运 + 通过标准 + 独立勾选”的运营执行卡。</span><span class="prototype-badge">正式版</span></div>` : ''}
+        <section class="top-brief">
+          ${specialL09 ? `<div class="notice warning brief-cell"><strong>历史漏测重点</strong>${renderPointList(['未成功跳转后必须停止 loading。','页面必须给出明确失败提示。','帖子不能加票，服务端不能写入助力明细。','按钮和返回入口保持可操作，用户可以重新发起。'])}</div>` : ''}
+          <article class="info-card goal brief-cell"><h3>用户目标</h3>${renderFactList(guidance.goal)}</article>
+          <article class="info-card brief-cell"><h3>起点与前置数据</h3>${renderFactList(guidance.pre)}</article>
+        </section>
+        <section class="panel route-panel"><h3>执行路线</h3>${renderStageFlow(chain)}<ul class="route-notes"><li>下面按环节列出全部检查编号和具体操作。</li><li>主线检查项按顺序执行。</li><li>补充与异常项需要恢复账号、网络或数据后单独执行。</li></ul></section>
+        ${hasMece ? `<div class="chain-workbench">${executionContent}${renderMeceTree(chain)}</div>` : executionContent}
+        ${hasMece ? '' : `<details class="reference"><summary>查看原始 MECE 分支图</summary><div class="details-body markdown">${parseBlocks(chain.graph)}</div></details>`}
+        ${renderBottomNav(chain.id)}`;
+      }
+
+      function renderBottomNav(id) {
+        const index = chainMeta.findIndex(item => item.id === id);
+        const prev = index > 0 ? chainMeta[index - 1] : null;
+        const next = index < chainMeta.length - 1 ? chainMeta[index + 1] : null;
+        return `<nav class="bottom-nav" aria-label="链路翻页">
+          ${prev ? `<button class="soft-button" data-route="${prev.id.toLowerCase()}">← ${prev.id} ${esc(prev.short)}</button>` : '<span></span>'}
+          ${next ? `<button class="primary-button" data-route="${next.id.toLowerCase()}">${next.id} ${esc(next.short)} →</button>` : '<button class="primary-button" data-route="xspec">进入横向专项 →</button>'}
+        </nav>`;
+      }
+
+      function render() {
+        document.body.classList.remove('mece-modal-open');
+        let html;
+        if (currentRoute === 'home') html = renderHome();
+        else if (currentRoute === 'prep') {
+          html = renderDocPage('测前准备', 'BEFORE YOU RUN', sliceSection('## 公共测试数据与配置', '## 链路总览'), '活动与测试账号应在开始任何链路前备齐。');
+        } else if (currentRoute === 'xspec') {
+          html = renderCrossSpecPage();
+        } else {
+          const id = currentRoute.toUpperCase();
+          const chain = allChains.find(item => item.id === id);
+          if (!chain) { currentRoute = 'home'; html = renderHome(); }
+          else html = renderChain(chain);
+        }
+        document.getElementById('content').innerHTML = html;
+        bindContent();
+        renderNav();
+        updateActiveNav();
+        updateGlobalProgress();
+        filterCurrentPage(document.getElementById('search').value);
+      }
+
+      function setMeceExpanded(panel, expanded) {
+        if (!panel) return;
+        panel.classList.toggle('expanded', expanded);
+        document.body.classList.toggle('mece-modal-open', !!document.querySelector('.mece-panel.expanded'));
+        const button = panel.querySelector('[data-action="toggle-mece"]');
+        if (button) {
+          const inEntry = !!panel.closest('.entry-mece-host');
+          button.setAttribute('aria-expanded', String(expanded));
+          button.textContent = expanded
+            ? (inEntry ? '退出执行 ✕' : '收起大图')
+            : (inEntry ? '进入执行' : '展开大图');
+        }
+      }
+      function syncMeceProgress() {
+        // 同步所有卡片上的三态按钮 active、卡片样式与节点状态标记
+        document.querySelectorAll('.verdict-actions[data-verdict-key]').forEach(group => {
+          const key = group.dataset.verdictKey;
+          const state = verdictOf(key);
+          group.querySelectorAll('.verdict-btn').forEach(btn => {
+            const active = btn.dataset.verdict === state;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+          });
+          const node = group.closest('.priority-card, .mece-graph-node, .test-card');
+          if (node) {
+            node.classList.toggle('done', vDone(key));
+            node.classList.toggle('verdict-fail', state === 'fail');
+            node.classList.toggle('verdict-skip', state === 'skip');
+            const chip = node.querySelector('.mece-node-state');
+            if (chip) chip.textContent = verdictChip(key);
+            const title = node.querySelector('.test-title-row');
+            if (title) {
+              title.querySelector('.node-verdict-flag')?.remove();
+              if (state === 'fail') title.insertAdjacentHTML('beforeend', '<span class="node-verdict-flag fail">未通过</span>');
+              else if (state === 'skip') title.insertAdjacentHTML('beforeend', '<span class="node-verdict-flag skip">无需测试</span>');
+            }
+            const top = node.querySelector('.priority-card-top');
+            if (top) {
+              top.querySelector('.node-verdict-flag')?.remove();
+              if (state === 'fail') top.insertAdjacentHTML('beforeend', '<span class="node-verdict-flag fail">未通过</span>');
+              else if (state === 'skip') top.insertAdjacentHTML('beforeend', '<span class="node-verdict-flag skip">无需测试</span>');
+            }
+          }
+        });
+        document.querySelectorAll('.mece-panel').forEach(panel => {
+          const groups = [...panel.querySelectorAll('.verdict-actions[data-verdict-key]')];
+          const done = groups.filter(group => vDone(group.dataset.verdictKey)).length;
+          const fails = groups.filter(group => vFailed(group.dataset.verdictKey)).length;
+          const overall = panel.querySelector('[data-mece-overall]');
+          if (overall) overall.textContent = `${done}/${groups.length} 张已处理${fails ? ` · ${fails} 张未通过` : ''}`;
+        });
+        const chain = allChains.find(item => item.id === currentRoute.toUpperCase());
+        
+        if (chain && execModel(chain.id)) {
+          const gHigh = execNodesFor(chain, 'high');
+          const gLow = execNodesFor(chain, 'low');
+          const gHighDone = gHigh.filter(node => vDone(meceKeyFor(chain.id, node.id))).length;
+          const gLowDone = gLow.filter(node => vDone(meceKeyFor(chain.id, node.id))).length;
+          const hp = document.querySelector(`[data-gen-high-progress="${chain.id}"]`);
+          if (hp) {
+            hp.classList.toggle('complete', gHigh.length > 0 && gHighDone === gHigh.length);
+            hp.querySelector('strong').textContent = `${gHighDone}/${gHigh.length}`;
+            hp.querySelector('span').textContent = gHigh.length > 0 && gHighDone === gHigh.length ? '必测已完成' : '必测进度';
+          }
+          const lp = document.querySelector(`[data-gen-low-progress="${chain.id}"]`);
+          if (lp) lp.textContent = `选测 ${gLowDone}/${gLow.length}`;
+        }
+        if (chain && (chain.id === 'L09' || execModel(chain.id))) {
+          ['high', 'low'].forEach(group => {
+            const stat = verdictGroupStat(chain, group);
+            const box = document.querySelector(`.entry-cards [data-entry-stats="${group}"]`);
+            if (!box) return;
+            Object.keys(stat).forEach(key => {
+              if (['untested', 'pass', 'fail', 'skip'].includes(key)) {
+                const el = box.querySelector(`[data-stat="${key}"]`);
+                if (el) el.textContent = stat[key];
+              }
+            });
+            const bar = document.querySelector(`[data-entry-bar="${group}"]`);
+            if (bar) bar.style.width = stat.pct + '%';
+          });
+        }
+        syncFailExportCount();
+      }
+      function syncFailExportCount() {
+        document.querySelectorAll('[data-fail-count]').forEach(el => {
+          const chain = allChains.find(item => item.id === el.dataset.failCount);
+          if (chain) el.textContent = String(verdictStatFor(chain).fail);
+        });
+      }
+      function setMeceZoom(panel, value) {
+        if (!panel) return;
+        const scale = panel.querySelector('[data-mece-scale]');
+        if (!scale) return;
+        const zoom = Math.max(.4, Math.min(1.3, Math.round(value * 10) / 10));
+        scale.style.zoom = String(zoom);
+        panel.dataset.meceZoom = String(zoom);
+        const label = panel.querySelector('[data-mece-zoom]');
+        if (label) label.textContent = `${Math.round(zoom * 100)}%`;
+      }
+      function setMeceZoomAtPointer(panel, value, clientX, clientY) {
+        const viewport = panel?.querySelector('.mece-viewport');
+        const scale = panel?.querySelector('[data-mece-scale]');
+        if (!viewport || !scale) { setMeceZoom(panel, value); return; }
+        const before = Number(panel.dataset.meceZoom || scale.style.zoom || .8);
+        const box = viewport.getBoundingClientRect();
+        const anchorX = clientX - box.left + viewport.scrollLeft;
+        const anchorY = clientY - box.top + viewport.scrollTop;
+        setMeceZoom(panel, value);
+        const after = Number(panel.dataset.meceZoom || before);
+        const ratio = after / before;
+        viewport.scrollLeft = anchorX * ratio - (clientX - box.left);
+        viewport.scrollTop = anchorY * ratio - (clientY - box.top);
+      }
+
+      function bindContent() {
+        document.querySelectorAll('[data-route]').forEach(el => el.addEventListener('click', event => { event.preventDefault(); navigate(el.dataset.route); }));
+        document.querySelectorAll('.verdict-btn[data-verdict]').forEach(btn => btn.addEventListener('click', event => {
+          event.stopPropagation();
+          const key = btn.dataset.key;
+          const verdict = btn.dataset.verdict;
+          const was = verdictOf(key);
+          setVerdict(key, verdict);
+          syncMeceProgress();
+          renderNav(); updateActiveNav(); updateGlobalProgress(); updatePageMeter();
+          const now = verdictOf(key);
+          toast(now ? `${VERDICTS[now]}：已记录` : '已取消判定');
+        }));
+        document.querySelectorAll('[data-action="export-failed"]').forEach(btn => btn.addEventListener('click', () => exportFailedFor(chainById(btn.dataset.chain))));
+        document.querySelectorAll('.mece-locate[data-test-id]').forEach(button => button.addEventListener('click', event => {
+          event.stopPropagation();
+          const search = document.getElementById('search');
+          if (search.value) { search.value = ''; filterCurrentPage(''); }
+          const target = [...document.querySelectorAll('.test-card[data-row-id]')].find(card => card.dataset.rowId === button.dataset.testId);
+          const panel = button.closest('.mece-panel');
+          if (panel?.classList.contains('expanded')) setMeceExpanded(panel, false);
+          if (!target) return;
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.remove('focus-flash');
+          requestAnimationFrame(() => target.classList.add('focus-flash'));
+          setTimeout(() => target.classList.remove('focus-flash'), 1300);
+        }));
+        document.querySelectorAll('.mece-graph-node.is-route').forEach(node => node.addEventListener('click', () => {
+          const status = meceKindLabel(node.dataset.reviewStatus || '');
+          toast(`${status}节点：${node.querySelector('strong')?.textContent || node.dataset.nodeId}`);
+        }));
+        document.querySelectorAll('[data-action="toggle-mece"]').forEach(button => button.addEventListener('click', event => {
+          const panel = event.currentTarget.closest('.mece-panel');
+          setMeceExpanded(panel, !panel.classList.contains('expanded'));
+        }));
+        document.querySelectorAll('.entry-card[data-open-mece-scope]').forEach(card => card.addEventListener('click', () => {
+          const chain = allChains.find(item => item.id === currentRoute.toUpperCase());
+          if (!chain) return;
+          const scope = chain.id.toLowerCase() + '-' + card.dataset.openMeceScope;
+          const panel = [...document.querySelectorAll('.entry-mece-host .mece-panel')]
+            .find(p => p.dataset.meceScope === scope);
+          if (panel) { setMeceExpanded(panel, true); document.body.scrollTop = 0; }
+        }));
+        document.querySelectorAll('[data-action="mece-zoom-in"]').forEach(button => button.addEventListener('click', event => {
+          const panel = event.currentTarget.closest('.mece-panel');
+          setMeceZoom(panel, Number(panel.dataset.meceZoom || .8) + .1);
+        }));
+        document.querySelectorAll('[data-action="mece-zoom-out"]').forEach(button => button.addEventListener('click', event => {
+          const panel = event.currentTarget.closest('.mece-panel');
+          setMeceZoom(panel, Number(panel.dataset.meceZoom || .8) - .1);
+        }));
+        document.querySelectorAll('[data-action="mece-zoom-reset"]').forEach(button => button.addEventListener('click', event => {
+          setMeceZoom(event.currentTarget.closest('.mece-panel'), 1);
+        }));
+        document.querySelector('[data-action="continue"]')?.addEventListener('click', () => {
+          const firstIncomplete = allChains.find(chain => { const state = chainProgress(chain); return state.done < state.total; });
+          navigate(firstIncomplete ? firstIncomplete.id.toLowerCase() : 'xspec');
+        });
+        document.querySelectorAll('.mece-viewport').forEach(viewport => {
+          viewport.addEventListener('wheel', event => {
+            if (!event.ctrlKey && !event.metaKey) return;
+            event.preventDefault();
+            const panel = viewport.closest('.mece-panel');
+            const current = Number(panel.dataset.meceZoom || .8);
+            const step = event.deltaY < 0 ? .1 : -.1;
+            setMeceZoomAtPointer(panel, current + step, event.clientX, event.clientY);
+          }, { passive: false });
+          viewport.addEventListener('mousedown', event => {
+            if (!spaceHeld || event.button !== 0) return;
+            event.preventDefault();
+            activePan = { viewport, startX: event.clientX, startY: event.clientY,
+              startLeft: viewport.scrollLeft, startTop: viewport.scrollTop };
+            viewport.classList.add('panning');
+          });
+        });
+      }
+      function updatePageMeter() {
+        if (!currentRoute.match(/^l\d+$/)) return;
+        const chain = allChains.find(item => item.id === currentRoute.toUpperCase());
+        const meter = document.querySelector('.page-meter strong');
+        if (chain && meter) { const state = chainProgress(chain); meter.textContent = `${state.done}/${state.total}`; }
+      }
+      function navigate(route) {
+        currentRoute = route;
+        localStorage.setItem(ROUTE_KEY, route);
+        history.replaceState(null, '', `#${route}`);
+        document.getElementById('search').value = '';
+        closeMenu(); render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('content').focus({ preventScroll: true });
+      }
+      function filterCurrentPage(query) {
+        const needle = query.trim().toLowerCase();
+        if (needle) document.querySelector('details.priority-low')?.setAttribute('open', '');
+        const items = [...document.querySelectorAll('[data-searchable]')];
+        let visible = 0;
+        items.forEach(item => {
+          const match = !needle || item.dataset.searchable.toLowerCase().includes(needle);
+          if (item.dataset.searchScope === 'graph') {
+            item.hidden = false;
+            item.classList.toggle('search-dim', !!needle && !match);
+            item.classList.toggle('search-match', !!needle && match);
+          } else {
+            item.hidden = !match;
+          }
+          if (match) visible++;
+        });
+        document.querySelector('.empty-search')?.remove();
+        if (needle && items.length && visible === 0) {
+          const empty = document.createElement('div'); empty.className = 'empty-search'; empty.textContent = '当前页没有匹配项';
+          document.getElementById('content').appendChild(empty);
+        }
+      }
+      function chainById(id) { return allChains.find(chain => chain.id === id) || null; }
+
+      // 收集某条链路所有“测试未通过”的卡片详情，用于一键导出
+      function failedItemsFor(chain) {
+        if (!chain) return [];
+        const items = [];
+        const addFromNode = (node, key, priority) => {
+          if (!vFailed(key)) return;
+          items.push({
+            检查编号: node.testId || node.id || '',
+            节点编号: node.id || '',
+            卡片标题: node.title || '',
+            优先级: priority,
+            环节或阶段: node.phase || '',
+            来源: node.source || '',
+            怎么测: node.steps || [],
+            通过标准: node.standards || [],
+            失败恢复: node.recovery || '',
+            判定: '测试未通过'
+          });
+        };
+        execNodesFor(chain, 'high').forEach(node => addFromNode(node, meceKeyFor(chain.id, node.id), 'P0 必测'));
+        execNodesFor(chain, 'low').forEach(node => addFromNode(node, meceKeyFor(chain.id, node.id), 'P1 选测'));
+        return items;
+      }
+      function exportFailedFor(chain) {
+        const items = failedItemsFor(chain);
+        if (!items.length) { toast('当前链路暂无“测试未通过”项'); return; }
+        const stat = verdictStatFor(chain);
+        const payload = {
+          title: `${chain.id} 测试未通过项`,
+          chainId: chain.id,
+          chainTitle: chain.fullTitle || chain.title || '',
+          exportedAt: new Date().toISOString(),
+          verdictSummary: { 测试通过: stat.pass, 测试未通过: stat.fail, 无需测试: stat.skip, 判定项总数: stat.total },
+          failedCount: items.length,
+          failedItems: items
+        };
+        downloadJson(payload, `${projectMeta.title}-${chain.id}-测试未通过-${new Date().toISOString().slice(0, 10)}.json`);
+        toast(`已导出 ${items.length} 条未通过项`);
+      }
+      function downloadJson(payload, filename) {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = filename;
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function exportProgress() {
+        const allMandatory = [];
+        const allOptional = [];
+        const allPending = [];
+        allChains.forEach(chain => {
+          execNodesFor(chain, 'high').forEach(node => { if (vDone(meceKeyFor(chain.id, node.id))) allMandatory.push(meceKeyFor(chain.id, node.id)); });
+          execNodesFor(chain, 'low').forEach(node => { if (vDone(meceKeyFor(chain.id, node.id))) allOptional.push(meceKeyFor(chain.id, node.id)); });
+          execPendingFor(chain).forEach(node => allPending.push(`${chain.id}:${node.id}`));
+        });
+        const state = trackedProgress();
+        const verdictSummary = allChains.map(chain => {
+          const stat = verdictStatFor(chain);
+          return { 链路: chain.id, 测试通过: stat.pass, 测试未通过: stat.fail, 无需测试: stat.skip, 判定项总数: stat.total };
+        });
+        const allFailed = allChains.flatMap(chain => failedItemsFor(chain).map(item => ({ 链路: chain.id, ...item })));
+        const payload = {
+          title: `${projectMeta.title}测试执行进度`,
+          exportedAt: new Date().toISOString(),
+          mandatory: { completed: allMandatory, done: state.done, total: state.total },
+          optional: { completed: allOptional, done: allOptional.length },
+          verdictSummary,
+          failedCount: allFailed.length,
+          failedItems: allFailed,
+          pending: allPending,
+          pendingQuestions: allChains.flatMap(chain => execPendingFor(chain).map(node => `${chain.id}:${node.id} ${node.title}`)),
+          newBoundaries: allChains.flatMap(chain => execNodesFor(chain, 'low')
+            .filter(node => node.kind === 'new' || node.kind === 'combo' || node.kind === 'cross')
+            .map(node => `${chain.id}:${node.id} ${node.title}（${node.kind}）`))
+        };
+        downloadJson(payload, `${projectMeta.title}-测试进度-${new Date().toISOString().slice(0,10)}.json`);
+        toast('执行进度已导出');
+      }
+      function closeMenu() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('backdrop').classList.remove('show'); }
+
+      document.getElementById('search').addEventListener('input', event => filterCurrentPage(event.target.value));
+      document.getElementById('export-button').addEventListener('click', exportProgress);
+      document.getElementById('menu-toggle').addEventListener('click', () => {
+        if (window.matchMedia('(max-width: 820px)').matches) {
+          document.getElementById('sidebar').classList.toggle('open');
+          document.getElementById('backdrop').classList.toggle('show');
+        } else {
+          document.body.classList.toggle('sidebar-collapsed');
+        }
+      });
+      document.getElementById('backdrop').addEventListener('click', closeMenu);
+      window.addEventListener('hashchange', () => { const route = location.hash.slice(1); if (route && route !== currentRoute) { currentRoute = route; render(); } });
+      window.addEventListener('keydown', event => {
+        if (event.key === 'Escape') setMeceExpanded(document.querySelector('.mece-panel.expanded'), false);
+        if (event.code === 'Space') {
+          const tag = (event.target.tagName || '').toLowerCase();
+          const typing = tag === 'input' || tag === 'textarea' || event.target.isContentEditable;
+          if (!typing) { event.preventDefault(); spaceHeld = true; document.body.classList.add('mece-pan-ready'); }
+        }
+      });
+      window.addEventListener('keyup', event => {
+        if (event.code === 'Space') { spaceHeld = false; document.body.classList.remove('mece-pan-ready'); }
+      });
+      window.addEventListener('mousemove', event => {
+        if (!activePan) return;
+        event.preventDefault();
+        activePan.viewport.scrollLeft = activePan.startLeft - (event.clientX - activePan.startX);
+        activePan.viewport.scrollTop = activePan.startTop - (event.clientY - activePan.startY);
+      });
+      window.addEventListener('mouseup', () => {
+        if (!activePan) return;
+        activePan.viewport.classList.remove('panning');
+        activePan = null;
+      });
+      window.addEventListener('blur', () => {
+        spaceHeld = false; document.body.classList.remove('mece-pan-ready');
+        if (activePan) { activePan.viewport.classList.remove('panning'); activePan = null; }
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
