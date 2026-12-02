@@ -1,0 +1,46 @@
+# ═══════════════════════════════════════════════════════
+# UI 独立仓库 → 主仓库 /ui/ 自动同步工作流
+# 把这个文件放到 UI 仓库的 .github/workflows/sync-to-main.yml
+# ═══════════════════════════════════════════════════════
+
+name: Sync UI to Main Site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:  # 支持手动触发
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. 拉取 UI 仓库当前 main 分支的全部文件
+      - name: Checkout UI repo
+        uses: actions/checkout@v4
+
+      # 2. 拉取主仓库最新代码（目标：/ui/ 子目录）
+      - name: Clone main repo
+        run: |
+          git clone --depth 1 \
+            "https://${{ secrets.MAIN_REPO_PUSH_TOKEN }}@github.com/flwfang23-ship-it/fancy-salad-5440.git" \
+            main-repo
+
+      # 3. 把 UI 仓库根目录的所有文件 → 主仓库 ui/ 目录
+      #    先清理旧文件，再整体复制（UI 完全掌控 /ui/ 的内容）
+      - name: Copy UI files to main repo ui/
+        run: |
+          cd main-repo
+          rm -rf ui/*
+          cp -r ../. ui/
+          # 清理可能误带的 .github / .git
+          rm -rf ui/.git ui/.github ui/.gitignore
+
+      # 4. 提交并推送到主仓库 main 分支
+      - name: Commit & push to main repo
+        run: |
+          cd main-repo
+          git config user.name "UI Sync Bot"
+          git config user.email "ui-sync@users.noreply.github.com"
+          git add ui/
+          git commit -m "🎨 Sync UI content: ${{ github.repository }}@${{ github.sha }}"
+          git push origin main
