@@ -1,4 +1,4 @@
-# UI 设计稿仓库
+﻿# UI 设计稿仓库
 
 ## 你要做的事
 
@@ -20,3 +20,5 @@ cd ui-design-docs
 - **主站嵌入**：`https://flwfang23-ship-it.github.io/fancy-salad-5440/ui/`
 
 两个地址内容是一样的（通过 Action 自动同步）。
+
+<!-- test commit -->
