@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI 稿 · 入口</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f8fafc;min-height:100vh;padding:40px 24px;color:#334155;}
+.container{max-width:800px;margin:0 auto;}
+h1{font-size:28px;font-weight:800;color:#172033;margin-bottom:8px;}
+.subtitle{font-size:14px;color:#64748b;margin-bottom:32px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;text-align:center;transition:all .15s;cursor:pointer;text-decoration:none;display:block;color:inherit;}
+.card:hover{border-color:#0f6b8f;box-shadow:0 4px 12px rgba(15,107,143,.1);transform:translateY(-2px);}
+.card .icon{font-size:32px;margin-bottom:12px;}
+.card .title{font-size:15px;font-weight:700;color:#172033;margin-bottom:4px;}
+.card .desc{font-size:12px;color:#94a3b8;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎨 UI 设计稿</h1>
+  <p class="subtitle">交互稿 / 视觉稿总入口 · UI 设计师维护中</p>
+
+  <div class="grid">
+    <!-- UI 在这里添加自己的作品卡片 -->
+    <div class="card">
+      <div class="icon">✨</div>
+      <div class="title">在这里放你的稿件</div>
+      <div class="desc">新建 HTML 文件 → push</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,426 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>到店联盟 · 三页交互原型</title>
+<style>
+:root{
+  --bg:#eef1f4;--panel:#fff;--soft:#f6f7f8;--line:#e9eaec;
+  --ink:#202124;--muted:#8b9098;--sub:#5f6368;
+  --brand:#ffcf00;--brand-ink:#292300;--orange:#ff5c35;--red:#f04444;
+  --green:#22a06b;--blue:#4f73ff;--shadow:0 18px 50px rgba(22,27,34,.12);
+  --sans:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(79,115,255,.24);outline-offset:2px}
+.app{height:100vh;display:grid;grid-template-columns:224px 236px minmax(560px,1fr);overflow:hidden}
+.rail,.steps{min-height:0;display:flex;flex-direction:column;border-right:1px solid #dde0e4;background:#fff}
+.steps{background:#f8f9fa}
+.rail-head,.steps-head{padding:19px 16px 15px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:#a0a4aa}
+.rail-title{margin-top:5px;font-size:17px;font-weight:900;letter-spacing:-.02em}
+.rail-sub,.steps-sub{margin-top:5px;font-size:10.5px;color:var(--muted);line-height:1.5}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.meta span{font-size:9px;font-weight:750;padding:4px 7px;border-radius:6px;background:#f1f2f4;color:#757a82}
+.mode-switch{margin:11px 10px 3px;padding:3px;background:#f1f2f4;border-radius:10px;display:grid;grid-template-columns:1fr 1fr}
+.mode-btn{height:30px;border-radius:8px;font-size:11px;font-weight:800;color:#8b8f96}
+.mode-btn.on{background:#fff;color:#222;box-shadow:0 2px 8px rgba(20,24,30,.08)}
+.rail-body,.steps-body{flex:1;min-height:0;overflow:auto;padding:9px 9px 22px;scrollbar-width:thin}
+.group-label{padding:12px 8px 6px;font-size:9px;font-weight:850;letter-spacing:.13em;color:#a2a6ad}
+.nav-item{width:100%;display:flex;align-items:center;gap:9px;padding:9px 9px;border-radius:11px;text-align:left;margin:2px 0;color:#5c6169}
+.nav-item:hover{background:#f6f7f8}.nav-item.on{background:#fff7d5;color:#332c00}
+.nav-code{width:27px;height:27px;border-radius:9px;background:#f0f2f4;display:grid;place-items:center;font-size:9px;font-weight:900;flex:none}
+.nav-item.on .nav-code{background:var(--brand)}
+.nav-name{min-width:0;flex:1;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-count{font-size:9px;color:#aaa}
+.steps-title{font-size:13px;font-weight:900}
+.step-card{position:relative;width:100%;display:flex;gap:9px;text-align:left;padding:10px;border-radius:12px;background:transparent}
+.step-card:hover{background:#fff}.step-card.on{background:#fff;box-shadow:0 4px 14px rgba(20,24,30,.07)}
+.step-num{width:25px;height:25px;border:1px solid #dcdfe3;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:900;color:#969ba2;flex:none}
+.step-card.on .step-num{background:#24272d;color:#fff;border-color:#24272d}
+.step-copy b{display:block;font-size:11.5px}.step-copy span{display:block;margin-top:3px;font-size:9.5px;color:#999;line-height:1.4}
+.step-line{height:10px;border-left:1px dashed #d7dade;margin-left:22px}
+.stage{min-width:0;min-height:0;overflow:auto;padding:18px 20px;display:flex;justify-content:center;align-items:flex-start;gap:18px}
+.preview-wrap{flex:none}
+.preview-label{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:10px;color:#777}
+.preview-label b{font-size:11px;color:#363a40}
+.phone{width:390px;height:min(820px,calc(100vh - 64px));min-height:660px;background:#f5f5f5;border-radius:42px;border:6px solid #26282d;box-shadow:var(--shadow);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.statusbar{height:31px;padding:9px 18px 0;display:flex;align-items:center;justify-content:space-between;background:#fff;flex:none;font-size:10px;font-weight:800}
+.status-icons{letter-spacing:2px;font-size:9px}
+#phoneRoot{flex:1;min-height:0;position:relative;overflow:hidden;background:#f5f5f5}
+.mobile-page{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f5f5}
+.page-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}.page-scroll::-webkit-scrollbar{display:none}
+.home-head{background:#fff;padding:14px 16px 18px}
+.home-top{display:flex;align-items:center;gap:12px}
+.biz-title{font-size:22px;font-weight:950;letter-spacing:-.04em;white-space:nowrap}
+.biz-title small{font-size:11px;margin-left:5px;color:#999;font-weight:700}
+.search-entry{height:42px;border:2px solid #22252a;border-radius:22px;flex:1;display:flex;align-items:center;padding:0 6px 0 13px;gap:8px;text-align:left;background:#fff;min-width:0}
+.search-icon{width:16px;height:16px;border:2px solid #363a40;border-radius:50%;position:relative;flex:none}.search-icon:after{content:"";position:absolute;width:6px;height:2px;background:#363a40;right:-5px;bottom:-2px;transform:rotate(45deg);border-radius:2px}
+.search-placeholder{min-width:0;flex:1;font-size:11px;color:#92969d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-cta{background:#24272d;color:#fff;height:30px;padding:0 12px;border-radius:16px;font-size:10px;font-weight:850}
+.category-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:16px 16px 5px;background:#fff}
+.category-card{border-radius:17px;padding:10px 4px 9px;text-align:center;background:#fafafa;transition:.18s;min-width:0}
+.category-card:hover{transform:translateY(-2px)}
+.category-emoji{width:42px;height:42px;border-radius:15px;margin:0 auto 7px;display:grid;place-items:center;font-size:23px;background:var(--cat-bg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.category-card b{font-size:11.5px}.category-card span{display:block;margin-top:2px;font-size:8px;color:#999}
+.hero{margin:11px 12px 9px;border-radius:20px;background:#202329;color:#fff;padding:17px 17px 16px;position:relative;overflow:hidden;min-height:124px}
+.hero:before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-55px;top:-55px;background:var(--brand)}
+.hero:after{content:"到店";position:absolute;right:18px;top:25px;font-size:30px;font-weight:950;color:#282300;transform:rotate(-8deg)}
+.hero-kicker{font-size:9px;color:#ffd900;font-weight:900;letter-spacing:.12em}.hero h2{font-size:21px;line-height:1.25;margin:8px 0 5px;max-width:220px}.hero p{font-size:9.5px;color:#c7c9ce;margin:0}.hero-chip{display:inline-flex;margin-top:12px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.12);font-size:9px;font-weight:800}
+.subscribe-cta{display:inline-flex;align-items:center;gap:4px;margin-top:12px;padding:7px 11px;border-radius:10px;background:var(--brand);color:#292300;font-size:10px;font-weight:900}
+.subscribe-cta:before{content:"🔔";font-size:11px}
+/* 搜索框内轮播 */
+.search-placeholder-wrap{flex:1;min-width:0;height:16px;overflow:hidden;position:relative}
+.search-placeholder-list{position:relative}
+.search-placeholder-item{font-size:11px;color:#1f2329!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px;line-height:16px;transition:transform .45s ease,opacity .45s ease;position:absolute;top:0;left:0;width:100%}
+.search-static-ph{font-size:11px;color:#1f2329;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-placeholder-item.off{transform:translateY(100%);opacity:0}
+.search-placeholder-item.on{transform:translateY(0);opacity:1}
+.search-placeholder-item.prev{transform:translateY(-100%);opacity:0}
+/* 猜你喜欢模块 */
+.rec-section{padding:14px 10px 18px;background:#fff;margin-top:10px}
+.rec-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 10px}
+.rec-head b{font-size:14px;color:#292c31}
+.rec-head span{font-size:9px;color:#999}
+.rec-list{display:flex;flex-direction:column;gap:8px}
+.rec-card{display:flex;gap:9px;padding:9px;border-radius:14px;background:#fafbfc;border:1px solid #f0f1f3;text-align:left}
+.rec-img{width:82px;height:82px;border-radius:10px;object-fit:cover;background:#eee;flex:none}
+.rec-main{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.rec-brand{font-size:9px;color:#9b6218;font-weight:700}
+.rec-name{font-size:11.5px;font-weight:750;line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rec-price{font-size:15px;font-weight:900;color:#eb2f27;margin-top:auto}
+.rec-price small{font-size:9px}
+/* 重新定位按钮 */
+.reloc-btn{border:1px solid #e5e6eb;background:#fff;color:#2f54eb;font-size:10px;font-weight:700;padding:4px 9px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+.reloc-btn:hover{background:#eef2ff}
+.reloc-btn:active{transform:scale(.95)}
+/* 分类频道页 */
+.channel-header{display:flex;align-items:center;gap:10px;padding:14px 15px 10px;background:#fff;border-bottom:1px solid #f0f1f3}.channel-emoji{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--cat-bg,#f5f5f5)}.channel-header b{font-size:16px;color:#292c31;display:block}/* 开发模式开关 */
+.dev-toggle{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#62676e;margin-left:4px;cursor:pointer;user-select:none}
+.dev-toggle input{display:none}
+.dev-switch{width:22px;height:12px;border-radius:8px;background:#dfe1e4;position:relative;transition:background .15s}
+.dev-switch:before{content:"";position:absolute;top:1px;left:1px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .15s}
+.dev-toggle input:checked + .dev-switch{background:#2f54eb}
+.dev-toggle input:checked + .dev-switch:before{transform:translateX(10px)}
+/* 默认隐藏接口英文字段名：括号里的英文 */
+.inspector-body .field-desc-bracket{display:none}
+.inspector-body.show-dev .field-desc-bracket{display:inline}
+.inspector-body .field-desc-hidden{color:#2f54eb;font-family:Menlo,Consolas,monospace;background:#eef2ff;padding:1px 4px;border-radius:3px;font-size:9px;margin-left:2px}
+.field-item .field-display{color:#999}
+.field-item .field-desc{display:block;color:#4f5a68;margin-top:4px;font-size:10px;line-height:1.55}
+.tip-bar{padding:9px 10px;margin-top:6px;border-radius:8px;background:#fffbe6;border:1px solid #ffe58f;font-size:10.5px;color:#8c6d1f;line-height:1.5}
+.suggest-head{display:flex;align-items:center;gap:6px;margin-bottom:13px}
+.suggest-head .current-cat{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#25282d;color:#fff}
+.section-head{padding:7px 15px 8px;display:flex;align-items:center;justify-content:space-between}.section-head h3{font-size:15px;margin:0}.section-head span{font-size:9px;color:#999}
+.product-list{display:flex;flex-direction:column;gap:9px;padding:0 10px 18px}
+.product-card{background:#fff;border-radius:18px;padding:10px;display:flex;gap:11px;text-align:left;box-shadow:0 3px 10px rgba(25,29,35,.04);min-height:136px}
+.product-img{width:120px;height:120px;border-radius:14px;object-fit:cover;background:#eee;flex:none}
+.product-main{min-width:0;flex:1;display:flex;flex-direction:column;padding:2px 0}
+.product-title{font-size:13px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:36px}
+.brand-name{color:#9b6218;margin-right:5px}.brand-divider{color:#d6d6d6;margin-right:5px;font-weight:500}
+.tag-row{display:flex;align-items:center;gap:5px;margin-top:6px;min-height:20px;overflow:hidden}
+.sale-tag,.single-tag{font-size:8.5px;padding:3px 6px;border-radius:6px;white-space:nowrap}
+.sale-tag{border:1px solid #e1e3e6;color:#7e838b}.single-tag{background:#fff1e8;color:#e4572e;font-weight:800}
+.price-row{display:flex;align-items:baseline;gap:5px;margin-top:auto}.price{font-size:22px;font-weight:950;color:#eb2f27;letter-spacing:-.04em}.price small{font-size:12px}.original{font-size:10px;color:#a8abb0;text-decoration:line-through}
+.points{font-size:9.5px;color:#1e8d62;font-weight:850;margin-top:3px}.points:before{content:"★";margin-right:3px}
+.topbar{height:58px;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;flex:none;border-bottom:1px solid #f0f0f0}
+.back-btn{width:34px;height:34px;border-radius:12px;font-size:25px;display:grid;place-items:center;color:#282b30;flex:none}
+.search-box{height:39px;border-radius:20px;background:#f3f4f5;display:flex;align-items:center;gap:9px;padding:0 13px;flex:1;min-width:0}
+.search-box input{border:0;background:transparent;outline:0;width:100%;font-size:12px;min-width:0}
+.search-submit{height:36px;padding:0 5px;color:#2e3136;font-size:12px;font-weight:900;white-space:nowrap}.search-submit:disabled{color:#c3c5c8;cursor:not-allowed}
+.search-page{background:#fff}
+.search-content{padding:24px 18px}
+.search-section{margin-bottom:28px}.search-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.search-section-head h2{font-size:18px;margin:0}.clear-btn,.change-btn{font-size:10px;color:#92969d;padding:4px}
+.history-chips{display:flex;gap:8px;flex-wrap:wrap}.history-chip{padding:9px 12px;border-radius:12px;background:#f5f6f7;font-size:11px}
+.history-empty{padding:18px;border-radius:14px;background:#f7f8f9;color:#aaa;font-size:10px;text-align:center}
+.suggest-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px 16px}.suggest-word{text-align:left;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hot{display:inline-grid;place-items:center;margin-left:4px;width:16px;height:16px;border-radius:5px;background:#ff4f59;color:#fff;font-size:8px;font-weight:900}
+.search-tip{margin-top:30px;padding:14px;border:1px dashed #e0e2e5;border-radius:15px;color:#9a9ea5;font-size:9.5px;line-height:1.65;text-align:center}
+.result-page{background:#f5f5f5}
+.result-summary{padding:10px 13px 4px;background:#fff;display:flex;justify-content:space-between;align-items:center}.result-summary b{font-size:13px}.result-summary span{font-size:9px;color:#999}
+.filter-row{display:flex;gap:7px;padding:10px 12px 12px;background:#fff;overflow-x:auto;scrollbar-width:none}.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{height:31px;padding:0 14px;border-radius:16px;background:#f3f4f5;font-size:10px;font-weight:750;white-space:nowrap}.filter-chip.on{background:#25282d;color:#fff}
+.loading-wrap{padding:13px 10px;display:flex;flex-direction:column;gap:10px}.skeleton{height:138px;border-radius:18px;background:#fff;padding:10px;display:flex;gap:11px}.sk-img,.sk-line{background:linear-gradient(90deg,#eef0f2 25%,#f7f8f9 50%,#eef0f2 75%);background-size:200% 100%;animation:shimmer 1.25s infinite}.sk-img{width:118px;border-radius:14px}.sk-copy{flex:1;padding-top:6px}.sk-line{height:12px;border-radius:6px;margin-bottom:11px}.sk-line.short{width:55%}.sk-line.tiny{width:32%;height:9px;margin-top:24px}@keyframes shimmer{to{background-position:-200% 0}}
+.empty-state{margin:50px 24px;padding:34px 20px;text-align:center;background:#fff;border-radius:22px}.empty-icon{width:70px;height:70px;border-radius:24px;background:#f3f4f5;display:grid;place-items:center;margin:0 auto 15px;font-size:30px}.empty-state h3{margin:0;font-size:16px}.empty-state p{font-size:10px;line-height:1.6;color:#999}.empty-action{height:37px;padding:0 18px;border-radius:19px;background:#25282d;color:#fff;font-size:11px;font-weight:850;margin-top:8px}
+.toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,10px);background:rgba(31,33,37,.92);color:#fff;font-size:10px;padding:9px 12px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:20}.toast.on{opacity:1;transform:translate(-50%,0)}
+.inspector{width:544px;height:min(792px,calc(100vh - 64px));margin-top:28px;background:#fff;border:1px solid #dfe1e4;border-radius:17px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;flex:none}
+.inspector-head{padding:14px 15px;border-bottom:1px solid var(--line)}.inspector-top{display:flex;align-items:center;gap:8px}.inspector-title{font-size:13px;font-weight:900}.status-pill{margin-left:auto;font-size:8px;font-weight:900;padding:3px 6px;border-radius:6px;background:#e9f7ef;color:#198754}.inspector-sub{font-size:9.5px;color:#999;margin-top:5px}.inspector-body{flex:1;min-height:0;overflow:auto;padding:13px 15px}.note-section{padding:10px 0;border-bottom:1px solid #eee}.note-section:first-child{padding-top:0}.note-section h4{font-size:9px;letter-spacing:.12em;color:#9da1a7;margin:0 0 7px}.note-row{display:flex;gap:7px;font-size:10px;color:#62676e;line-height:1.55;margin-top:5px}.note-id{font-family:ui-monospace,Consolas,monospace;color:#a5a9ae;font-size:8.5px;flex:none;margin-top:2px}.note-warn{color:#d25936}.field-list{display:flex;flex-direction:column;gap:6px}.field-item{background:#f7f8f9;border-radius:9px;padding:7px 8px}.field-item code{font-size:8px;color:#969ba2}.field-item b{display:block;font-size:10px;margin-top:2px}.field-item span{display:block;font-size:9px;color:#90949b;margin-top:2px;line-height:1.45}
+@media(max-width:1550px){.inspector{display:none}.stage{padding-right:18px}}
+@media(max-width:930px){.app{grid-template-columns:205px minmax(500px,1fr)}.steps{display:none}}
+@media(max-width:720px){body{background:#fff}.app{display:block;height:auto;overflow:visible}.rail,.steps,.inspector,.preview-label{display:none}.stage{padding:0;display:block;overflow:visible}.phone{width:100%;height:100dvh;min-height:620px;border:0;border-radius:0;box-shadow:none}.statusbar{display:none}}
+
+/* 开发模式开关 */
+.dev-toggle{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#62676e;margin-left:6px;cursor:pointer;user-select:none}
+.dev-toggle input{display:none}
+.dev-switch{width:22px;height:12px;border-radius:8px;background:#dfe1e4;position:relative;transition:background .15s}
+.dev-switch:before{content:"";position:absolute;top:1px;left:1px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .15s}
+.dev-toggle input:checked + .dev-switch{background:#2f54eb}
+.dev-toggle input:checked + .dev-switch:before{transform:translateX(10px)}
+/* 默认隐藏接口英文字段名：括号里的驼峰/蛇形命名 */
+.inspector-body{--dev:0}
+.inspector-body .field-item .field-desc-bracket{display:none}
+.inspector-body.show-dev .field-item .field-desc-bracket{display:inline}
+.inspector-body.show-dev .field-desc-hidden{color:#2f54eb;font-family:Menlo,Consolas,monospace;background:#eef2ff;padding:1px 4px;border-radius:3px;font-size:9px;margin-left:3px}
+
+</style>
+</head>
+<body>
+<main class="app">
+  <aside class="rail">
+    <div class="rail-head">
+      <div class="eyebrow">REVIEW PROTOTYPE</div>
+      <div class="rail-title">到店联盟</div>
+      <div class="rail-sub">仅展示美食、酒店、娱乐、度假四类到店商品</div>
+      <div class="meta"><span>spec v0.1</span><span>HTML rev 0.1</span><span>2026-12-07</span></div>
+    </div>
+    <div class="mode-switch"><button class="mode-btn" data-mode="flow">流程</button><button class="mode-btn on" data-mode="page">页面</button></div>
+    <div class="rail-body" id="railBody"></div>
+  </aside>
+  <aside class="steps">
+    <div class="steps-head"><div class="steps-title" id="stepsTitle">页面状态</div><div class="steps-sub" id="stepsSub">点击任一状态可直接预览</div></div>
+    <div class="steps-body" id="stepsBody"></div>
+  </aside>
+  <section class="stage">
+    <div class="preview-wrap">
+      <div class="preview-label"><b id="previewTitle">P01 · 首页</b><span id="previewState">F-P01-01</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>11:26</span><span class="status-icons">▮▮▮ 5G ◉ 86%</span></div>
+        <div id="phoneRoot"></div>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+    <aside class="inspector">
+      <div class="inspector-head"><div class="inspector-top"><span class="inspector-title">交互说明</span><span class="status-pill" id="noteStatus">已确认</span><label class="dev-toggle"><input type="checkbox" id="devMode"><span class="dev-switch"></span>开发模式</label></div><div class="inspector-sub" id="noteSub">点击「开发模式」显示接口字段名</div></div>
+      <div class="inspector-body" id="noteBody"></div>
+    </aside>
+  </section>
+</main>
+<script>
+const CATEGORIES={
+  food:{name:"美食",api:"到餐",emoji:"🍜",bg:"#fff0dc",keyword:"瑞幸咖啡"},
+  hotel:{name:"酒店",api:"酒店",emoji:"🏨",bg:"#e8f0ff",keyword:"周末酒店"},
+  fun:{name:"娱乐",api:"到综",emoji:"🎤",bg:"#f3e9ff",keyword:"亲子乐园"},
+  vacation:{name:"度假",api:"门票和度假",emoji:"🏝️",bg:"#e4f7ef",keyword:"温泉度假"}
+};
+const art=(emoji,title,c1,c2)=>`data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="300" height="300" rx="32" fill="url(#g)"/><circle cx="245" cy="50" r="70" fill="white" opacity=".15"/><circle cx="55" cy="260" r="90" fill="white" opacity=".12"/><text x="150" y="160" font-size="92" text-anchor="middle">${emoji}</text><rect x="28" y="222" width="244" height="48" rx="16" fill="white" opacity=".88"/><text x="150" y="253" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#333">${title}</text></svg>`)}`;
+// 数据源：美团联盟商品查询接口 listTopiId=3「同城热销」
+// 接口调用：platform=2 到店 + bizLine 二级分类 + listTopiId=3
+// 取 couponPackDetail.name 作为商品名，整条商品对象作为卡片渲染数据
+const PRODUCTS={
+  food:{// bizLine=1 到餐 · 同城热销
+    list:[
+      {brand:"瑞幸咖啡",name:"生椰拿铁爆款咖啡杯15选1兑换券",sale:"已售100万+",tag:"近30天低价",price:"10.5",original:"21",points:126,img:art("☕","爆款咖啡","#9d171c","#381215")},
+      {brand:"麦当劳",name:"脆鸡柳9重奏双人套餐兑换券",sale:"10000+",tag:"美团最低价",price:"29.9",original:"52.5",points:358,img:art("🍗","双人套餐","#ffcc34","#e9472f")},
+      {brand:"塔斯汀中国汉堡",name:"精选双人8件套餐兑换券",sale:"8000+",tag:"人气榜第2名",price:"37.9",original:"84",points:455,img:art("🍔","中国汉堡","#efb94d","#8b2e21")},
+      {brand:"海底捞火锅",name:"四人套餐含锅底+自助饮品",sale:"已售3万+",tag:"点评高分4.8",price:"189",original:"318",points:2268,img:art("🍲","火锅套餐","#c2172b","#5a0a13")},
+      {brand:"喜茶HEYTEA",name:"爆款果茶5选2双人券",sale:"已售50万+",tag:"同城热销",price:"22.9",original:"42",points:275,img:art("🧋","果茶双杯","#5fb878","#1e6b3c")},
+      {brand:"瑞幸咖啡",name:"生椰拿铁",sale:"已售200万+",tag:"近30天低价",price:"12.9",original:"19",points:155,img:art("☕","生椰拿铁","#9d171c","#381215")},
+      {brand:"麦当劳",name:"麦辣鸡腿堡",sale:"已售80万+",tag:"同城热销",price:"9.9",original:"16",points:119,img:art("🍔","麦辣鸡腿堡","#d94e3a","#6a1f16")},
+      {brand:"喜茶HEYTEA",name:"多肉葡萄",sale:"已售120万+",tag:"近7天低价",price:"16.9",original:"25",points:203,img:art("🍇","多肉葡萄","#7b4e92","#3d2753")}
+    ],
+    bizLine:1
+  },
+  hotel:{// bizLine=3 酒店 · 同城热销
+    list:[
+      {brand:"亚朵酒店",name:"城市中心大床房1晚含双早",sale:"3000+",tag:"点评高分4.8",price:"329",original:"499",points:3948,img:art("🛏️","舒适大床房","#97b8cf","#274c77")},
+      {brand:"希尔顿欢朋",name:"周末行政房住宿套餐含早餐",sale:"1000+",tag:"近7天低价",price:"569",original:"798",points:6828,img:art("🏨","周末住好店","#d9c7a0","#765a32")},
+      {brand:"桔子酒店",name:"精选景观房1晚延迟退房",sale:"5000+",tag:"热销榜第1名",price:"269",original:"399",points:3228,img:art("🌇","城市景观房","#ff9a62","#744269")},
+      {brand:"全季酒店",name:"标准双床房1晚含下午茶",sale:"2000+",tag:"同城热销",price:"239",original:"358",points:2868,img:art("🛌","标准双床","#a8c3d8","#3b5998")},
+      {brand:"维也纳酒店",name:"豪华大床房1晚含自助早餐",sale:"8000+",tag:"近15天低价",price:"199",original:"328",points:2388,img:art("🏛️","豪华大床房","#e0c8a0","#8b6914")}
+    ],
+    bizLine:3
+  },
+  fun:{// bizLine=2 到综 · 同城热销
+    list:[
+      {brand:"万达影城",name:"全国通用2D电影双人票套餐",sale:"已售10万+",tag:"美团最低价",price:"59.9",original:"120",points:718,img:art("🎬","双人电影票","#484b59","#17181e")},
+      {brand:"Meland Club",name:"亲子乐园单次畅玩票1大1小",sale:"已售2万+",tag:"亲子人气榜",price:"129",original:"198",points:1548,img:art("🎠","亲子畅玩","#ffb6cf","#8c6ee8")},
+      {brand:"纯K",name:"欢唱3小时小食套餐工作日可用",sale:"8000+",tag:"点评高分4.7",price:"88",original:"188",points:1056,img:art("🎤","欢唱套餐","#6772e5","#242748")},
+      {brand:"大玩家",name:"游戏币100枚全场通玩券",sale:"已售1.5万+",tag:"同城热销",price:"49.9",original:"100",points:598,img:art("🎮","游戏币","#ff77aa","#aa3366")},
+      {brand:"超级猩猩",name:"健身单次团课体验券",sale:"6000+",tag:"近30天低价",price:"39",original:"88",points:468,img:art("💪","团课体验","#55cc88","#116644")}
+    ],
+    bizLine:2
+  },
+  vacation:{// bizLine=4 门票和度假 · 同城热销
+    list:[
+      {brand:"长隆度假区",name:"野生动物世界成人一日票",sale:"已售5万+",tag:"度假热销榜",price:"299",original:"350",points:3588,img:art("🦒","动物世界","#82c873","#2d684e")},
+      {brand:"融创文旅城",name:"冰雪世界全天畅玩成人票",sale:"已售2万+",tag:"近15天低价",price:"238",original:"328",points:2856,img:art("⛷️","冰雪畅玩","#b9e5f1","#4b80af")},
+      {brand:"云顶温泉",name:"双人温泉门票含自助晚餐",sale:"9000+",tag:"点评高分4.9",price:"198",original:"396",points:2376,img:art("♨️","双人温泉","#e8b184","#8f4a3c")},
+      {brand:"迪士尼乐园",name:"上海迪士尼乐园1日票",sale:"已售3万+",tag:"同城热销",price:"475",original:"599",points:5700,img:art("🏰","乐园1日票","#ff6b9d","#8e44ad")},
+      {brand:"峨眉山景区",name:"双人门票+观光车票套餐",sale:"已售1.2万+",tag:"近7天低价",price:"268",original:"418",points:3216,img:art("⛰️","峨眉山双人","#7fb069","#3a5a23")}
+    ],
+    bizLine:4
+  }
+};
+// 兼容旧代码的快捷访问
+const P=Object.fromEntries(Object.entries(PRODUCTS).map(([k,v])=>[k,v.list]));
+// 混排：四个分类各取 N 条，直接取列表。真实实现方案 B（4 次请求 + 前端合并）
+// 接口调用：分别对 bizLine=1/2/3/4 各调一次 query_coupon，platform=2 + listTopiId=3
+// 合并策略（原型简化）：按分类顺序轮询各取 1 条穿插，避免某一分类堆在一起
+function mergeAllCategories(perCat=3){const order=["food","fun","hotel","vacation"];const buckets={};order.forEach(k=>buckets[k]=PRODUCTS[k].list.slice(0,perCat));const result=[];let idx=0;while(result.length<order.length*perCat){order.forEach(k=>{if(buckets[k].length){result.push({...buckets[k].shift(),_cat:k})}});idx++}return result}
+const PAGE_DEFS=[
+  {id:"P01",name:"首页",desc:"分类入口 + 纯美食物料推荐",states:[{id:"F-P01-01",name:"默认首页",desc:"四分类入口 + 混排精选",route:"home"}]},
+  {id:"P02",name:"搜索页面",desc:"输入、历史与推荐词",states:[{id:"F-P02-01",name:"有历史记录",desc:"历史词和猜你想搜",route:"search",history:true},{id:"F-P02-02",name:"无历史记录",desc:"历史记录已清空",route:"search",history:false}]},
+  {id:"P03",name:"搜索结果页",desc:"全业务混排，无分类筛选",states:[{id:"F-P03-01",name:"有搜索结果",desc:"全业务混排 · 瑞幸咖啡",route:"results",mode:"ready"},{id:"F-P03-02",name:"加载中",desc:"商品列表骨架屏",route:"results",mode:"loading"},{id:"F-P03-03",name:"无搜索结果",desc:"关键词无匹配",route:"results",mode:"empty"}]},
+  {id:"P04",name:"分类频道页",desc:"单一分类 · 不可切换",states:[{id:"F-P04-01",name:"美食频道",desc:"bizLine=1 固定",route:"channel",channel:"food"},{id:"F-P04-02",name:"酒店频道",desc:"bizLine=3 固定",route:"channel",channel:"hotel"},{id:"F-P04-03",name:"娱乐频道",desc:"bizLine=2 固定",route:"channel",channel:"fun"},{id:"F-P04-04",name:"度假频道",desc:"bizLine=4 固定",route:"channel",channel:"vacation"}]}
+];
+const FLOWS=[
+  {id:"J01",name:"按分类浏览",desc:"首页选择分类并查看商品",steps:[
+    {title:"浏览首页",sub:"查看四个到店分类",page:"P01",frame:"F-P01-01",route:"home",category:"food"},
+    {title:"选择酒店",sub:"点击“酒店”分类",page:"P03",frame:"F-P03-02",route:"results",category:"hotel",keyword:"周末酒店",mode:"loading"},
+    {title:"查看酒店结果",sub:"显示酒店到店商品",page:"P03",frame:"F-P03-01",route:"results",category:"hotel",keyword:"周末酒店",mode:"ready"}
+  ]},
+  {id:"J02",name:"关键词搜索",desc:"首页进入搜索并查看结果",steps:[
+    {title:"点击搜索入口",sub:"从首页进入搜索页",page:"P01",frame:"F-P01-01",route:"home"},
+    {title:"选择推荐词",sub:"选择“亲子乐园”",page:"P02",frame:"F-P02-01",route:"search",history:true,keyword:"亲子乐园"},
+    {title:"加载搜索结果",sub:"按关键词匹配到娱乐",page:"P03",frame:"F-P03-02",route:"results",category:"fun",keyword:"亲子乐园",mode:"loading"},
+    {title:"查看搜索结果",sub:"仅展示到店娱乐商品",page:"P03",frame:"F-P03-01",route:"results",category:"fun",keyword:"亲子乐园",mode:"ready"}
+  ]},
+  {id:"J03",name:"结果页重新搜索",desc:"修改关键词与查看空态",steps:[
+    {title:"查看当前结果",sub:"美食 · 瑞幸咖啡",page:"P03",frame:"F-P03-01",route:"results",category:"food",keyword:"瑞幸咖啡",mode:"ready"},
+    {title:"提交新关键词",sub:"结果页直接修改并搜索",page:"P03",frame:"F-P03-02",route:"results",category:"food",keyword:"不存在的优惠",mode:"loading"},
+    {title:"查看空结果",sub:"保留换词和分类入口",page:"P03",frame:"F-P03-03",route:"results",category:"food",keyword:"不存在的优惠",mode:"empty"}
+  ]}
+];
+const FIELD_DEFS={
+  P01:[
+    {id:"FD-P01-01",name:"业务标题",display:"本地生活",desc:"固定文案「本地生活」，不读接口数据。对应美团联盟的「到店」业务一级类型（platform=2）。"},
+    {id:"FD-P01-02",name:"搜索入口（轮播词）",display:"商品名上下轮播，2.5秒切换",desc:"顶部第一行。点击跳转搜索页（P02）。\n轮播词池来自美食类同城热销榜单，取商品名称后前端过滤出少于 8 个字的作为轮播词（原型用 .filter(p=>p.name.length<8) 模拟），避免 placeholder 里被截断。\n完整商品名过长时兜底策略产品另行确认。"},
+    {id:"FD-P01-03",name:"四个分类入口",display:"美食 / 娱乐 / 酒店 / 度假",desc:"顶部第二行，四个卡片固定展示，不读接口。\n点击跳转对应分类频道页（P04），bizLine 固定不可切换：\n美食（bizLine=1 到餐）、娱乐（bizLine=2 到综）、酒店（bizLine=3）、度假（bizLine=4 门票和度假）。"},
+    {id:"FD-P01-05",name:"订阅新店 Hero 横幅",display:"订阅新店 · 开业抢折扣",desc:"顶部第三行大 banner。自有小程序功能，非美团联盟接口数据。标题「订阅新店 开业抢折扣」+ 副标题 + 🔔立即订阅按钮，点击跳转小程序内订阅管理页（不在本原型范围）。"},
+    {id:"FD-P01-04",name:"精选信息流（纯美食物料）",display:"同城热销 · 美食到餐类",desc:"顶部第四行。\n前端发 1 次商品查询请求（platform=2 + listTopiId=3 + bizLine=1 到餐），直接返回美食同城热销榜单。\n原型用 PRODUCTS.food.list 模拟。"},
+    // 商品卡字段详情（复用 productCard，6 个独立元素，和 P03/P04 一致）
+    {id:"FD-P01-CARD-01",name:"商品主图",display:"Mock 图，真实取商品头图",desc:"取 couponPackDetail.headUrl，前端需去掉 URL 末尾 @ 及其后所有参数（如 @236_0_607_607a|267h_267w_2e_90Q）才能拿到原始图。"},
+    {id:"FD-P01-CARD-02",name:"品牌名 + 商品名",display:"品牌深棕 | 商品名",desc:"品牌名取 brandInfo.brandName，高亮深棕色。商品名取 couponPackDetail.name。竖线分隔。"},
+    {id:"FD-P01-CARD-03",name:"销量标签",display:"接口原始文案",desc:"销量。\n① 接口字段：couponPackDetail.saleVolume（String 类型，已格式化），美团返回「纯数字+加号」不带前缀，例 \"100+\" \"10000+\" \"100000+\"。\n② 前端加工：统一加前缀\"已售\"→\"已售100+\"，不要自己解析数字加\"万+\"，接口已格式化。\n③ 空值：saleVolume 为空/null/undefined 时整个标签不渲染（隐藏 <span>）。\n④ 业务含义：这是美团联盟渠道销量，不是美团全平台总销量。\n⑤ 样式：灰色细边框+浅灰文字（.sale-tag）8.5px，和商品主标签（橙色加粗）视觉隔离。"},
+    {id:"FD-P01-CARD-04",name:"单一商品标签（5级优先级）",display:"按优先级取一个命中的标签",desc:"5 级优先级依次检查：\n①24小时营业\n②比15天低价高X元\n③比日常团购省X元\n④近7天低价/美团最低价（取 priceLabel）\n⑤同城榜单第X名（取榜单标签）\n每个商品卡只显示一个，不叠加。"},
+    {id:"FD-P01-CARD-05",name:"实付价 + 划线原价",display:"红色大字实付 + 灰色划线",desc:"实付价取 couponPackDetail.sellPrice，划线原价取 couponPackDetail.originalPrice。两个都是整数元。"},
+    {id:"FD-P01-CARD-06",name:"可得积分",display:"整数",desc:"原型按实付价 × 12 四舍五入 Mock。真实积分由自有积分系统计算，美团联盟接口不返回积分字段。"},
+  ],
+  P02:[
+    {id:"FD-P02-01",name:"搜索输入框",display:"搜索到店优惠",desc:"顶部第一行。原型占位，真实场景用户输入后，调用商品查询接口时将输入内容传入 searchText 参数。注意：搜索时不能同时指定榜单类型和商品ID集合，必须三选一。"},
+    {id:"FD-P02-02",name:"搜索按钮",display:"空关键词时禁用，非空可点击",desc:"顶部第一行右侧。前端本地状态控制，不依赖接口。关键词为空时按钮置灰且不可点击，有内容时恢复可点击。"},
+    {id:"FD-P02-03",name:"历史记录",display:"支持清空和点词搜索",desc:"搜索页第一块区域。存在前端本地（真实场景存微信小程序本地存储），不读接口。\n点词直接触发搜索跳转结果页（P03）。\n清空按钮将本地数组置空，切换到无历史记录空态。"},
+    {id:"FD-P02-04",name:"猜你想搜（分类循环）",display:"当前分类同城热销商品名",desc:"搜索页第二块区域。\n默认展示美食类同城热销商品的名称。\n「换一批」按钮按 美食→酒店→娱乐→度假→美食 顺序循环切换分类，每次切换后用新分类的同城热销榜单商品名称刷新词池。\n四个分类都支持同城热销榜单，酒店和度假类仅支持同城热销（不支持今日必推）。"}
+  ],
+  P03:[
+    {id:"FD-P03-01",name:"顶部搜索框（关键词）",display:"可直接编辑并重新搜索",desc:"顶部第一行。复用搜索页的输入框组件。\n用户在结果页顶部修改关键词后点击搜索，会带上新关键词（searchText）重新调用商品查询接口。"},
+    {id:"FD-P03-02",name:"分类筛选",display:"已移除",desc:"搜索结果页没有分类概念，搜出来是啥就是啥，全业务混排展示。\n真实实现方案 B：前端发 1 次（bizLine=1 到餐）商品查询请求（platform=2 + listTopiId=3 + searchText），合并后渲染。"},
+    {id:"FD-P03-03",name:"商品主图",display:"原型 Mock SVG 图，真实为商品头图",desc:"真实取商品头图地址字段。注意接口返回的 URL 末尾带 @ 符号及一串参数（如 @236_0_607_607a|267h_267w_2e_90Q），前端必须手动去掉 @ 及其后所有内容才能拿到原始图片地址。"},
+    {id:"FD-P03-04",name:"品牌名 + 商品名",display:"品牌高亮（深棕色）| 商品名",desc:"品牌名取品牌信息。商品名取商品详情名称。品牌名单独高亮，商品名紧跟其后，用竖线分隔。"},
+    {id:"FD-P03-05",name:"销量标签",display:"接口原始文案，例「已售100+」",desc:"销量。\n① 接口字段：couponPackDetail.saleVolume（String 类型，已格式化），美团返回「纯数字+加号」不带前缀，例 \"100+\" \"10000+\" \"100000+\"。\n② 前端加工：统一加前缀\"已售\"→\"已售100+\"，不要自己解析数字加\"万+\"，接口已格式化。\n③ 空值：saleVolume 为空/null/undefined 时整个标签不渲染（隐藏 span）。\n④ 业务含义：这是美团联盟渠道销量，不是美团全平台总销量。\n⑤ 样式：灰色细边框+浅灰文字（.sale-tag）8.5px，和商品主标签（橙色加粗）视觉隔离。"},
+    {id:"FD-P03-06",name:"单一商品标签（按产品5级优先级取一个）",display:"5种标签按优先级取第一个命中的",desc:"按产品定义的5级优先级依次检查，取第一个命中的标签展示：\n①蓝色「24小时营业」\n②红色「比15天低价高X元」\n③红色加粗「比日常团购省X元」\n④红色「近7天低价/美团最低价」（取 priceLabel）\n⑤橙色「同城XX榜第X名」（取榜单标签）\n每个商品卡只展示一个标签，不叠加。"},
+    {id:"FD-P03-07",name:"价格（实付 + 划线价）",display:"红色大字实付价 + 灰色划线原价",desc:"实付价取售卖价字段。划线原价取原始价字段。两个字段接口返回都是整数（单位元），前端直接显示即可。"},
+    {id:"FD-P03-08",name:"可得积分（原型 Mock）",display:"显示整数",desc:"原型按实付价 × 12 四舍五入模拟。真实积分由自有积分系统计算，美团联盟接口不返回积分字段。"},
+    {id:"FD-P03-09",name:"无搜索结果空态卡片",display:"「没有找到相关优惠」+ 换个词搜搜按钮",desc:"仅在无搜索结果态显示。点击「换个词搜搜」跳转搜索页。空态卡片下方直接接「猜你喜欢」模块，把用户接住。"},
+    // 猜你喜欢模块（底部接住）
+    {id:"FD-P03-10",name:"猜你喜欢模块（底部接住）",display:"全业务同城热销 TOP6 · 完整商品卡",desc:"有搜索结果和无搜索结果两种页面状态都显示（加载骨架屏状态不显示）。\n商品卡和主列表完全一致，复用同一个 productCard 组件渲染：\n主图 + 品牌 + 商品名 + 销量标签 + 单一商品标签 + 实付价 + 划线原价 + 积分。\n取四分类各 2 条混排。\n真实实现方案 B：前端发 1 次商品查询请求合并（同首页精选和搜索结果的请求策略）。\n模块右侧带📍重新定位按钮。"}
+  ],
+  P04:[
+    {id:"FD-P04-01",name:"频道头部",display:"频道 emoji + 名称 + bizLine 提示",desc:"顶部固定展示对应的分类名称和 emoji（如美食频道显示 🍜 美食频道）。\nbizLine 代码固定不可切换：\n美食=1到餐、娱乐=2到综、酒店=3、度假=4门票和度假。"},
+    {id:"FD-P04-02",name:"搜索入口",display:"搜索当前频道内的优惠",desc:"顶部搜索框 placeholder 动态显示当前频道名称（如「搜索美食优惠」）。提交搜索后携带固定 bizLine 调用商品查询接口，只返回该分类内的匹配结果。"},
+    {id:"FD-P04-03",name:"商品信息流",display:"当前分类同城热销商品卡列表",desc:"主区域。接口参数固定：platform=2 + listTopiId=3 + 固定 bizLine。\n只发 1 次请求，不需要合并。\n数据字段读取和处理方式同 P03 的商品卡。"},
+    // 猜你喜欢模块（底部接住）
+    {id:"FD-P04-04",name:"底部猜你喜欢（接住）",display:"当前分类同城热销后3条 · 完整商品卡",desc:"频道页底部固定显示，和主信息流共用同一次请求的结果（同一份列表取后 3 条，前端 slice(-3)），不额外发请求。\n商品卡和主列表完全一致，复用同一个 productCard 组件渲染：\n主图 + 品牌 + 商品名 + 销量标签 + 单一商品标签 + 实付价 + 划线原价 + 积分。\n模块右侧带📍重新定位按钮。"},
+    // 商品卡字段详情（6 个独立元素，和 P01/P03 完全一致）
+    {id:"FD-P04-CARD-01",name:"商品主图",display:"Mock 图，真实取商品头图",desc:"取 couponPackDetail.headUrl，前端需去掉 URL 末尾 @ 及其后所有参数（如 @236_0_607_607a|267h_267w_2e_90Q）才能拿到原始图。"},
+    {id:"FD-P04-CARD-02",name:"品牌名 + 商品名",display:"品牌深棕 | 商品名",desc:"品牌名取 brandInfo.brandName，高亮深棕色。商品名取 couponPackDetail.name。竖线分隔。"},
+    {id:"FD-P04-CARD-03",name:"销量标签",display:"接口原始文案",desc:"销量。\n① 接口字段：couponPackDetail.saleVolume（String 类型，已格式化），美团返回「纯数字+加号」不带前缀，例 \"100+\" \"10000+\" \"100000+\"。\n② 前端加工：统一加前缀\"已售\"→\"已售100+\"，不要自己解析数字加\"万+\"，接口已格式化。\n③ 空值：saleVolume 为空/null/undefined 时整个标签不渲染（隐藏 <span>）。\n④ 业务含义：这是美团联盟渠道销量，不是美团全平台总销量。\n⑤ 样式：灰色细边框+浅灰文字（.sale-tag）8.5px，和商品主标签（橙色加粗）视觉隔离。"},
+    {id:"FD-P04-CARD-04",name:"单一商品标签（5级优先级）",display:"按优先级取一个命中的标签",desc:"5 级优先级依次检查：\n①24小时营业\n②比15天低价高X元\n③比日常团购省X元\n④近7天低价/美团最低价（取 priceLabel）\n⑤同城榜单第X名（取榜单标签）\n每个商品卡只显示一个，不叠加。"},
+    {id:"FD-P04-CARD-05",name:"实付价 + 划线原价",display:"红色大字实付 + 灰色划线",desc:"实付价取 couponPackDetail.sellPrice，划线原价取 couponPackDetail.originalPrice。两个都是整数元。"},
+    {id:"FD-P04-CARD-06",name:"可得积分",display:"整数",desc:"原型按实付价 × 12 四舍五入 Mock。真实积分由自有积分系统计算，美团联盟接口不返回积分字段。"},
+  ]
+};
+const NOTES={
+  P01:{status:"已确认",sub:"首页自上而下：搜索 → 分类 → Hero → 信息流",rows:[
+    "【搜索框】点击跳转搜索页。\n轮播词池取美食类同城热销的商品名，前端过滤出少于 8 个字的作为轮播词（避免 placeholder 被截断）",
+    "【四分类入口】固定展示，点击跳转对应分类频道页（P04），bizLine 固定不可切换",
+    "【Hero 订阅横幅】自有小程序功能，带🔔立即订阅按钮跳转小程序内订阅管理页（非美团接口）",
+    "【精选信息流】纯美食物料：\n前端发 1 次商品查询请求（bizLine=1/2/3/4 各一次），直接取列表后渲染",
+    "【订阅功能】完整链路：\n① 前端调 wx.requestSubscribeMessage 拿授权（模板ID：fldGa8wA5YFFm458GE0tihnwYEgK-VlJqFliZV_AMM0）\n② 后端收到美团联盟新店开业事件后调微信订阅消息推送接口\n③ 传模板数据（权益项目={{thing4.DATA}} 新店开业抢X折、温馨提示={{thing1.DATA}} 快来看看吧）\n原型仅展示 UI 和点击交互"
+  ]},
+  P02:{status:"待评审",sub:"搜索页自上而下：输入 → 历史 → 猜你想搜",rows:[
+    "【搜索输入+按钮】顶部一行。\n输入内容提交后，结果页调用商品查询接口时填入 searchText 参数，结果页不传 bizLine，让美团返回所有到店业务匹配结果",
+    "【历史记录】存微信小程序本地存储，不读接口，点词直接跳转 P03 搜索结果页",
+    "【猜你想搜】词池默认读美食类同城热销榜单的商品名称。\n「换一批」按钮按 美食→酒店→娱乐→度假→美食 循环切换分类刷新词池",
+    "【键盘】原型不模拟系统键盘和语音输入"
+  ]},
+  P03:{status:"待评审",sub:"搜索结果页自上而下：搜索框 → 商品列表 → 猜你喜欢",rows:[
+    "【请求策略】方案 B：\n前端发 1 次（bizLine=1 到餐）商品查询请求，4 份结果合并后按美团默认排序渲染",
+    "【分类筛选】⚠️ 已移除，搜出来是啥就是啥，不按 bizLine 过滤",
+    "【标签】销量标签和单一商品标签（5级优先级取一个）是两个独立信息位",
+    "【价格佣金】实付价读 sellPrice，划线原价读 originalPrice。\n佣金读 commissionInfo.commission 或 commissionPercent（比例÷100）。\n四个业务返回字段结构完全一致",
+    "【积分】自有业务，美团接口不返回，前端拿到佣金后由自有积分系统计算",
+    "【猜你喜欢】有结果页和无结果页底部都显示（加载骨架屏状态不显示）。\n同样取美食同城热销前 6 条简化渲染"
+  ]},
+  P04:{status:"新页面",sub:"分类频道页自上而下：频道头 → 搜索 → 商品列表 → 猜你喜欢",rows:[
+    "【入口】从首页四分类入口进入，路由带 channel=food/fun/hotel/vacation，固定不可切换",
+    "【频道头】展示分类 emoji + 名称 + bizLine 代码提示",
+    "【请求】只发 1 次商品查询请求：\nplatform=2 + listTopiId=3 + 固定 bizLine，不需要合并",
+    "【频道内搜索】顶部搜索框只搜当前频道内的商品（提交时带上固定 bizLine）",
+    "【底部猜你喜欢】固定显示，同一份同城热销列表取后 3 条简化渲染（slice(-3)），不额外发请求。\n商品卡复用主列表的 productCard 组件，右侧带📍重新定位按钮",
+    "【跨分类】要跨分类浏览需返回首页重新选入口，不能在频道页内切换"
+  ]}
+};
+const state={railMode:"page",activePage:"P01",activeFrame:"F-P01-01",activeFlow:"J01",activeStep:0,route:"home",category:"food",channel:"food",keyword:"",history:["瑞幸咖啡","周末酒店","亲子乐园"],resultMode:"ready",searchOrigin:"home",suggestCategory:"food",placeholderIdx:0,devMode:false};
+const byPage=id=>PAGE_DEFS.find(p=>p.id===id);const byFlow=id=>FLOWS.find(f=>f.id===id);
+function productCard(p){return `<button class="product-card" data-action="product" data-field-id="FD-P03-03"><img class="product-img" src="${p.img}" alt="${p.brand}${p.name}"><span class="product-main"><span class="product-title" data-field-id="FD-P03-04"><span class="brand-name">${p.brand}</span><span class="brand-divider">|</span>${p.name}</span><span class="tag-row"><span class="sale-tag" data-field-id="FD-P03-05">${p.sale}</span><span class="single-tag" data-field-id="FD-P03-06">${p.tag}</span></span><span class="price-row"><span class="price" data-field-id="FD-P03-07"><small>¥</small>${p.price}</span><span class="original">¥${p.original}</span></span><span class="points" data-field-id="FD-P03-08">可得 ${p.points} 积分</span></span></button>`}
+function topbar({value="",placeholder="搜索到店优惠",mode="search"}={}){return `<div class="topbar"><button class="back-btn" data-action="back" aria-label="返回">‹</button><div class="search-box" data-field-id="${mode==='results'?'FD-P03-01':'FD-P02-01'}"><span class="search-icon"></span><input id="searchInput" value="${value}" placeholder="${placeholder}" autocomplete="off"></div><button class="search-submit" data-action="submit-search" ${value.trim()?"":"disabled"} data-field-id="FD-P02-02">搜索</button></div>`}
+// 首页搜索框内轮播词池：来自「美食·同城热销」couponPackDetail.name，前端过滤少于 8 字
+// 兜底：过滤后为空时返回 null，homeView 会回退到静态 placeholder 文案
+const FOOD_TODAY_NAMES=(()=>{const list=PRODUCTS.food.list.filter(p=>p.name.length<8).map(p=>p.name);return list.length>0?list:null;})();
+function homeView(){return `<div class="mobile-page"><div class="page-scroll"><div class="home-head"><div class="home-top"><div class="biz-title" data-field-id="FD-P01-01">本地生活</div><button class="search-entry" data-action="open-search" data-field-id="FD-P01-02"><span class="search-icon"></span><span class="search-placeholder-wrap">${FOOD_TODAY_NAMES?`<span class="search-placeholder-list" id="homePlaceholderList">${FOOD_TODAY_NAMES.map((n,i)=>`<span class="search-placeholder-item ${i===0?'on':'off'}">${n}</span>`).join("")}</span>`:`<span class="search-static-ph">搜索到店优惠</span>`}</span><span class="search-cta">搜优惠</span></button></div></div><div class="category-row" data-field-id="FD-P01-03">${Object.entries(CATEGORIES).map(([key,c])=>`<button class="category-card" data-category="${key}" style="--cat-bg:${c.bg}"><span class="category-emoji">${c.emoji}</span><b>${c.name}</b><span>${c.api}</span></button>`).join("")}</div><div class="hero" data-field-id="FD-P01-05"><div class="hero-kicker">SUBSCRIBE · NEW OPENING</div><h2>订阅新店<br>开业抢折扣</h2><p>关注品牌新店开业，上线即推送</p><span class="subscribe-cta">立即订阅</span></div><div class="section-head"><h3>同城热销</h3><button class="reloc-btn" data-action="relocate" title="重新定位">📍 重新定位</button></div><div class="product-list" data-field-id="FD-P01-04">${PRODUCTS.food.list.map(productCard).join("")}</div></div></div>`}
+// 猜你想搜词池：按当前分类取「同城热销」couponPackDetail.name
+function getSuggestWords(cat){return (PRODUCTS[cat]&&PRODUCTS[cat].list?PRODUCTS[cat].list:P[cat]).map(p=>p.name)}
+function searchView(){const has=state.history.length>0;const sc=state.suggestCategory||"food";const words=getSuggestWords(sc);const c=CATEGORIES[sc];return `<div class="mobile-page search-page">${topbar({value:state.keyword,mode:"search"})}<div class="page-scroll search-content"><section class="search-section"><div class="search-section-head"><h2>历史记录</h2>${has?`<button class="clear-btn" data-action="clear-history">清空</button>`:""}</div>${has?`<div class="history-chips" data-field-id="FD-P02-03">${state.history.map(w=>`<button class="history-chip" data-word="${w}">${w}</button>`).join("")}</div>`:`<div class="history-empty" data-field-id="FD-P02-03">暂无搜索记录，试试下方推荐词</div>`}</section><section class="search-section"><div class="suggest-head"><span class="current-cat">${c.name}</span><h2 style="font-size:18px;margin:0">猜你想搜</h2><button class="change-btn" data-action="change-category" style="margin-left:auto">↻ 换一批（${c.name}→下一个）</button></div><div class="suggest-grid" data-field-id="FD-P02-04">${words.map((w,i)=>`<button class="suggest-word" data-word="${w}">${w}${i===0?'<i class="hot">热</i>':''}</button>`).join("")}</div></section><div class="search-tip">搜索结果只会展示美食、酒店、娱乐、度假四类到店优惠 · <button class="reloc-btn" data-action="relocate" style="font-size:11px;padding:2px 6px">📍 重新定位</button></div></div></div>`}
+
+// 分类频道页：单一分类固定 bizLine，不可切换
+// 接口参数：platform=2 + listTopiId=3 + 固定 bizLine（1美食/2娱乐/3酒店/4度假）
+function channelView(){const c=CATEGORIES[state.channel];const products=P[state.channel];const recList=products.slice(-3);let body="";if(state.resultMode==="loading"){body=`<div class="loading-wrap">${[1,2,3,4].map(()=>'<div class="skeleton"><div class="sk-img"></div><div class="sk-copy"><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-line tiny"></div></div></div>').join("")}</div>`}else if(state.resultMode==="empty"){body=`<div class="empty-state"><div class="empty-icon">🔎</div><h3>暂无${c.name}优惠</h3><p>该分类暂时没有同城热销商品，看看其他分类吧。</p></div>`}else{body=`<div class="product-list" data-field-id="FD-P04-03">${products.map(productCard).join("")}</div>`}body+= `<div class="rec-section" data-field-id="FD-P04-04"><div class="rec-head"><b>猜你喜欢 · ${c.name}同城热销</b><button class="reloc-btn" data-action="relocate">📍 重新定位</button></div><div class="rec-list">${recList.map(recCard).join("")}</div></div>`;return `<div class="mobile-page channel-page">${topbar({placeholder:"搜索"+c.name+"优惠",mode:"search"})}<div class="channel-header" data-field-id="FD-P04-01"><span class="channel-emoji">${c.emoji}</span><div><b>${c.name}频道</b><span>固定业务线 ${PRODUCTS[state.channel].bizLine} · 不可切换</span></div></div><div class="page-scroll">${body}</div></div>`}
+// 猜你喜欢卡片：和主列表完全一致，复用 productCard 渲染
+function recCard(p){return productCard(p)}
+// 搜索结果页：全业务混排，无分类筛选
+// 真实实现方案 B：4 次请求（bizLine=1/2/3/4 各一次）+ 前端合并排序
+function resultsView(){const all=mergeAllCategories(4);const recList=mergeAllCategories(2);let body="";if(state.resultMode==="loading"){body=`<div class="loading-wrap">${[1,2,3,4].map(()=>'<div class="skeleton"><div class="sk-img"></div><div class="sk-copy"><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-line tiny"></div></div></div>').join("")}</div>`}else if(state.resultMode==="empty"){body=`<div class="empty-state" data-field-id="FD-P03-09"><div class="empty-icon">🔎</div><h3>没有找到相关优惠</h3><p>换个关键词试试，底部还有全业务热门推荐。</p><button class="empty-action" data-action="open-search">换个词搜搜</button></div>`+`<div class="rec-section" data-field-id="FD-P03-10"><div class="rec-head"><b>猜你喜欢 · 全业务同城热销</b><button class="reloc-btn" data-action="relocate">📍 重新定位</button></div><div class="rec-list">${recList.map(recCard).join("")}</div></div>`}else{body=`<div class="product-list">${all.map(productCard).join("")}</div>`+`<div class="rec-section" data-field-id="FD-P03-10"><div class="rec-head"><b>猜你喜欢 · 全业务同城热销</b><button class="reloc-btn" data-action="relocate">📍 重新定位</button></div><div class="rec-list">${recList.map(recCard).join("")}</div></div>`}return `<div class="mobile-page result-page">${topbar({value:state.keyword,mode:"results"})}<div class="result-summary"><b>到店优惠</b><span>全业务混排 · 无分类筛选</span></div><div class="page-scroll">${body}</div></div>`}
+let placeholderTimer=null;
+function startPlaceholderCarousel(){clearInterval(placeholderTimer);placeholderTimer=setInterval(()=>{if(state.route!=="home")return;const items=document.querySelectorAll("#homePlaceholderList .search-placeholder-item");if(!items.length)return;const total=items.length;const curIdx=state.placeholderIdx;const nextIdx=(curIdx+1)%total;items.forEach((el,i)=>{el.classList.remove("on","off","prev");if(i===curIdx)el.classList.add("prev");else if(i===nextIdx)el.classList.add("on");else el.classList.add("off")});state.placeholderIdx=nextIdx},2500)}
+function renderPhone(){const root=document.getElementById("phoneRoot");root.innerHTML=state.route==="home"?homeView():state.route==="search"?searchView():state.route==="channel"?channelView():resultsView();const input=document.getElementById("searchInput");if(input){input.addEventListener("input",e=>{state.keyword=e.target.value;const submit=document.querySelector('[data-action="submit-search"]');if(submit)submit.disabled=!state.keyword.trim();});}if(state.route==="home")startPlaceholderCarousel();else clearInterval(placeholderTimer)}
+function renderRail(){document.querySelectorAll(".mode-btn").forEach(b=>b.classList.toggle("on",b.dataset.mode===state.railMode));const root=document.getElementById("railBody");if(state.railMode==="page"){root.innerHTML=`<div class="group-label">三个页面</div>${PAGE_DEFS.map(p=>`<button class="nav-item ${state.activePage===p.id?'on':''}" data-page="${p.id}"><span class="nav-code">${p.id.slice(1)}</span><span class="nav-name">${p.name}</span><span class="nav-count">${p.states.length}</span></button>`).join("")}`}else{root.innerHTML=`<div class="group-label">三个用户旅程</div>${FLOWS.map(f=>`<button class="nav-item ${state.activeFlow===f.id?'on':''}" data-flow="${f.id}"><span class="nav-code">${f.id.slice(1)}</span><span class="nav-name">${f.name}</span><span class="nav-count">${f.steps.length}</span></button>`).join("")}`}}
+function renderSteps(){const title=document.getElementById("stepsTitle"),sub=document.getElementById("stepsSub"),root=document.getElementById("stepsBody");if(state.railMode==="page"){const p=byPage(state.activePage);title.textContent=`${p.id} · ${p.name}`;sub.textContent=p.desc;root.innerHTML=p.states.map((s,i)=>`${i?'<div class="step-line"></div>':''}<button class="step-card ${state.activeFrame===s.id?'on':''}" data-frame="${s.id}"><span class="step-num">${String(i+1).padStart(2,'0')}</span><span class="step-copy"><b>${s.name}</b><span>${s.id} · ${s.desc}</span></span></button>`).join("")}else{const f=byFlow(state.activeFlow);title.textContent=`${f.id} · ${f.name}`;sub.textContent=f.desc;root.innerHTML=f.steps.map((s,i)=>`${i?'<div class="step-line"></div>':''}<button class="step-card ${state.activeStep===i?'on':''}" data-step="${i}"><span class="step-num">${String(i+1).padStart(2,'0')}</span><span class="step-copy"><b>${s.title}</b><span>${s.page} · ${s.sub}</span></span></button>`).join("")}}
+function renderInspector(){const devOn=!!(document.getElementById("devMode")?.checked);document.getElementById("noteBody").classList.toggle("show-dev",devOn);const hideEng=s=>{if(!s)return"";return s.replace(/\n/g,'<br>').replace(/[（(]([A-Za-z][A-Za-z0-9_.=]+)[）)]/g,(m,eng)=>'<span class="field-desc-bracket"><span class="field-desc-hidden">('+eng+')</span></span>')};const note=NOTES[state.activePage]||NOTES.P01;document.getElementById("noteStatus").textContent=note.status;document.getElementById("noteSub").textContent="";const fields=FIELD_DEFS[state.activePage]||[];document.getElementById("noteBody").innerHTML=`
+<section class="note-section"><h4>📌 ${note.status==="已确认"?"已确认规则":"待评审规则"}</h4>${note.rows.map((r,i)=>`<div class="note-row"><span class="note-id">${String(i+1).padStart(2,'0')}</span><span>${hideEng(r)}</span></div>`).join("")}</section>
+<section class="note-section"><h4>📂 页面字段（共 ${fields.length} 个）</h4><div class="field-list">${fields.map(f=>`<div class="field-item"><code>${f.id}</code><b>${f.name}</b><span class="field-display">${f.display}</span>${f.desc?`<span class="field-desc">${hideEng(f.desc)}</span>`:""}</div>`).join("")}</div></section>
+<section class="note-section"><h4>🔌 数据源（接口参数）</h4><div class="note-row"><span class="note-id">API</span><span>美团联盟商品查询接口<span class="field-desc-bracket"><span class="field-desc-hidden">(query_coupon)</span></span>。<br>固定参数：业务一级类型=到店<span class="field-desc-bracket"><span class="field-desc-hidden">(platform=2)</span></span>、榜单类型=同城热销<span class="field-desc-bracket"><span class="field-desc-hidden">(listTopiId=3)</span></span>。<br>请求次数：首页精选/搜索结果/猜你喜欢各 4 次（4 个分类分别请求后合并）；频道页 1 次。</span></div></section>
+<section class="tip-bar">💡 点右上角「开发模式」可显示接口英文字段名（开发看的）</section>`;const cb=document.getElementById("devMode");if(cb){cb.checked=state.devMode;cb.onchange=()=>{state.devMode=cb.checked;document.getElementById("noteBody").classList.toggle("show-dev",cb.checked);}}}
+function syncLabels(){const p=byPage(state.activePage);document.getElementById("previewTitle").textContent=`${p.id} · ${p.name}`;document.getElementById("previewState").textContent=state.activeFrame}
+function renderAll(){renderRail();renderSteps();renderPhone();renderInspector();syncLabels()}
+function applyPage(pageId,frameId){const p=byPage(pageId),f=p.states.find(x=>x.id===frameId)||p.states[0];state.activePage=p.id;state.activeFrame=f.id;state.route=f.route;if(f.channel)state.channel=f.channel;if("history" in f){if(f.history&&state.history.length===0)state.history=["瑞幸咖啡","周末酒店","亲子乐园"];if(!f.history)state.history=[]}if(f.mode)state.resultMode=f.mode;renderAll()}
+function applyFlowStep(i){const f=byFlow(state.activeFlow),s=f.steps[i];if(!s)return;state.activeStep=i;state.activePage=s.page;state.activeFrame=s.frame;state.route=s.route;if(s.channel)state.channel=s.channel;if("keyword" in s)state.keyword=s.keyword;if(s.mode)state.resultMode=s.mode;if("history" in s&&s.history&&state.history.length===0)state.history=["瑞幸咖啡","周末酒店","亲子乐园"];renderAll()}
+function inferCategory(word){if(/酒店|住宿|大床房|客房/.test(word))return"hotel";if(/乐园|电影|影城|KTV|欢唱|亲子|娱乐/.test(word))return"fun";if(/度假|温泉|门票|长隆|景区|冰雪/.test(word))return"vacation";return"food"}
+function goResults(word,category,forceEmpty=false){state.keyword=word.trim();state.category=category||inferCategory(state.keyword);state.resultMode=forceEmpty||/不存在|火星/.test(state.keyword)?"empty":"loading";state.activePage="P03";state.activeFrame="F-P03-02";state.route="results";if(state.keyword&&!state.history.includes(state.keyword))state.history.unshift(state.keyword);renderAll();if(state.resultMode==="loading")setTimeout(()=>{if(state.route!=="results"||state.resultMode!=="loading")return;state.resultMode="ready";state.activeFrame="F-P03-01";renderAll()},520)}
+let toastTimer;function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),1500)}
+document.addEventListener("click",e=>{
+  const mode=e.target.closest("[data-mode]");if(mode){state.railMode=mode.dataset.mode;renderAll();return}
+  const page=e.target.closest("[data-page]");if(page){const p=byPage(page.dataset.page);applyPage(p.id,p.states[0].id);return}
+  const frame=e.target.closest("[data-frame]");if(frame){applyPage(state.activePage,frame.dataset.frame);return}
+  const flow=e.target.closest("[data-flow]");if(flow){state.activeFlow=flow.dataset.flow;state.activeStep=0;applyFlowStep(0);return}
+  const step=e.target.closest("[data-step]");if(step){applyFlowStep(Number(step.dataset.step));return}
+  const category=e.target.closest("[data-category]");if(category){state.channel=category.dataset.category;state.activePage="P04";state.activeFrame="F-P04-0"+(["food","fun","hotel","vacation"].indexOf(state.channel)+1);state.route="channel";state.resultMode="ready";renderAll();return}
+  const filter=e.target.closest("[data-filter]");if(filter){goResults(state.keyword||CATEGORIES[filter.dataset.filter].keyword,filter.dataset.filter);return}
+  const word=e.target.closest("[data-word]");if(word){goResults(word.dataset.word);return}
+  const act=e.target.closest("[data-action]");if(!act)return;
+  if(act.dataset.action==="open-search"){state.searchOrigin=state.route;state.activePage="P02";state.activeFrame=state.history.length?"F-P02-01":"F-P02-02";state.route="search";state.keyword="";renderAll();setTimeout(()=>document.getElementById("searchInput")?.focus(),0)}
+  if(act.dataset.action==="back"){if(state.route==="search"){state.route=state.searchOrigin==="results"?"results":"home";state.activePage=state.route==="results"?"P03":"P01";state.activeFrame=state.route==="results"?"F-P03-01":"F-P01-01"}else{state.route="home";state.activePage="P01";state.activeFrame="F-P01-01"}renderAll()}
+  if(act.dataset.action==="submit-search"){if(state.route==="results"){state.searchOrigin="results"}goResults(state.keyword)}
+  if(act.dataset.action==="clear-history"){state.history=[];state.activeFrame="F-P02-02";renderAll();toast("历史记录已清空")}
+  if(act.dataset.action==="change-category"){const order=["food","hotel","fun","vacation"];const idx=order.indexOf(state.suggestCategory);state.suggestCategory=order[(idx+1)%order.length];renderAll();toast(`已切换到 ${CATEGORIES[state.suggestCategory].name} · 同城热销`)}
+  if(act.dataset.action==="relocate"){toast("📍 已重新定位，正在刷新附近优惠…");renderAll()}
+  if(act.dataset.action==="product")toast("真实商品推广页不在本原型范围内")
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="searchInput"&&state.keyword.trim())goResults(state.keyword)});
+renderAll();
+</script>
+</body>
+</html>
