@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C 端商品搜索工作流 · 交互原型</title>
+<style>
+:root{
+  --bg:#eef1f4;--panel:#fff;--soft:#f7f8f9;--line:#e7e9ec;
+  --ink:#202226;--sub:#62676f;--muted:#969ba3;
+  --green:#04c96b;--green-deep:#00a956;--green-soft:#e8fff3;
+  --yellow:#fff0a8;--yellow-ink:#a76518;--danger:#f05757;
+  --shadow:0 18px 50px rgba(20,26,33,.13);
+  --sans:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(4,201,107,.24);outline-offset:2px}
+.workbench{height:100vh;display:grid;grid-template-columns:220px 238px minmax(690px,1fr);overflow:hidden}
+.rail,.steps{min-height:0;display:flex;flex-direction:column;border-right:1px solid #dfe2e6;background:#fff}
+.steps{background:#f8f9fa}.rail-head,.steps-head{padding:18px 15px 14px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:.14em;color:#9ca1a8}.rail-title{font-size:17px;font-weight:950;margin-top:5px}
+.rail-sub,.steps-sub{font-size:10px;line-height:1.5;color:var(--muted);margin-top:5px}.meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:11px}
+.meta span{font-size:8.5px;font-weight:800;padding:4px 6px;border-radius:6px;background:#f0f2f4;color:#727780}
+.mode-switch{margin:10px 9px 3px;padding:3px;background:#f0f2f4;border-radius:10px;display:grid;grid-template-columns:1fr 1fr}
+.mode-btn{height:30px;border-radius:8px;font-size:11px;font-weight:850;color:#8d9299}.mode-btn.on{background:#fff;color:#222;box-shadow:0 2px 9px rgba(20,24,30,.08)}
+.rail-body,.steps-body{flex:1;min-height:0;overflow:auto;padding:8px 8px 22px;scrollbar-width:thin}.group-label{padding:12px 8px 6px;font-size:9px;font-weight:900;letter-spacing:.12em;color:#a1a6ad}
+.nav-item{width:100%;display:flex;align-items:center;gap:8px;padding:9px;border-radius:11px;text-align:left;margin:2px 0;color:#5f646c}.nav-item:hover{background:#f6f7f8}.nav-item.on{background:var(--green-soft);color:#087d47}
+.nav-code{width:27px;height:27px;border-radius:9px;background:#eef0f2;display:grid;place-items:center;font-size:9px;font-weight:900;flex:none}.nav-item.on .nav-code{background:var(--green);color:#fff}
+.nav-name{flex:1;min-width:0;font-size:11.5px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nav-count{font-size:9px;color:#aaa}
+.steps-title{font-size:13px;font-weight:900}.step-card{width:100%;display:flex;gap:9px;text-align:left;padding:10px;border-radius:12px}.step-card:hover{background:#fff}.step-card.on{background:#fff;box-shadow:0 4px 14px rgba(20,24,30,.07)}
+.step-num{width:25px;height:25px;border:1px solid #dadddf;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:900;color:#999;flex:none}.step-card.on .step-num{background:#22262b;color:#fff;border-color:#22262b}
+.step-copy b{display:block;font-size:11.5px}.step-copy span{display:block;margin-top:3px;font-size:9.5px;color:#999;line-height:1.4}.step-line{height:9px;border-left:1px dashed #d3d6da;margin-left:22px}
+.stage{min-width:0;min-height:0;overflow:auto;padding:17px 18px;display:flex;justify-content:center;align-items:flex-start;gap:17px}.preview-wrap{flex:none}.preview-label{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 5px;font-size:10px;color:#777}.preview-label b{font-size:11px;color:#34383e}
+.phone{width:390px;height:min(820px,calc(100vh - 62px));min-height:670px;border:6px solid #24272c;border-radius:42px;background:#fff;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.statusbar{height:31px;padding:9px 17px 0;display:flex;justify-content:space-between;align-items:center;background:#fff;flex:none;font-size:10px;font-weight:850}.status-icons{letter-spacing:1.5px;font-size:9px}
+#phoneRoot{position:relative;flex:1;min-height:0;overflow:hidden;background:#fff}.mobile-page{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}.scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.mini-nav{height:56px;padding:7px 12px;display:grid;grid-template-columns:44px 1fr 92px;align-items:center;background:#fff;flex:none}.mini-title{text-align:center;font-size:17px;font-weight:850}.back{width:36px;height:36px;border-radius:12px;font-size:28px;line-height:1;display:grid;place-items:center}.capsule{height:34px;border:1px solid #ededed;border-radius:18px;display:flex;align-items:center;justify-content:space-evenly;color:#111;font-weight:900}.capsule i{width:1px;height:20px;background:#ededed}.capsule .dot{font-size:15px;letter-spacing:1px}.capsule .circle{width:17px;height:17px;border:3px solid #111;border-radius:50%}
+.home-shell{background:#f7f7f7}.home-tabs{height:50px;display:flex;justify-content:center;align-items:center;gap:34px;background:#fff;font-size:16px;color:#777}.home-tabs b{font-size:21px;color:#111;position:relative}.home-tabs b:after{content:"";position:absolute;width:38px;height:4px;border-radius:3px;background:var(--green);bottom:-9px;left:50%;transform:translateX(-50%)}
+.home-promo{padding:12px 16px 16px;background:#fff;font-size:15px}.home-promo strong{color:var(--green);font-size:17px}.home-search-panel{padding:15px 12px 18px;background:#fff;box-shadow:0 5px 20px rgba(20,30,35,.06)}
+.home-search{height:50px;border:2px solid var(--green);border-radius:12px;display:flex;align-items:center;padding-left:14px;gap:9px;background:#fff}.home-search .hint{flex:1;color:#45484d;font-size:13px}.camera{font-size:17px;color:#969ba2}.home-search .go,.search-btn{align-self:stretch;min-width:86px;background:var(--green);color:#fff;font-size:15px;font-weight:850;border-radius:9px;margin:4px}.home-scope{margin:14px 12px;border:1px dashed #d8dbde;border-radius:18px;min-height:360px;display:grid;place-items:center;color:#b0b4ba;font-size:11px;text-align:center;line-height:1.7;background:linear-gradient(#fafafa,#f4f4f4)}
+.search-wrap{padding:11px 12px 10px;background:#fff}.search-row{height:48px;border:2px solid var(--green);border-radius:12px;display:flex;align-items:center;padding-left:13px;gap:8px}.search-row input{border:0;outline:0;min-width:0;flex:1;font-size:13px;background:transparent}.search-row input::placeholder{color:#c8cbd0}.search-btn{height:40px;align-self:auto;margin:0 4px 0 0}.link-guide{margin:13px 12px 0;border-radius:13px;background:#f7f7f7;min-height:66px;display:flex;align-items:center;padding:0 14px;gap:8px}.platform-badge{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#ef3c3c,#ec1a8b);font-size:10px;font-weight:900;flex:none}.link-guide .copy{font-size:13px;font-weight:750;flex:1}.detail-link{color:#5d6991;font-weight:850;font-size:12px;padding:10px 0}.section{padding:23px 14px 8px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.section-head h3{font-size:15px;margin:0}.section-head span,.clear{font-size:10px;color:#a0a4aa}.raw-history{display:flex;flex-direction:column;gap:8px}.raw-item{background:#fafafa;border:1px solid #f0f1f2;border-radius:11px;padding:10px;text-align:left;font-size:10px;color:#888;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.empty-box{margin:4px 0;padding:30px 18px;text-align:center;border-radius:16px;background:#fafafa;border:1px dashed #e2e4e7}.empty-box .icon{font-size:29px;filter:grayscale(1);opacity:.55}.empty-box b{display:block;font-size:13px;margin-top:9px}.empty-box p{font-size:10px;color:#a2a6ac;line-height:1.6;margin:6px 0 0}
+.result-page{background:#fff}.result-copy{padding:18px 15px 12px}.result-copy h2{font-size:18px;margin:0 0 8px}.reward-line{font-size:15px}.reward-line strong{font-size:22px;color:var(--green)}.result-list{padding:6px 12px 22px}.product-card{display:flex;gap:11px;padding:10px;border-radius:15px;background:#f8f8f8;text-align:left;margin-bottom:10px;min-height:132px}.product-card img{width:116px;height:116px;border-radius:10px;object-fit:cover;flex:none}.product-main{min-width:0;flex:1;display:flex;flex-direction:column}.product-title{font-size:12px;font-weight:750;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.shop{font-size:9px;color:#aaa;margin-top:5px}.product-bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:7px}.reward{font-size:10px;color:var(--green);font-weight:900}.reward b{font-size:16px}.buy{height:36px;min-width:76px;border-radius:8px;background:var(--yellow);color:var(--yellow-ink);font-weight:850;font-size:12px}.skeleton{display:flex;gap:11px;padding:10px;border-radius:15px;background:#fafafa;margin-bottom:10px}.sk-img,.sk-line{background:linear-gradient(90deg,#eee 25%,#f8f8f8 50%,#eee 75%);background-size:200% 100%;animation:shimmer 1.2s infinite}.sk-img{width:116px;height:116px;border-radius:10px}.sk-copy{flex:1;padding-top:7px}.sk-line{height:12px;border-radius:7px;margin-bottom:11px}.sk-line.short{width:57%}.sk-line.tiny{width:38%;height:9px;margin-top:27px}@keyframes shimmer{to{background-position:-200% 0}}
+.tutorial-page{background:linear-gradient(#fff5d6 0,#fff 210px)}.tutorial-card{margin:14px 12px 0;padding:22px 16px 18px;border-radius:17px;background:#fff;box-shadow:0 9px 26px rgba(85,69,25,.10)}.tutorial-brand{display:flex;align-items:center;gap:8px}.tutorial-card h2{font-size:20px;line-height:1.35;margin:18px 0}.paste-search{width:100%;height:48px;border-radius:10px;background:var(--green);color:#fff;font-size:15px;font-weight:850}.example{font-size:10px;color:#c1c3c6;line-height:1.65;margin-top:13px}.howto-toggle{display:block;margin:24px auto 4px;color:#64708e;font-size:12px;padding:8px 16px}.guide-panel{margin:8px 12px 0;border-radius:16px;background:#fff;border:1px solid #eceef0;padding:14px}.guide-tabs{display:flex;gap:8px;margin-bottom:12px}.guide-tab{padding:8px 13px;border-radius:18px;background:#f2f3f4;font-size:11px;font-weight:800}.guide-tab.on{background:var(--green-soft);color:var(--green-deep)}.guide-step{display:flex;gap:10px;padding:9px 0;border-top:1px solid #f0f1f2}.guide-step:first-of-type{border-top:0}.guide-step i{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#262a2f;color:#fff;font-size:10px;font-style:normal;flex:none}.guide-step b{font-size:11px}.guide-step p{font-size:9.5px;line-height:1.5;color:#999;margin:3px 0 0}.records{padding:14px 12px 28px}.records h3{font-size:14px;color:#8c9096;font-weight:600;margin:0 0 10px}.record-card{display:flex;gap:10px;background:#f8f8f8;border-radius:14px;padding:9px;margin-bottom:9px}.record-card img{width:98px;height:98px;border-radius:9px;object-fit:cover}.record-main{flex:1;min-width:0;display:flex;flex-direction:column}.record-title{font-size:11.5px;font-weight:750;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.record-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}
+.mini-page{background:#fff}.mini-program-nav{height:55px;padding:7px 12px;display:grid;grid-template-columns:42px 1fr 92px;align-items:center;background:rgba(255,255,255,.96)}.mini-program-nav strong{text-align:center;font-size:14px}.mini-program-nav small{display:block;color:#999;font-size:8px;font-weight:500}.jd-hero{margin:0 10px;border-radius:14px;background:linear-gradient(135deg,#ff8d2f,#ff4b25);padding:15px;color:#fff}.jd-top{font-size:11px;font-weight:900}.jd-coupon{margin-top:12px;background:#fff7e9;color:#e44826;border-radius:12px;text-align:center;padding:15px 9px}.jd-coupon b{display:block;font-size:25px}.claim{width:100%;height:39px;border-radius:20px;background:#f32928;color:#fff;font-weight:900;margin-top:10px}.jd-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px}.jd-item{border-radius:12px;background:#faf6ef;padding:8px}.jd-item img{width:100%;aspect-ratio:1;border-radius:9px;object-fit:cover}.jd-item b{display:block;font-size:10px;line-height:1.4;margin-top:6px}.opening-mask{position:absolute;inset:0;background:rgba(255,255,255,.72);display:grid;place-items:center;z-index:8}.loading-card{width:92px;height:92px;border-radius:16px;background:rgba(32,35,39,.86);color:#fff;display:grid;place-items:center;font-size:11px}.spinner{width:29px;height:29px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 8px}@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:absolute;left:50%;bottom:30px;transform:translate(-50%,12px);padding:10px 14px;background:rgba(27,30,34,.94);color:#fff;border-radius:9px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.on{opacity:1;transform:translate(-50%,0)}
+.inspector{width:430px;height:min(790px,calc(100vh - 62px));margin-top:28px;background:#fff;border:1px solid #dfe2e6;border-radius:17px;overflow:hidden;display:flex;flex-direction:column;flex:none}.inspector-head{padding:14px 15px;border-bottom:1px solid var(--line)}.inspector-top{display:flex;align-items:center;gap:8px}.inspector-title{font-size:13px;font-weight:900}.status-pill{margin-left:auto;font-size:8px;font-weight:900;padding:4px 7px;border-radius:7px;background:var(--green-soft);color:#108354}.inspector-sub{font-size:9.5px;color:#999;margin-top:5px}.inspector-body{flex:1;min-height:0;overflow:auto;padding:13px 15px}.note-section{padding:10px 0;border-bottom:1px solid #eee}.note-section:first-child{padding-top:0}.note-section h4{font-size:9px;letter-spacing:.12em;color:#9ca1a8;margin:0 0 7px}.note-row{display:flex;gap:7px;font-size:10px;color:#62676e;line-height:1.6;margin-top:6px}.note-id{font-family:Consolas,monospace;color:#a3a7ad;font-size:8.5px;flex:none}.field-list{display:flex;flex-direction:column;gap:6px}.field-item{background:#f7f8f9;border-radius:9px;padding:8px}.field-item code{font-size:8px;color:#92979e}.field-item b{display:block;font-size:10px;margin-top:2px}.field-item span{display:block;font-size:9px;color:#8e939a;line-height:1.45;margin-top:3px}.review-tip{padding:10px;border-radius:10px;background:#fff9dc;border:1px solid #f6e69c;color:#806b20;font-size:10px;line-height:1.55}
+.platform-pair{display:flex;align-items:center;gap:5px}.platform-pill{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:22px;padding:0 8px;border-radius:7px;font-size:9px;font-weight:950}.platform-pill.mt{background:#ffd51f;color:#1d1d1d}.platform-pill.tb{background:#ff5000;color:#fff}.platform-pill.mini{min-width:24px;padding:0 6px;border-radius:50%}
+.result-platform{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:850;margin-bottom:10px}.result-platform span:last-child{color:#a1a5aa;font-weight:650}.business-card{margin:7px 12px 18px;border-radius:17px;background:#fff;border:1px solid #edf0f1;box-shadow:0 8px 24px rgba(26,31,36,.07);overflow:hidden}.business-card-main{display:flex;gap:11px;padding:12px}.business-card img{width:112px;height:112px;border-radius:11px;object-fit:cover;flex:none}.business-info{min-width:0;flex:1;display:flex;flex-direction:column}.store-name,.goods-name{font-size:13px;font-weight:850;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.store-sub{font-size:9px;color:#a3a7ad;margin-top:5px}.coupon-box{margin-top:auto;border-radius:9px;background:#fff8d9;border:1px solid #ffe38a;padding:8px 9px;display:flex;align-items:center;justify-content:space-between}.coupon-rule{font-size:9px;color:#9a7610}.coupon-save{font-size:11px;color:#e44c23;font-weight:900}.coupon-save b{font-size:18px}.reference-price{margin-top:auto;color:#a5a8ad;font-size:10px}.reference-price b{font-size:22px;color:#ff5000;margin-left:3px}.card-action-row{padding:0 12px 12px}.platform-action{width:100%;height:40px;border-radius:10px;font-size:13px;font-weight:900}.platform-action.mt{background:#ffd21c;color:#222}.platform-action.tb{background:#ff5000;color:#fff}.platform-action.copied{background:#fff1ea;color:#ff5000;border:1px solid #ffc3aa}
+.record-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;background:#f1f2f3;border-radius:12px;margin:0 0 12px}.record-tab{height:37px;border-radius:9px;font-size:12px;font-weight:850;color:#8b9097}.record-tab.on{background:#fff;box-shadow:0 3px 10px rgba(24,29,35,.08);color:#222}.record-tab.on.mt{color:#947000}.record-tab.on.tb{color:#ff5000}.record-count{font-size:8px;margin-left:4px;opacity:.7}
+.platform-record{display:flex;gap:10px;background:#f8f8f8;border:1px solid #f0f1f2;border-radius:14px;padding:9px;margin-bottom:9px}.platform-record img{width:94px;height:94px;border-radius:9px;object-fit:cover}.platform-record-main{min-width:0;flex:1;display:flex;flex-direction:column}.platform-record-title{font-size:11.5px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.record-meta{display:flex;align-items:center;gap:5px;margin-top:5px}.record-detail{font-size:9px;color:#999;margin-top:auto}.record-action{height:31px;padding:0 13px;border-radius:8px;font-size:10px;font-weight:900;align-self:flex-end;margin-top:6px}.record-action.mt{background:#ffd21c}.record-action.tb{background:#ff5000;color:#fff}
+.platform-guide-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}.platform-guide-tab{height:36px;border-radius:9px;background:#f1f2f3;color:#858a91;font-size:11px;font-weight:850}.platform-guide-tab.on.mt{background:#fff5bf;color:#7c5e00}.platform-guide-tab.on.tb{background:#fff0e9;color:#ff5000}
+.mt-mini-hero{margin:0 10px 10px;border-radius:15px;background:linear-gradient(145deg,#ffe44f,#ffca0a);padding:15px;color:#292300}.mt-mini-brand{font-size:11px;font-weight:950}.mt-store{display:flex;gap:11px;margin-top:13px;background:rgba(255,255,255,.9);border-radius:12px;padding:10px}.mt-store img{width:76px;height:76px;border-radius:10px;object-fit:cover}.mt-store b{font-size:13px}.mt-store p{font-size:9px;color:#777;line-height:1.5}.mt-coupon{margin:0 10px 12px;border:1px solid #ffe076;border-radius:14px;padding:14px;background:#fffaf0;display:flex;align-items:center;justify-content:space-between}.mt-coupon strong{font-size:20px;color:#f04b28}.mt-coupon button{height:36px;border-radius:18px;padding:0 16px;background:#ffd21c;font-size:11px;font-weight:900}
+.sample-helper{display:flex;gap:7px;margin:11px 12px 0}.sample-chip{flex:1;height:31px;border-radius:9px;background:#f5f6f7;color:#777;font-size:9px;font-weight:800}.sample-chip.mt{border:1px solid #f1cf28}.sample-chip.tb{border:1px solid #ffb18d}.search-platform-hint{padding:0 14px 11px;color:#9a9ea5;font-size:9px;text-align:center}.toast.success{background:rgba(0,139,78,.95)}
+@media(max-width:1420px){.inspector{width:390px}}
+@media(max-width:1260px){.inspector{display:none}.workbench{grid-template-columns:215px 230px minmax(420px,1fr)}}
+@media(max-width:850px){.workbench{grid-template-columns:200px minmax(410px,1fr)}.steps{display:none}}
+@media(max-width:620px){body{background:#fff}.workbench{display:block;height:auto;overflow:visible}.rail,.steps,.inspector,.preview-label{display:none}.stage{padding:0;display:block}.phone{width:100%;height:100dvh;min-height:620px;border:0;border-radius:0;box-shadow:none}.statusbar{display:none}}
+</style>
+</head>
+<body>
+<main class="workbench">
+  <aside class="rail">
+    <div class="rail-head">
+      <div class="eyebrow">REVIEW PROTOTYPE</div>
+      <div class="rail-title">商品搜索工作流</div>
+      <div class="rail-sub">美团领券 + 淘宝复制口令双生态搜索</div>
+      <div class="meta"><span>spec v0.3</span><span>HTML R2</span><span>探索中</span><span>2026-12-07</span></div>
+    </div>
+    <div class="mode-switch"><button class="mode-btn on" data-mode="flow">旅程</button><button class="mode-btn" data-mode="page">页面</button></div>
+    <div class="rail-body" id="railBody"></div>
+  </aside>
+  <aside class="steps">
+    <div class="steps-head"><div class="steps-title" id="stepsTitle">旅程步骤</div><div class="steps-sub" id="stepsSub">每一步均可直接进入</div></div>
+    <div class="steps-body" id="stepsBody"></div>
+  </aside>
+  <section class="stage">
+    <div class="preview-wrap">
+      <div class="preview-label"><b id="previewTitle">P01 · 首页搜索入口</b><span id="previewState">F-P01-01</span></div>
+      <div class="phone">
+        <div class="statusbar"><span>15:53</span><span class="status-icons">● 5G ▮▮▮ 88%</span></div>
+        <div id="phoneRoot"></div>
+        <div class="toast" id="toast">未识别到链接，请重新复制</div>
+      </div>
+    </div>
+    <aside class="inspector">
+      <div class="inspector-head"><div class="inspector-top"><span class="inspector-title">交互说明</span><span class="status-pill" id="noteStatus">已确认</span></div><div class="inspector-sub" id="noteSub">当前页面与状态说明</div></div>
+      <div class="inspector-body" id="noteBody"></div>
+    </aside>
+  </section>
+</main>
+<script type="text/plain" id="legacy-r1">
+const SAMPLE_LINK='【京东】https://3.cn/-3f94ThR?jkl=@D0dNABT5GQG';
+const INVALID_LINK='这不是一个商品链接';
+const PRODUCTS=[
+  {id:'PR01',img:'assets/product-scooter.jpg',title:'新国标电动摩托车小牛同款男女 NFC 智能电动车',reward:5000,shop:'京东购物'},
+  {id:'PR02',img:'assets/product-duvet.jpg',title:'雅鹿双拼撞色新疆棉花被芯 春秋被加厚保暖冬被',reward:500,shop:'京东购物'},
+  {id:'PR03',img:'assets/product-bags.jpg',title:'汇百利免撕印花抽绳家用厨房加厚背心式垃圾袋',reward:100,shop:'京东购物'}
+];
+const PAGE_DEFS=[
+  {id:'P01',name:'首页搜索入口',desc:'只绘制首页搜索相关区域',states:[
+    {id:'F-P01-01',name:'默认入口',desc:'点击搜索区域进入搜索页'}]},
+  {id:'P02',name:'搜索页',desc:'链接输入、详情入口与搜索历史',states:[
+    {id:'F-P02-01',name:'缺省态',desc:'无输入、无搜索历史'},
+    {id:'F-P02-02',name:'已粘贴链接',desc:'可提交或触发识别失败'},
+    {id:'F-P02-03',name:'搜索历史',desc:'展示原始商品链接记录'}]},
+  {id:'P03',name:'搜索结果',desc:'加载、成功与无结果状态',states:[
+    {id:'F-P03-01',name:'加载中',desc:'骨架屏反馈'},
+    {id:'F-P03-02',name:'搜索成功',desc:'商品与提现券结果'},
+    {id:'F-P03-03',name:'无匹配商品',desc:'合法链接但未找到商品'}]},
+  {id:'P04',name:'链接教程',desc:'教程、粘贴搜索与商品搜索记录',states:[
+    {id:'F-P04-01',name:'记录缺省',desc:'暂无商品搜索记录'},
+    {id:'F-P04-02',name:'已有记录',desc:'商品记录及去购买'},
+    {id:'F-P04-03',name:'教程展开',desc:'京东/唯品会复制步骤'}]},
+  {id:'P05',name:'目标小程序',desc:'去购买后的打开过程',states:[
+    {id:'F-P05-01',name:'正在打开',desc:'加载反馈'},
+    {id:'F-P05-02',name:'小程序已打开',desc:'模拟京东承接页'}]}
+];
+const FLOWS=[
+  {id:'J01',name:'进入搜索与教程',desc:'本轮核心三页链路',steps:[
+    {title:'首页搜索入口',sub:'只展示搜索区域',page:'P01',frame:'F-P01-01'},
+    {title:'进入搜索页',sub:'默认缺省状态',page:'P02',frame:'F-P02-01'},
+    {title:'点击详情',sub:'进入教程并显示商品记录',page:'P04',frame:'F-P04-02'}]},
+  {id:'J02',name:'有效链接搜索',desc:'搜索结果完整反馈',steps:[
+    {title:'粘贴商品链接',sub:'输入支持的平台链接',page:'P02',frame:'F-P02-02'},
+    {title:'结果加载中',sub:'骨架屏',page:'P03',frame:'F-P03-01'},
+    {title:'识别成功',sub:'商品与提现券结果',page:'P03',frame:'F-P03-02'},
+    {title:'返回搜索页',sub:'保留原始链接记录',page:'P02',frame:'F-P02-03'}]},
+  {id:'J03',name:'链接识别失败',desc:'异常链接即时反馈',steps:[
+    {title:'输入无效内容',sub:'无法识别为商品链接',page:'P02',frame:'F-P02-02',invalid:true},
+    {title:'Toast 提示',sub:'未识别到链接，请重新复制',page:'P02',frame:'F-P02-02',invalid:true,toast:true}]},
+  {id:'J04',name:'商品记录去购买',desc:'打开对应平台小程序',steps:[
+    {title:'商品搜索记录',sub:'点击去购买',page:'P04',frame:'F-P04-02'},
+    {title:'正在打开小程序',sub:'显示加载反馈',page:'P05',frame:'F-P05-01'},
+    {title:'进入目标小程序',sub:'模拟京东承接页',page:'P05',frame:'F-P05-02'},
+    {title:'返回商品记录',sub:'保留原有记录',page:'P04',frame:'F-P04-02'}]},
+  {id:'J05',name:'缺省状态检查',desc:'直接检查空数据表现',steps:[
+    {title:'搜索页缺省',sub:'无搜索历史',page:'P02',frame:'F-P02-01'},
+    {title:'教程页缺省',sub:'无商品搜索记录',page:'P04',frame:'F-P04-01'},
+    {title:'结果缺省',sub:'未找到匹配商品',page:'P03',frame:'F-P03-03'}]}
+];
+const FIELD_DEFS={
+  P01:[
+    {id:'FD-P01-01',name:'搜索输入区域',display:'点击进入搜索页'},
+    {id:'FD-P01-02',name:'搜索按钮',display:'搜索'}],
+  P02:[
+    {id:'FD-P02-01',name:'商品链接输入框',display:'支持京东/唯品会商品链接'},
+    {id:'FD-P02-02',name:'提交按钮',display:'搜索'},
+    {id:'FD-P02-03',name:'教程入口',display:'详情'},
+    {id:'FD-P02-04',name:'搜索历史',display:'原始商品链接'},
+    {id:'O-P02-01',name:'识别失败 Toast',display:'未识别到链接，请重新复制'}],
+  P03:[
+    {id:'FD-P03-01',name:'结果标题',display:'为你找到以下商品'},
+    {id:'FD-P03-02',name:'提现券提示',display:'下单成功后能得 N 提现券'},
+    {id:'FD-P03-03',name:'商品结果卡',display:'商品、平台、提现券、去购买'}],
+  P04:[
+    {id:'FD-P04-01',name:'粘贴并搜索',display:'读取剪贴板并进入搜索结果'},
+    {id:'FD-P04-02',name:'教程入口',display:'如何获取商品链接'},
+    {id:'FD-P04-03',name:'商品搜索记录',display:'商品卡片列表或缺省态'},
+    {id:'FD-P04-04',name:'去购买',display:'打开对应平台小程序'}],
+  P05:[
+    {id:'FD-P05-01',name:'打开反馈',display:'加载中…'},
+    {id:'FD-P05-02',name:'小程序承接页',display:'京东购物 · 小程序'}]
+};
+const NOTES={
+  P01:{status:'已确认',rows:['首页只绘制搜索区域，其他业务模块不展开。','点击搜索输入区域或搜索按钮均进入 P02。']},
+  P02:{status:'已确认',rows:['“详情”进入 P04 商品链接教程。','无历史时显示缺省态；成功搜索后记录原始链接。','无法识别链接时停留当前页，并显示 Toast：未识别到链接，请重新复制。']},
+  P03:{status:'已确认',rows:['有效链接先进入加载态，再展示商品结果。','提现券金额为示例变量，不固定写死。','“去购买”打开对应平台小程序。']},
+  P04:{status:'已确认',rows:['商品搜索记录为正式需求。','记录为空时展示缺省态；有数据时显示图片、标题、提现券和去购买。','“粘贴并搜索”在原型中使用示例链接模拟剪贴板。']},
+  P05:{status:'已确认',rows:['“去购买”不是普通 H5 跳转，而是打开对应平台小程序。','原型用加载态和小程序承接页模拟真实打开过程。','返回后回到发起购买的页面并保留记录。']}
+};
+const state={railMode:'flow',activeFlow:'J01',activeStep:0,activePage:'P01',activeFrame:'F-P01-01',route:'home',variant:'default',query:'',rawHistory:[],productHistory:[...PRODUCTS],guideOpen:false,buyOrigin:'tutorial'};
+const byPage=id=>PAGE_DEFS.find(p=>p.id===id);const byFlow=id=>FLOWS.find(f=>f.id===id);
+function nav(title,back=true){return `<div class="mini-nav"><div>${back?'<button class="back" data-action="back" aria-label="返回">‹</button>':''}</div><div class="mini-title">${title}</div><div class="capsule"><span class="dot">•••</span><i></i><span class="circle"></span></div></div>`}
+function productCard(p,compact=false){return `<div class="${compact?'record-card':'product-card'}" data-field-id="${compact?'FD-P04-03':'FD-P03-03'}"><img src="${p.img}" alt="${p.title}"><div class="${compact?'record-main':'product-main'}"><div class="${compact?'record-title':'product-title'}">${p.title}</div>${compact?'':`<div class="shop">● ${p.shop}</div>`}<div class="${compact?'record-bottom':'product-bottom'}"><span class="reward">得提现券 <b>${p.reward}</b></span><button class="buy" data-action="buy" data-product="${p.id}" data-field-id="FD-P04-04">去购买</button></div></div></div>`}
+function homeView(){return `<div class="mobile-page home-shell">${nav('买好物')}<div class="scroll"><div class="home-tabs"><b>买好物</b><span>点外卖</span></div><div class="home-promo">每单最高得1万提现券 <strong>下单后3天到账</strong></div><div class="home-search-panel"><button class="home-search" data-action="open-search" data-field-id="FD-P01-01"><span class="hint">食品级保鲜膜</span><span class="camera">▣</span><span class="go" data-field-id="FD-P01-02">搜索</span></button></div><div class="home-scope">首页其他区域<br>不在本次工作流绘制范围</div></div></div>`}
+function searchShell(content=''){return `<div class="mobile-page">${nav('搜索')}<div class="search-wrap"><div class="search-row"><input id="linkInput" value="${escapeAttr(state.query)}" placeholder="粘贴商品链接" data-field-id="FD-P02-01"><span class="camera">▣</span><button class="search-btn" data-action="search" data-field-id="FD-P02-02">搜索</button></div></div><div class="link-guide"><span>支持粘贴</span><span class="platform-badge">JD</span><span class="copy">商品链接搜商品</span><button class="detail-link" data-action="open-tutorial" data-field-id="FD-P02-03">详情</button></div><div class="scroll">${content}</div></div>`}
+function searchView(){const has=state.rawHistory.length>0;const history=has?`<div class="section"><div class="section-head"><h3>搜索历史</h3><button class="clear" data-action="clear-history">清空</button></div><div class="raw-history" data-field-id="FD-P02-04">${state.rawHistory.map(x=>`<button class="raw-item" data-action="history-search" data-link="${escapeAttr(x)}">${x}</button>`).join('')}</div></div>`:`<div class="section"><div class="section-head"><h3>搜索历史</h3></div><div class="empty-box" data-field-id="FD-P02-04"><div class="icon">⌕</div><b>暂无搜索记录</b><p>粘贴京东或唯品会商品链接<br>搜索结果会保存在这里</p></div></div>`;return searchShell(history)}
+function resultView(){let body='';if(state.variant==='loading'){body=`<div class="result-copy"><h2>正在识别商品</h2><div class="reward-line">请稍候，正在匹配提现券</div></div><div class="result-list">${[1,2,3].map(()=>'<div class="skeleton"><div class="sk-img"></div><div class="sk-copy"><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-line tiny"></div></div></div>').join('')}</div>`}else if(state.variant==='empty'){body=`<div class="result-copy"><h2>暂未找到匹配商品</h2><div class="reward-line" style="font-size:12px;color:#999">链接可以识别，但当前没有可返券商品</div></div><div class="result-list"><div class="empty-box"><div class="icon">⌕</div><b>换个商品链接试试</b><p>返回后重新复制京东或唯品会商品链接</p><button class="buy" style="margin-top:14px" data-action="result-back">返回搜索</button></div></div>`}else{const p=PRODUCTS[0];body=`<div class="result-copy"><h2 data-field-id="FD-P03-01">为你找到以下商品</h2><div class="reward-line" data-field-id="FD-P03-02">下单成功后能得 <strong>${p.reward}提现券</strong></div></div><div class="result-list">${productCard(p)}</div>`}return `<div class="mobile-page result-page">${nav('搜索')}<div class="search-wrap"><div class="search-row"><input value="${escapeAttr(state.query||SAMPLE_LINK)}" readonly><span class="camera">▣</span><button class="search-btn" data-action="search-again">搜索</button></div></div><div class="scroll">${body}</div></div>`}
+function guidePanel(){return `<div class="guide-panel"><div class="guide-tabs"><button class="guide-tab on">京东 APP</button><button class="guide-tab">唯品会 APP</button></div><div class="guide-step"><i>1</i><div><b>进入商品详情页</b><p>在购物车点击商品图片，进入对应商品详情。</p></div></div><div class="guide-step"><i>2</i><div><b>点击右上角分享</b><p>打开分享弹窗，找到“复制链接”。</p></div></div><div class="guide-step"><i>3</i><div><b>回到小程序粘贴搜索</b><p>点击上方“粘贴并搜索”查看提现券。</p></div></div></div>`}
+function tutorialView(){const records=state.productHistory.length?state.productHistory.map(p=>productCard(p,true)).join(''):`<div class="empty-box" data-field-id="FD-P04-03"><div class="icon">▤</div><b>暂无商品搜索记录</b><p>复制商品链接并搜索后<br>识别成功的商品会保存在这里</p></div>`;return `<div class="mobile-page tutorial-page">${nav('复制链接找商品')}<div class="scroll"><div class="tutorial-card"><div class="tutorial-brand"><span class="platform-badge">JD</span><b>京东 · 唯品会</b></div><h2>复制 APP 购物车里的商品链接<br>看一看能得多少提现券</h2><button class="paste-search" data-action="paste-search" data-field-id="FD-P04-01">粘贴并搜索</button><div class="example">粘贴京东 APP / 唯品会 APP 商品链接<br>如：【京东】https://3.cn/…</div></div><button class="howto-toggle" data-action="toggle-guide" data-field-id="FD-P04-02">${state.guideOpen?'收起获取教程':'如何获取商品链接'} ${state.guideOpen?'⌃':'⌄'}</button>${state.guideOpen?guidePanel():''}<div class="records"><h3>商品搜索记录</h3>${records}</div></div></div>`}
+function miniProgramView(){const opening=state.variant==='opening';return `<div class="mobile-page mini-page"><div class="mini-program-nav"><button class="back" data-action="mini-back">‹</button><strong>京东购物<small>小程序</small></strong><div class="capsule"><span class="dot">•••</span><i></i><span class="circle"></span></div></div><div class="scroll"><div class="jd-hero"><div class="jd-top">京喜自营 · 新客专享</div><div class="jd-coupon"><span>本单最高可领</span><b>¥ 50</b><button class="claim" data-action="claim">一键领取</button></div></div><div class="jd-grid">${PRODUCTS.map(p=>`<div class="jd-item"><img src="${p.img}" alt="${p.title}"><b>${p.title}</b></div>`).join('')}</div></div>${opening?'<div class="opening-mask" data-field-id="FD-P05-01"><div class="loading-card"><div><div class="spinner"></div>正在打开小程序…</div></div></div>':''}</div>`}
+function escapeAttr(v){return String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function renderPhone(){const root=document.getElementById('phoneRoot');root.innerHTML=state.route==='home'?homeView():state.route==='search'?searchView():state.route==='results'?resultView():state.route==='tutorial'?tutorialView():miniProgramView();const input=document.getElementById('linkInput');if(input)input.addEventListener('input',e=>state.query=e.target.value)}
+function renderRail(){document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('on',b.dataset.mode===state.railMode));const root=document.getElementById('railBody');if(state.railMode==='page'){root.innerHTML=`<div class="group-label">页面与状态</div>${PAGE_DEFS.map(p=>`<button class="nav-item ${state.activePage===p.id?'on':''}" data-page="${p.id}"><span class="nav-code">${p.id.slice(1)}</span><span class="nav-name">${p.name}</span><span class="nav-count">${p.states.length}</span></button>`).join('')}`}else{root.innerHTML=`<div class="group-label">用户旅程</div>${FLOWS.map(f=>`<button class="nav-item ${state.activeFlow===f.id?'on':''}" data-flow="${f.id}"><span class="nav-code">${f.id.slice(1)}</span><span class="nav-name">${f.name}</span><span class="nav-count">${f.steps.length}</span></button>`).join('')}`}}
+function renderSteps(){const title=document.getElementById('stepsTitle'),sub=document.getElementById('stepsSub'),root=document.getElementById('stepsBody');if(state.railMode==='page'){const p=byPage(state.activePage);title.textContent=`${p.id} · ${p.name}`;sub.textContent=p.desc;root.innerHTML=p.states.map((s,i)=>`${i?'<div class="step-line"></div>':''}<button class="step-card ${state.activeFrame===s.id?'on':''}" data-frame="${s.id}"><span class="step-num">${String(i+1).padStart(2,'0')}</span><span class="step-copy"><b>${s.name}</b><span>${s.id} · ${s.desc}</span></span></button>`).join('')}else{const f=byFlow(state.activeFlow);title.textContent=`${f.id} · ${f.name}`;sub.textContent=f.desc;root.innerHTML=f.steps.map((s,i)=>`${i?'<div class="step-line"></div>':''}<button class="step-card ${state.activeStep===i?'on':''}" data-step="${i}"><span class="step-num">${String(i+1).padStart(2,'0')}</span><span class="step-copy"><b>${s.title}</b><span>${s.page} · ${s.sub}</span></span></button>`).join('')}}
+function renderInspector(){const note=NOTES[state.activePage],fields=FIELD_DEFS[state.activePage]||[];document.getElementById('noteStatus').textContent=note.status;document.getElementById('noteSub').textContent=`${state.activePage} / ${state.activeFrame}`;document.getElementById('noteBody').innerHTML=`<section class="note-section"><h4>当前确认规则</h4>${note.rows.map((x,i)=>`<div class="note-row"><span class="note-id">${String(i+1).padStart(2,'0')}</span><span>${x}</span></div>`).join('')}</section><section class="note-section"><h4>页面字段 · ${fields.length}</h4><div class="field-list">${fields.map(f=>`<div class="field-item"><code>${f.id}</code><b>${f.name}</b><span>${f.display}</span></div>`).join('')}</div></section><section class="note-section"><div class="review-tip">可从左侧切换“旅程 / 页面”。每个步骤都是确定状态，可直接评审，不依赖之前的点击历史。</div></section>`}
+function syncLabels(){const p=byPage(state.activePage);document.getElementById('previewTitle').textContent=`${p.id} · ${p.name}`;document.getElementById('previewState').textContent=state.activeFrame}
+function renderAll(){renderRail();renderSteps();renderPhone();renderInspector();syncLabels()}
+function applyFrame(pageId,frameId,extra={}){state.activePage=pageId;state.activeFrame=frameId;state.guideOpen=false;if(pageId==='P01'){state.route='home';state.variant='default';state.query='';state.rawHistory=[];state.productHistory=[...PRODUCTS]}if(pageId==='P02'){state.route='search';state.variant='default';state.query=frameId==='F-P02-02'?(extra.invalid?INVALID_LINK:SAMPLE_LINK):'';state.rawHistory=frameId==='F-P02-03'?[SAMPLE_LINK]:[]}if(pageId==='P03'){state.route='results';state.query=SAMPLE_LINK;state.variant=frameId==='F-P03-01'?'loading':frameId==='F-P03-03'?'empty':'ready'}if(pageId==='P04'){state.route='tutorial';state.variant='default';state.productHistory=frameId==='F-P04-01'?[]:[...PRODUCTS];state.guideOpen=frameId==='F-P04-03'}if(pageId==='P05'){state.route='mini';state.variant=frameId==='F-P05-01'?'opening':'opened'}renderAll();if(extra.toast)setTimeout(()=>toast('未识别到链接，请重新复制'),40)}
+function applyFlowStep(i){const f=byFlow(state.activeFlow),s=f.steps[i];if(!s)return;state.activeStep=i;applyFrame(s.page,s.frame,{invalid:s.invalid,toast:s.toast})}
+function validLink(v){return /(?:https?:\/\/)?(?:[^\s/]+\.)?(?:jd\.com|3\.cn|vip\.com)\b/i.test(v||'')}
+function performSearch(link){state.query=(link||state.query).trim();if(!validLink(state.query)){toast('未识别到链接，请重新复制');return}if(!state.rawHistory.includes(state.query))state.rawHistory.unshift(state.query);state.activePage='P03';state.activeFrame='F-P03-01';state.route='results';state.variant='loading';renderAll();setTimeout(()=>{if(state.route!=='results'||state.variant!=='loading')return;state.variant='ready';state.activeFrame='F-P03-02';if(!state.productHistory.some(x=>x.id==='PR01'))state.productHistory.unshift(PRODUCTS[0]);renderAll()},720)}
+let toastTimer;function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),1900)}
+document.addEventListener('click',e=>{
+  const mode=e.target.closest('[data-mode]');if(mode){state.railMode=mode.dataset.mode;renderAll();return}
+  const page=e.target.closest('[data-page]');if(page){const p=byPage(page.dataset.page);applyFrame(p.id,p.states[0].id);return}
+  const frame=e.target.closest('[data-frame]');if(frame){applyFrame(state.activePage,frame.dataset.frame);return}
+  const flow=e.target.closest('[data-flow]');if(flow){state.activeFlow=flow.dataset.flow;state.activeStep=0;applyFlowStep(0);return}
+  const step=e.target.closest('[data-step]');if(step){applyFlowStep(Number(step.dataset.step));return}
+  const act=e.target.closest('[data-action]');if(!act)return;
+  const a=act.dataset.action;
+  if(a==='open-search'){state.activePage='P02';state.activeFrame='F-P02-01';state.route='search';state.variant='default';state.query='';state.rawHistory=[];renderAll();setTimeout(()=>document.getElementById('linkInput')?.focus(),0)}
+  if(a==='back'){if(state.route==='search'){applyFrame('P01','F-P01-01')}else if(state.route==='results'){state.activePage='P02';state.activeFrame='F-P02-03';state.route='search';state.query='';renderAll()}else if(state.route==='tutorial'){state.activePage='P02';state.activeFrame=state.rawHistory.length?'F-P02-03':'F-P02-01';state.route='search';renderAll()}else{applyFrame('P01','F-P01-01')}}
+  if(a==='search')performSearch();
+  if(a==='search-again'){state.activePage='P02';state.activeFrame='F-P02-02';state.route='search';renderAll()}
+  if(a==='open-tutorial'){state.activePage='P04';state.activeFrame=state.productHistory.length?'F-P04-02':'F-P04-01';state.route='tutorial';state.guideOpen=false;renderAll()}
+  if(a==='paste-search'){state.query=SAMPLE_LINK;performSearch(SAMPLE_LINK)}
+  if(a==='toggle-guide'){state.guideOpen=!state.guideOpen;state.activeFrame=state.guideOpen?'F-P04-03':state.productHistory.length?'F-P04-02':'F-P04-01';renderAll()}
+  if(a==='history-search'){performSearch(act.dataset.link)}
+  if(a==='clear-history'){state.rawHistory=[];state.activeFrame='F-P02-01';renderAll();toast('搜索历史已清空')}
+  if(a==='result-back'){state.activePage='P02';state.activeFrame='F-P02-02';state.route='search';renderAll()}
+  if(a==='buy'){state.buyOrigin=state.route;state.activePage='P05';state.activeFrame='F-P05-01';state.route='mini';state.variant='opening';renderAll();setTimeout(()=>{if(state.route!=='mini')return;state.variant='opened';state.activeFrame='F-P05-02';renderAll()},850)}
+  if(a==='mini-back'){state.activePage=state.buyOrigin==='results'?'P03':'P04';state.activeFrame=state.buyOrigin==='results'?'F-P03-02':'F-P04-02';state.route=state.buyOrigin;state.variant='ready';renderAll()}
+  if(a==='claim')toast('领券成功，可继续在小程序内购买')
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='linkInput')performSearch()});
+renderAll();
+</script>
+<script src="app-r2.js"></script>
+</body>
+</html>
