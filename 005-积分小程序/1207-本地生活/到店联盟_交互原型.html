@@ -256,12 +256,12 @@ const PRODUCTS={
 };
 // 兼容旧代码的快捷访问
 const P=Object.fromEntries(Object.entries(PRODUCTS).map(([k,v])=>[k,v.list]));
-// 混排：四个分类各取 N 条，穿插合并。真实实现方案 B（4 次请求 + 前端合并）
+// 混排：四个分类各取 N 条，直接取列表。真实实现方案 B（4 次请求 + 前端合并）
 // 接口调用：分别对 bizLine=1/2/3/4 各调一次 query_coupon，platform=2 + listTopiId=3
 // 合并策略（原型简化）：按分类顺序轮询各取 1 条穿插，避免某一分类堆在一起
 function mergeAllCategories(perCat=3){const order=["food","fun","hotel","vacation"];const buckets={};order.forEach(k=>buckets[k]=PRODUCTS[k].list.slice(0,perCat));const result=[];let idx=0;while(result.length<order.length*perCat){order.forEach(k=>{if(buckets[k].length){result.push({...buckets[k].shift(),_cat:k})}});idx++}return result}
 const PAGE_DEFS=[
-  {id:"P01",name:"首页",desc:"分类入口 + 四分类混排推荐",states:[{id:"F-P01-01",name:"默认首页",desc:"四分类入口 + 混排精选",route:"home"}]},
+  {id:"P01",name:"首页",desc:"分类入口 + 纯美食物料推荐",states:[{id:"F-P01-01",name:"默认首页",desc:"四分类入口 + 混排精选",route:"home"}]},
   {id:"P02",name:"搜索页面",desc:"输入、历史与推荐词",states:[{id:"F-P02-01",name:"有历史记录",desc:"历史词和猜你想搜",route:"search",history:true},{id:"F-P02-02",name:"无历史记录",desc:"历史记录已清空",route:"search",history:false}]},
   {id:"P03",name:"搜索结果页",desc:"全业务混排，无分类筛选",states:[{id:"F-P03-01",name:"有搜索结果",desc:"全业务混排 · 瑞幸咖啡",route:"results",mode:"ready"},{id:"F-P03-02",name:"加载中",desc:"商品列表骨架屏",route:"results",mode:"loading"},{id:"F-P03-03",name:"无搜索结果",desc:"关键词无匹配",route:"results",mode:"empty"}]},
   {id:"P04",name:"分类频道页",desc:"单一分类 · 不可切换",states:[{id:"F-P04-01",name:"美食频道",desc:"bizLine=1 固定",route:"channel",channel:"food"},{id:"F-P04-02",name:"酒店频道",desc:"bizLine=3 固定",route:"channel",channel:"hotel"},{id:"F-P04-03",name:"娱乐频道",desc:"bizLine=2 固定",route:"channel",channel:"fun"},{id:"F-P04-04",name:"度假频道",desc:"bizLine=4 固定",route:"channel",channel:"vacation"}]}
@@ -290,7 +290,7 @@ const FIELD_DEFS={
     {id:"FD-P01-02",name:"搜索入口（轮播词）",display:"商品名上下轮播，2.5秒切换",desc:"顶部第一行。点击跳转搜索页（P02）。轮播词池来自美食类同城热销榜单，取商品名称后前端过滤出少于 8 个字的作为轮播词（原型用 .filter(p=>p.name.length<8) 模拟），避免 placeholder 里被截断。完整商品名过长时兜底策略产品另行确认。"},
     {id:"FD-P01-03",name:"四个分类入口",display:"美食 / 娱乐 / 酒店 / 度假",desc:"顶部第二行，四个卡片固定展示，不读接口。点击跳转对应分类频道页（P04），bizLine 固定不可切换：美食（bizLine=1 到餐）、娱乐（bizLine=2 到综）、酒店（bizLine=3）、度假（bizLine=4 门票和度假）。"},
     {id:"FD-P01-05",name:"订阅新店 Hero 横幅",display:"订阅新店 · 开业抢折扣",desc:"顶部第三行大 banner。自有小程序功能，非美团联盟接口数据。标题「订阅新店 开业抢折扣」+ 副标题 + 🔔立即订阅按钮，点击跳转小程序内订阅管理页（不在本原型范围）。"},
-    {id:"FD-P01-04",name:"精选信息流（四分类混排）",display:"同城热销 · 四分类穿插混排",desc:"顶部第四行。真实实现方案 B：前端发 4 次商品查询请求（bizLine=1/2/3/4 各一次，参数均为 platform=2 + listTopiId=3），拿到 4 份列表后穿插合并排序（避免同一分类堆在一起）。原型用 mergeAllCategories() 函数模拟，每个分类各取 3 条。"},
+    {id:"FD-P01-04",name:"精选信息流（纯美食物料）",display:"同城热销 · 美食到餐类",desc:"顶部第四行。前端发 1 次商品查询请求（platform=2 + listTopiId=3 + bizLine=1 到餐），直接返回美食同城热销榜单。原型用 PRODUCTS.food.list 模拟。"},
     // 商品卡字段详情（复用 productCard，6 个独立元素，和 P03/P04 一致）
     {id:"FD-P01-CARD-01",name:"商品主图",display:"Mock 图，真实取商品头图",desc:"取 couponPackDetail.headUrl，前端需去掉 URL 末尾 @ 及其后所有参数（如 @236_0_607_607a|267h_267w_2e_90Q）才能拿到原始图。"},
     {id:"FD-P01-CARD-02",name:"品牌名 + 商品名",display:"品牌深棕 | 商品名",desc:"品牌名取 brandInfo.brandName，高亮深棕色。商品名取 couponPackDetail.name。竖线分隔。"},
@@ -307,7 +307,7 @@ const FIELD_DEFS={
   ],
   P03:[
     {id:"FD-P03-01",name:"顶部搜索框（关键词）",display:"可直接编辑并重新搜索",desc:"顶部第一行。复用搜索页的输入框组件。用户在结果页顶部修改关键词后点击搜索，会带上新关键词（searchText）重新调用商品查询接口。"},
-    {id:"FD-P03-02",name:"分类筛选",display:"已移除",desc:"搜索结果页没有分类概念。搜出来是啥就是啥，全业务混排展示。真实实现方案 B：前端对 bizLine=1/2/3/4 各发一次商品查询请求（platform=2 + listTopiId=3 + searchText），合并后渲染。"},
+    {id:"FD-P03-02",name:"分类筛选",display:"已移除",desc:"搜索结果页没有分类概念。搜出来是啥就是啥，全业务混排展示。真实实现方案 B：前端发 1 次（bizLine=1 到餐）商品查询请求（platform=2 + listTopiId=3 + searchText），合并后渲染。"},
     {id:"FD-P03-03",name:"商品主图",display:"原型 Mock SVG 图，真实为商品头图",desc:"真实取商品头图地址字段。注意接口返回的 URL 末尾带 @ 符号及一串参数（如 @236_0_607_607a|267h_267w_2e_90Q），前端必须手动去掉 @ 及其后所有内容才能拿到原始图片地址。"},
     {id:"FD-P03-04",name:"品牌名 + 商品名",display:"品牌高亮（深棕色）| 商品名",desc:"品牌名取品牌信息。商品名取商品详情名称。品牌名单独高亮，商品名紧跟其后，用竖线分隔。"},
     {id:"FD-P03-05",name:"销量标签",display:"接口原始文案，例「已售100+」",desc:"销量标签。① 接口字段：couponPackDetail.saleVolume（String 类型，已格式化），美团返回「纯数字+加号」不带前缀，例 \"100+\" \"10000+\" \"100000+\"。② 前端加工：统一加前缀\"已售\"→\"已售100+\"，不要自己解析数字加\"万+\"，接口已格式化。③ 空值：saleVolume 为空/null/undefined 时整个标签不渲染（隐藏 span）。④ 业务含义：这是美团联盟渠道销量，不是美团全平台总销量。⑤ 样式：灰色细边框+浅灰文字（.sale-tag）8.5px，和商品主标签（橙色加粗）视觉隔离。"},
@@ -316,7 +316,7 @@ const FIELD_DEFS={
     {id:"FD-P03-08",name:"可得积分（原型 Mock）",display:"显示整数",desc:"原型按实付价 × 12 四舍五入模拟。真实积分由自有积分系统计算，美团联盟接口不返回积分字段。"},
     {id:"FD-P03-09",name:"无搜索结果空态卡片",display:"「没有找到相关优惠」+ 换个词搜搜按钮",desc:"仅在无搜索结果态显示。点击「换个词搜搜」跳转搜索页。空态卡片下方直接接「猜你喜欢」模块，把用户接住。"},
     // 猜你喜欢模块（底部接住）
-    {id:"FD-P03-10",name:"猜你喜欢模块（底部接住）",display:"全业务同城热销 TOP6 · 完整商品卡",desc:"有搜索结果和无搜索结果两种页面状态都显示（加载骨架屏状态不显示）。商品卡和主列表完全一致，复用同一个 productCard 组件渲染（主图 + 品牌 + 商品名 + 销量标签 + 单一商品标签 + 实付价 + 划线原价 + 积分）。取四分类各 2 条混排。真实实现方案 B：前端发 4 次商品查询请求合并（同首页精选和搜索结果的请求策略）。模块右侧带📍重新定位按钮。"}
+    {id:"FD-P03-10",name:"猜你喜欢模块（底部接住）",display:"全业务同城热销 TOP6 · 完整商品卡",desc:"有搜索结果和无搜索结果两种页面状态都显示（加载骨架屏状态不显示）。商品卡和主列表完全一致，复用同一个 productCard 组件渲染（主图 + 品牌 + 商品名 + 销量标签 + 单一商品标签 + 实付价 + 划线原价 + 积分）。取四分类各 2 条混排。真实实现方案 B：前端发 1 次商品查询请求合并（同首页精选和搜索结果的请求策略）。模块右侧带📍重新定位按钮。"}
   ],
   P04:[
     {id:"FD-P04-01",name:"频道头部",display:"频道 emoji + 名称 + bizLine 提示",desc:"顶部固定展示对应的分类名称和 emoji（如美食频道显示 🍜 美食频道）。bizLine 代码固定不可切换（美食=1到餐、娱乐=2到综、酒店=3、度假=4门票和度假）。"},
@@ -338,7 +338,7 @@ const NOTES={
     "【搜索框】点击跳转搜索页。轮播词池取美食类同城热销的商品名，前端过滤出少于 8 个字的作为轮播词（避免 placeholder 被截断）",
     "【四分类入口】固定展示，点击跳转对应分类频道页（P04），bizLine 固定不可切换",
     "【Hero 订阅横幅】自有小程序功能，带🔔立即订阅按钮跳转小程序内订阅管理页（非美团接口）",
-    "【精选信息流】四分类混排：前端发 4 次商品查询请求（bizLine=1/2/3/4 各一次），穿插合并后渲染",
+    "【精选信息流】纯美食物料：前端发 1 次商品查询请求（bizLine=1/2/3/4 各一次），直接取列表后渲染",
     "【订阅功能】完整链路：前端调 wx.requestSubscribeMessage 拿授权（模板ID：fldGa8wA5YFFm458GE0tihnwYEgK-VlJqFliZV_AMM0）→ 后端收到美团联盟新店开业事件后调微信订阅消息推送接口，传模板数据（权益项目={{thing4.DATA}} 新店开业抢X折、温馨提示={{thing1.DATA}} 快来看看吧）。原型仅展示 UI 和点击交互"
   ]},
   P02:{status:"待评审",sub:"搜索页自上而下：输入 → 历史 → 猜你想搜",rows:[
@@ -348,12 +348,12 @@ const NOTES={
     "【键盘】原型不模拟系统键盘和语音输入"
   ]},
   P03:{status:"待评审",sub:"搜索结果页自上而下：搜索框 → 商品列表 → 猜你喜欢",rows:[
-    "【请求策略】方案 B：前端对 bizLine=1/2/3/4 各发一次商品查询请求，4 份结果合并后按美团默认排序渲染",
+    "【请求策略】方案 B：前端发 1 次（bizLine=1 到餐）商品查询请求，4 份结果合并后按美团默认排序渲染",
     "【分类筛选】⚠️ 已移除，搜出来是啥就是啥，不按 bizLine 过滤",
     "【标签】销量标签和单一商品标签（6级优先级取一个）是两个独立信息位",
     "【价格佣金】实付价读 sellPrice，划线原价读 originalPrice，佣金读 commissionInfo.commission 或 commissionPercent（比例÷100），四个业务返回字段结构完全一致",
     "【积分】自有业务，美团接口不返回，前端拿到佣金后由自有积分系统计算",
-    "【猜你喜欢】有结果页和无结果页底部都显示（加载骨架屏状态不显示）。同样 4 分类混排，取各分类前 2 条简化渲染"
+    "【猜你喜欢】有结果页和无结果页底部都显示（加载骨架屏状态不显示）。同样取美食同城热销前 6 条简化渲染"
   ]},
   P04:{status:"新页面",sub:"分类频道页自上而下：频道头 → 搜索 → 商品列表 → 猜你喜欢",rows:[
     "【入口】从首页四分类入口进入，路由带 channel=food/fun/hotel/vacation，固定不可切换",
@@ -371,7 +371,7 @@ function topbar({value="",placeholder="搜索到店优惠",mode="search"}={}){re
 // 首页搜索框内轮播词池：来自「美食·同城热销」couponPackDetail.name，前端过滤少于 8 字
 // 兜底：过滤后为空时返回 null，homeView 会回退到静态 placeholder 文案
 const FOOD_TODAY_NAMES=(()=>{const list=PRODUCTS.food.list.filter(p=>p.name.length<8).map(p=>p.name);return list.length>0?list:null;})();
-function homeView(){return `<div class="mobile-page"><div class="page-scroll"><div class="home-head"><div class="home-top"><div class="biz-title" data-field-id="FD-P01-01">本地生活</div><button class="search-entry" data-action="open-search" data-field-id="FD-P01-02"><span class="search-icon"></span><span class="search-placeholder-wrap">${FOOD_TODAY_NAMES?`<span class="search-placeholder-list" id="homePlaceholderList">${FOOD_TODAY_NAMES.map((n,i)=>`<span class="search-placeholder-item ${i===0?'on':'off'}">${n}</span>`).join("")}</span>`:`<span class="search-static-ph">搜索到店优惠</span>`}</span><span class="search-cta">搜优惠</span></button></div></div><div class="category-row" data-field-id="FD-P01-03">${Object.entries(CATEGORIES).map(([key,c])=>`<button class="category-card" data-category="${key}" style="--cat-bg:${c.bg}"><span class="category-emoji">${c.emoji}</span><b>${c.name}</b><span>${c.api}</span></button>`).join("")}</div><div class="hero" data-field-id="FD-P01-05"><div class="hero-kicker">SUBSCRIBE · NEW OPENING</div><h2>订阅新店<br>开业抢折扣</h2><p>关注品牌新店开业，上线即推送</p><span class="subscribe-cta">立即订阅</span></div><div class="section-head"><h3>同城热销</h3><button class="reloc-btn" data-action="relocate" title="重新定位">📍 重新定位</button></div><div class="product-list" data-field-id="FD-P01-04">${mergeAllCategories(3).map(productCard).join("")}</div></div></div>`}
+function homeView(){return `<div class="mobile-page"><div class="page-scroll"><div class="home-head"><div class="home-top"><div class="biz-title" data-field-id="FD-P01-01">本地生活</div><button class="search-entry" data-action="open-search" data-field-id="FD-P01-02"><span class="search-icon"></span><span class="search-placeholder-wrap">${FOOD_TODAY_NAMES?`<span class="search-placeholder-list" id="homePlaceholderList">${FOOD_TODAY_NAMES.map((n,i)=>`<span class="search-placeholder-item ${i===0?'on':'off'}">${n}</span>`).join("")}</span>`:`<span class="search-static-ph">搜索到店优惠</span>`}</span><span class="search-cta">搜优惠</span></button></div></div><div class="category-row" data-field-id="FD-P01-03">${Object.entries(CATEGORIES).map(([key,c])=>`<button class="category-card" data-category="${key}" style="--cat-bg:${c.bg}"><span class="category-emoji">${c.emoji}</span><b>${c.name}</b><span>${c.api}</span></button>`).join("")}</div><div class="hero" data-field-id="FD-P01-05"><div class="hero-kicker">SUBSCRIBE · NEW OPENING</div><h2>订阅新店<br>开业抢折扣</h2><p>关注品牌新店开业，上线即推送</p><span class="subscribe-cta">立即订阅</span></div><div class="section-head"><h3>同城热销</h3><button class="reloc-btn" data-action="relocate" title="重新定位">📍 重新定位</button></div><div class="product-list" data-field-id="FD-P01-04">${PRODUCTS.food.list.map(productCard).join("")}</div></div></div>`}
 // 猜你想搜词池：按当前分类取「同城热销」couponPackDetail.name
 function getSuggestWords(cat){return (PRODUCTS[cat]&&PRODUCTS[cat].list?PRODUCTS[cat].list:P[cat]).map(p=>p.name)}
 function searchView(){const has=state.history.length>0;const sc=state.suggestCategory||"food";const words=getSuggestWords(sc);const c=CATEGORIES[sc];return `<div class="mobile-page search-page">${topbar({value:state.keyword,mode:"search"})}<div class="page-scroll search-content"><section class="search-section"><div class="search-section-head"><h2>历史记录</h2>${has?`<button class="clear-btn" data-action="clear-history">清空</button>`:""}</div>${has?`<div class="history-chips" data-field-id="FD-P02-03">${state.history.map(w=>`<button class="history-chip" data-word="${w}">${w}</button>`).join("")}</div>`:`<div class="history-empty" data-field-id="FD-P02-03">暂无搜索记录，试试下方推荐词</div>`}</section><section class="search-section"><div class="suggest-head"><span class="current-cat">${c.name}</span><h2 style="font-size:18px;margin:0">猜你想搜</h2><button class="change-btn" data-action="change-category" style="margin-left:auto">↻ 换一批（${c.name}→下一个）</button></div><div class="suggest-grid" data-field-id="FD-P02-04">${words.map((w,i)=>`<button class="suggest-word" data-word="${w}">${w}${i===0?'<i class="hot">热</i>':''}</button>`).join("")}</div></section><div class="search-tip">搜索结果只会展示美食、酒店、娱乐、度假四类到店优惠 · <button class="reloc-btn" data-action="relocate" style="font-size:11px;padding:2px 6px">📍 重新定位</button></div></div></div>`}
