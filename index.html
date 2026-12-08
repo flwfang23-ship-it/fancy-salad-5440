@@ -54,14 +54,14 @@ body{margin:0;padding:0;font-family:"PingFang SC","Microsoft YaHei",-apple-syste
 .导航大组头 .计数{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;flex-shrink:0;}
 .导航大组.色调-完成 .导航大组头{background:#f3faf7;color:#166534;border-bottom-color:#dff1e8;}
 .导航大组.色调-完成 .状态点{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.16);}
-.导航大组.色调-完成 .计数{background:#dcfce7;color:#15803d;}
+.导航大组.色调-完成 .导航大组头 .计数{background:#dcfce7;color:#15803d;}
 .导航大组.色调-未完成 .导航大组头{background:#fff8f0;color:#9a3412;border-bottom-color:#fae5cd;}
 .导航大组.色调-未完成 .状态点{background:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.16);}
-.导航大组.色调-未完成 .计数{background:#ffedd5;color:#c2410c;}
+.导航大组.色调-未完成 .导航大组头 .计数{background:#ffedd5;color:#c2410c;}
 .导航大组.色调-基础 .导航大组头{background:#f0f7fb;color:#0f5674;border-bottom-color:#dcebf3;}
-.导航大组.色调-基础 .计数{background:#dff0f8;color:#0f6b8f;}
+.导航大组.色调-基础 .导航大组头 .计数{background:#dff0f8;color:#0f6b8f;}
 .导航大组.色调-迭代 .导航大组头{background:#fff8f0;color:#9a3412;border-bottom-color:#fae5cd;}
-.导航大组.色调-迭代 .计数{background:#ffedd5;color:#c2410c;}
+.导航大组.色调-迭代 .导航大组头 .计数{background:#ffedd5;color:#c2410c;}
 .导航大组.折叠 .箭头{transform:rotate(-90deg);}
 .导航大组.折叠 .导航大组体{display:none;}
 .导航大组体{padding:5px 0;}
@@ -73,7 +73,6 @@ body{margin:0;padding:0;font-family:"PingFang SC","Microsoft YaHei",-apple-syste
 .导航组头 .箭头{font-size:9px;color:#94a3b8;transition:transform .18s;flex-shrink:0;}
 .导航组头 .图标{font-size:13.5px;flex-shrink:0;}
 .导航组头 .标签{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.导航组头 .计数{font-size:10.5px;color:#94a3b8;background:#f1f5f9;padding:0 6px;border-radius:999px;line-height:1.6;flex-shrink:0;}
 .导航组.折叠 .箭头{transform:rotate(-90deg);}
 .导航组.折叠 .导航子项{display:none;}
 
@@ -558,7 +557,6 @@ function 渲染文件夹体(子项, 基础路径, 面包屑前缀, ID前缀, 折
       html += '<span class="箭头">▼</span>';
       html += '<span class="图标">' + (项.图标 || '📁') + '</span>';
       html += '<span class="标签" title="' + 项.显示 + '">' + 项.显示 + '</span>';
-      html += '<span class="计数">' + 文件夹内文件数(项) + '</span>';
       html += '</div>';
       html += 渲染文件夹体(项.文件 || [], 子基础路径, 子面包屑前缀, 夹ID, 折叠文件夹);
       html += '</div>';
@@ -611,7 +609,6 @@ function 渲染简单项列表(列表, 基础路径, 面包屑前缀, ID前缀, 
       html += '<span class="箭头">▼</span>';
       html += '<span class="图标">' + (f.图标 || '📁') + '</span>';
       html += '<span class="标签" title="' + f.显示 + '">' + f.显示 + '</span>';
-      html += '<span class="计数">' + 文件夹内文件数(f) + '</span>';
       html += '</div>';
       html += 渲染文件夹体(f.文件 || [], 子基础路径, 子面包屑前缀, 夹ID, 是否折叠);
       html += '</div>';
@@ -765,7 +762,6 @@ function 构建导航() {
         html += '<span class="箭头">▼</span>';
         html += '<span class="图标">' + 批.图标 + '</span>';
         html += '<span class="标签">' + 批.名称 + '</span>';
-        html += '<span class="计数">' + 批.文件.length + '</span>';
         html += '</div><div class="导航子项">';
         for (var j = 0; j < 批.文件.length; j++) {
           var f = 批.文件[j];
