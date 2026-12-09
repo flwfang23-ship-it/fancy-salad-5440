@@ -2450,7 +2450,7 @@
     word-break: break-all;
   }
 
-  /* 券卡选择 */
+  /* 券卡坑位直达 */
   .select-tile {
     padding: 11px 10px;
     text-align: center;
@@ -2458,26 +2458,17 @@
     background-color: #FFFFFF;
     border: 1.5px solid var(--pg-border-strong);
     position: relative;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
   }
 
-  .select-tile.selected {
+  .select-tile:hover {
     background-color: var(--accent-soft);
     border-color: var(--accent);
   }
 
-  .select-check {
-    position: absolute;
-    top: 7px;
-    right: 7px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background-color: var(--accent);
-    color: #FFFFFF;
-    font-size: 10px;
-    font-weight: 800;
-    display: grid;
-    place-items: center;
+  .select-tile:active {
+    transform: scale(0.98);
   }
 
   .toast-pill {
@@ -2506,6 +2497,158 @@
     pointer-events: none;
     z-index: 80;
   }
+
+  /* 极简空白过渡帧 & 首单回流同步弹窗 */
+  .blank-return-stage {
+    min-height: 100%;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 28px;
+    text-align: center;
+  }
+
+  .blank-return-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+
+  .blank-return-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px dashed var(--pg-border-strong);
+    color: var(--ink-2);
+    display: grid;
+    place-items: center;
+    margin: 14px auto 12px;
+  }
+
+  .digest-arrived-bar {
+    margin-bottom: 10px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    background-color: var(--sage-soft);
+    border: 1px solid rgba(91, 138, 104, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--sage-dark);
+  }
+
+  /* 底部一级三 Tab 导航栏（神券 — 首页 — 我的） */
+  .app-tabbar {
+    height: 56px;
+    background-color: #FFFFFF;
+    border-top: 1px solid var(--pg-border-strong);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    padding: 0 8px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .app-tab-btn {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--ink-3);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .app-tab-btn .tab-ic {
+    width: 28px;
+    height: 24px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .app-tab-btn.is-center .tab-ic {
+    width: 36px;
+    background-color: var(--pg-soft);
+    color: var(--ink-2);
+  }
+
+  .app-tab-btn.active {
+    color: var(--accent-dark);
+    font-weight: 800;
+  }
+
+  .app-tab-btn.active .tab-ic {
+    color: var(--accent-dark);
+  }
+
+  .app-tab-btn.is-center.active .tab-ic {
+    background-color: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+
+  /* 神券 Tab 大牌团券行 & 我的 Tab 列表行 */
+  .deal-item-card {
+    width: 100%;
+    padding: 10px;
+    border-radius: 14px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--pg-border);
+    box-shadow: var(--pg-shadow);
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .deal-item-card:hover {
+    border-color: var(--accent);
+  }
+
+  .deal-item-card:active {
+    transform: scale(0.99);
+  }
+
+  .mine-cell-list {
+    background-color: #FFFFFF;
+    border: 1px solid var(--pg-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--pg-shadow);
+    padding: 2px 13px;
+  }
+
+  .mine-cell-row {
+    width: 100%;
+    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mine-cell-row + .mine-cell-row {
+    border-top: 1px solid var(--pg-border);
+  }
 }
 </style>
 </head>
@@ -2517,11 +2660,11 @@
     <div class="rail-h">
       <div class="k">C-END PROTOTYPE</div>
       <div class="t">发现美食 · 省钱图鉴</div>
-      <div class="s">低单量兜底版 · 预估省钱口径全链路</div>
+      <div class="s">低单量兜底版 · 三Tab与预估省钱全链路</div>
       <div class="rail-meta">
         <span>方案 V1.0</span>
-        <span>HTML R7</span>
-        <span>2026-12-07</span>
+        <span>HTML R12</span>
+        <span>2026-12-08</span>
       </div>
       <div class="mode-switch" role="tablist" aria-label="目录模式">
         <button type="button" class="ms" role="tab" data-mode="flow">流程</button>
@@ -2637,6 +2780,15 @@
     { id: "mthot", name: "美团 甄选好店立减",   platform: "美团",   officialText: "最高 ¥10", commonSave: 3, sticker: "coffee" }
   ];
 
+  const BRAND_DEALS = [
+    { id: "bd1", brand: "瑞幸咖啡",   title: "生椰拿铁大杯兑换券",     cat: "drink", sellPrice: 9.9,  origPrice: 29, sold: "10000+", sticker: "coffee", platform: "美团" },
+    { id: "bd2", brand: "华莱士",     title: "双人全鸡汉堡小食套餐券", cat: "meal",  sellPrice: 22.9, origPrice: 45, sold: "5000+",  sticker: "burger", platform: "美团" },
+    { id: "bd3", brand: "茶百道",     title: "双杯招牌奶茶随心兑",     cat: "drink", sellPrice: 19.9, origPrice: 36, sold: "10000+", sticker: "tea",    platform: "美团" },
+    { id: "bd4", brand: "和府捞面",   title: "草本猪软骨汤面单人餐券", cat: "meal",  sellPrice: 21.9, origPrice: 35, sold: "3000+",  sticker: "noodle", platform: "美团" },
+    { id: "bd5", brand: "超能鹿战队", title: "炙烤鸡胸能量轻食碗兑换券", cat: "meal", sellPrice: 18.9, origPrice: 32, sold: "1000+",  sticker: "salad",  platform: "美团" },
+    { id: "bd6", brand: "霸王茶姬",   title: "伯牙绝弦大杯特惠饮品券", cat: "drink", sellPrice: 14.9, origPrice: 20, sold: "10000+", sticker: "dessert",platform: "美团" }
+  ];
+
   const PRESETS = [
     { name: "隆江猪脚饭",   shop: "卤得香隆江猪脚饭(禅城店)", meal: "午餐",   category: "主食", source: "饿了么", paidAmount: 15.8, sticker: "rice" },
     { name: "霸霸三拼奶茶", shop: "",                        meal: "下午茶", category: "茶饮", source: "美团",   paidAmount: 14.2, sticker: "tea" },
@@ -2741,8 +2893,16 @@
       g: "一级页面",
       items: [
         {
-          n: "省钱图鉴首页", k: "home", tag: "P1",
-          desc: "近30天预估已省 Hero、小报/小票/相册三入口、本月账本与吃喝日历",
+          n: "外卖神券（左Tab）", k: "deals", tag: "T1",
+          desc: "消费前领券导购：美团/饿了么天天红包平铺直跳 + 美团大牌爆品团券",
+          frames: [
+            { key: "deals-home", name: "神券与大牌团券", kind: "deals", chg: "new" }
+          ],
+          sheets: []
+        },
+        {
+          n: "省钱图鉴（首页）", k: "home", tag: "P1",
+          desc: "中间 C 位默认首页：近30天 Hero、小报/小票/相册、历史复购、本月账本与日历",
           frames: [
             { key: "home-0",         name: "0单新客",  kind: "home", tier: 0, chg: "modified" },
             { key: "home-has-order", name: "有单用户", kind: "home", tier: 2, chg: "modified" }
@@ -2770,6 +2930,14 @@
             { key: "sheet-copy-kw",        name: "搜索词已复制",   chg: "modified" },
             { key: "sheet-wx-jump",        name: "微信跳转确认弹窗", chg: "modified" }
           ]
+        },
+        {
+          n: "我的（右Tab）", k: "mine", tag: "T3",
+          desc: "个人中心：累计省钱名片、账本/相册/小票快捷入口、口径与常见说明、转发与客服",
+          frames: [
+            { key: "mine-home", name: "个人省钱中心", kind: "mine", chg: "new" }
+          ],
+          sheets: []
         }
       ]
     },
@@ -2806,9 +2974,10 @@
       items: [
         {
           n: "外部下单", k: "external", tag: "·",
-          desc: "美团 / 饿了么外部小程序下单占位与回流说明",
+          desc: "美团 / 饿了么外部小程序下单占位与用户回流说明",
           frames: [
-            { key: "ext-order", name: "外部平台下单占位", kind: "external", chg: "new" }
+            { key: "ext-order",  name: "外部平台下单占位",          kind: "external",     chg: "new" },
+            { key: "ext-return", name: "用户回到小程序（空白过渡）", kind: "blank-return", chg: "new" }
           ],
           sheets: []
         }
@@ -2851,15 +3020,19 @@
       g: "主流程 · 核心闭环",
       items: [
         {
-          id: "F01", n: "新客首单转化", sub: "0单领券直跳下单", start: "0单首页 → 口径说明 → 神券中心 → 微信跳转确认 → 外部下单 → 首单入账",
+          id: "F01", n: "新客首单转化", sub: "0单领券 → 回流直弹小报", start: "0单首页 → 神券中心 → 微信跳转 → 外部下单 → 空白回流帧 → 1单首页 → 吃喝小报(自动弹窗)",
           lanes: [
-            { g: "新客冷启动主线", steps: [
-              { t: "01 0单新客首页",       s: "展示「首单预计可省 约 ¥3–8」与去领外卖神券", k: "home-0", tier: 0 },
-              { t: "02 预计已省怎么算",     s: "明确仅点击领券不计金额，按实付 3/5/8 分档",   k: "home-0", tier: 0, autoSheet: "sheet-rule" },
-              { t: "03 神券中心",           s: "选券点「去美团/饿了么领券」，不虚标已领",     k: "home-0", tier: 0, autoSheet: "sheet-coupons" },
-              { t: "04 微信原生跳转确认",   s: "跳过口令复制，直接弹出微信原生居中确认弹窗",  k: "home-0", tier: 0, autoSheet: "sheet-wx-jump" },
-              { t: "05 外部平台下单",       s: "外部小程序占位：下单后联盟归因回传入账",      k: "ext-order", ext: true },
-              { t: "06 首单入账 · 有单首页", s: "近30天已消费与预估已省实时重算，点亮日历",   k: "home-has-order", tier: 2 }
+            { g: "领券跳出（0单冷启动）", steps: [
+              { t: "01 0单新客首页",         s: "展示「首单预计可省 约 ¥3–8」与去领外卖神券",   k: "home-0", tier: 0 },
+              { t: "02 预计已省怎么算",       s: "明确仅点击领券不计金额，按实付 3/5/8 分档",     k: "home-0", tier: 0, autoSheet: "sheet-rule" },
+              { t: "03 神券中心",             s: "点 6 个神券坑位任一直接触发跳转，无底部按钮",   k: "home-0", tier: 0, autoSheet: "sheet-coupons" },
+              { t: "04 微信原生跳转确认",     s: "跳过口令复制，直接弹出微信原生居中确认弹窗",    k: "home-0", tier: 0, autoSheet: "sheet-wx-jump" },
+              { t: "05 外部平台下单",         s: "外部小程序占位：完成下单准备切回本小程序",      k: "ext-order", ext: true }
+            ]},
+            { g: "回流入库与小报弹窗（0→1 闭环）", steps: [
+              { t: "06 用户回到小程序",       s: "极简空白过渡帧：提示外部下单后切回本小程序",     k: "ext-return", ext: true },
+              { t: "07 首单入账 · 1单首页",   s: "首单实时入库，Hero 重算并点亮今日吃喝日历",     k: "home-has-order", tier: 1 },
+              { t: "08 吃喝小报 · 自动弹窗",  s: "回流自动弹 1 单小报：顶部提示入账，底部单按钮「去分享」", k: "home-has-order", tier: 1, autoSheet: "sheet-digest-low", digestTrigger: "auto" }
             ]}
           ]
         },
@@ -2927,12 +3100,48 @@
               { t: "05 本月账本 · 0单空态", s: "本月暂无订单时引导去领外卖神券",              k: "ledger-empty", tier: 0 }
             ]}
           ]
+        },
+        {
+          id: "F07", n: "底部三Tab架构", sub: "神券 — 首页 — 我的", start: "首页·省钱图鉴(默认C位) → 左Tab·神券(红包+大牌券) → 右Tab·我的(累计资产与答疑)",
+          lanes: [
+            { g: "一级底部 Tab 切换", steps: [
+              { t: "01 首页 · 省钱图鉴（C位）", s: "默认首屏落点，承载消费后记账、小报与快捷复购", k: "home-has-order", tier: 2 },
+              { t: "02 左Tab · 神券",          s: "平铺天天外卖红包与美团大牌爆品团券，一点即跳", k: "deals-home", tier: 2 },
+              { t: "03 右Tab · 我的",          s: "累计省钱名片、记录总入口、口径常见答疑与客服", k: "mine-home", tier: 2 }
+            ]}
+          ]
         }
       ]
     }
   ];
 
   const CHANGELOG = {
+    "deals-home": {
+      sections: [
+        { h: "Tab 定位（左 Tab · 神券）", rows: ["管「花钱前」：面向 95% 的 0 单/1 单用户外露领券供给，降低抽屉点击门槛", "无复杂嵌套交互：点任意红包或大牌商品券均直接唤起微信原生跳转确认"] },
+        { h: "接口对齐", rows: ["天天外卖红包：运营配置活动 ID 取链跳转美团 / 饿了么", "大牌爆品团券：100% 对齐美团 query_coupon 接口（头图、品牌、原价、售价、销量）"] }
+      ],
+      items: [
+        { t: "new", x: "新增底部左 Tab「神券」，平铺 4 大核心外卖红包与可按品类轻筛的大牌爆品团券列表" }
+      ],
+      fields: [
+        { id: "FD-DL-01", name: "天天领外卖红包", desc: "2×2 双列直达红包卡，点击直接弹出对应平台微信跳转确认" },
+        { id: "FD-DL-02", name: "大牌超值团券", desc: "展示原价与售价真实价差（券省 ¥X），支持精选/茶饮/主食轻量切换" }
+      ]
+    },
+    "mine-home": {
+      sections: [
+        { h: "Tab 定位（右 Tab · 我的）", rows: ["管「个人资产与服务兜底」：收拢累计总账、记录快捷入口、规则常见答疑与分享客服", "全页零新增抽屉，点击各入口直接复用既有账本、相册、小票、规则与分享组件"] }
+      ],
+      items: [
+        { t: "new", x: "新增底部右 Tab「我的」，动态汇总累计记录笔数、累计实付与累计预估已省（随单量样本实时重算）" },
+        { t: "new", x: "内嵌极简静态常见答疑（入账时效与退款扣减规则），减少用户疑惑与客服压力" }
+      ],
+      fields: [
+        { id: "FD-MN-01", name: "个人省钱名片", desc: "累计记录笔数 / 累计实付 / 累计预估已省，与首页近 30 天口径互补" },
+        { id: "FD-MN-02", name: "口径与常见说明", desc: "直达「预计已省怎么算？」抽屉 + 2 条静态高频 FAQ" }
+      ]
+    },
     "home-0": {
       sections: [
         { h: "页面入口", rel: "且", rows: ["近 30 天有效归因订单数 = 0"] },
@@ -2982,21 +3191,20 @@
     },
     "sheet-coupons": {
       sections: [
-        { h: "页面入口", rel: "或", rows: ["点击 0 单 Hero 主按钮「去领外卖神券」", "点击小报 / 小票 / 日历空态中的领券引导"] },
-        { h: "口径纪律", warn: true, rows: ["无外部平台真实领取回执时，禁止展示「已领」", "点击只记录跳转倾向，不增加预估已省金额"] }
+        { h: "页面入口", rel: "或", rows: ["点击 0 单 Hero 主按钮「去领外卖神券」", "点击小报 / 小票 / 日历中的领券下单引导"] },
+        { h: "直达交互与口径", warn: true, rows: ["用户点击 6 个坑位任意一个直接进入微信跳转确认，底部不留任何操作按钮", "无外部平台真实领取回执时，禁止展示「已领」；点击不增加预估已省金额"] }
       ],
       items: [
-        { t: "mod", x: "券卡展示官方面额（如最高 ¥18）与「常见订单预计省约 ¥X」" },
-        { t: "mod", x: "已点击状态文案从「已领 · 自动算省钱」改为「已去领取 · 再去看看」" },
-        { t: "new", x: "底部新增「转发神券给好友 ›」，弹出 5:4 外卖神券推广卡片与可复制转发文案" }
+        { t: "del", x: "移除底部主按钮与「转发神券给好友 / 预计已省怎么算」共 3 个冗余按钮，取消先选中再确认的二次点击" },
+        { t: "mod", x: "点击 6 个券卡坑位任一直接触发对应平台微信跳转确认；已点坑位显示「已去领取 · 再去看看 ›」" }
       ],
       fields: [
-        { id: "FD-SC-01", name: "券卡状态文案", desc: "未点击：去美团/饿了么领券；已点击：已去领取 · 再去看看" }
+        { id: "FD-SC-01", name: "6宫格直达券卡", desc: "未点击：去美团/饿了么领券 ›；已点击：已去领取 · 再去看看 ›" }
       ]
     },
     "sheet-rule": {
       sections: [
-        { h: "页面入口", rel: "或", rows: ["点击 Hero「近30天预估已省」旁的 [?] 按钮", "点击神券中心底部「预计怎么算？去看看」"] }
+        { h: "页面入口", rows: ["点击 Hero「预估已省」旁的 [?] 按钮"] }
       ],
       items: [
         { t: "mod", x: "标题统一为「预计已省怎么算？」，首句声明非平台真实优惠" },
@@ -3027,41 +3235,41 @@
     },
     "sheet-digest-low": {
       sections: [
-        { h: "页面入口", rel: "且", rows: ["点击首页「吃喝小报」", "近 30 天有效订单为 1–2 笔"] }
+        { h: "触发方式（双场景）", rel: "或", rows: ["回流自动弹窗：外部下单切回本小程序且近 30 天有效订单 1–2 笔，直接弹出", "手动点击打开：用户在首页主动点击「吃喝小报」入口"] },
+        { h: "底部按钮规则", warn: true, rows: ["自动弹窗：顶部展示绿色「✓ 已记录新订单…」提示条，底部仅保留单主按钮「去分享」", "手动打开：底部展示「去分享 + 领券下单」双按钮，可在右侧面板切换左右主次"] }
       ],
       items: [
-        { t: "mod", x: "单餐点评与角标全部统一为「预估省 ¥X」" },
-        { t: "del", x: "去掉「0次 AI 消耗」服务端技术表述，改为「近30天 · 基于 N 笔有效订单」" },
-        { t: "mod", x: "保留 Canvas 高光刮刮卡与 n/3 解锁进度条" }
+        { t: "new", x: "承接新客首单及任意新单回流直弹，合入库反馈与趣味奖励为一体，砍掉独立订单检测弹窗" },
+        { t: "new", x: "开放 1–2 单轻享版分享链路，支持自动单按钮「去分享」与手动双按钮「去分享 + 领券下单」" },
+        { t: "mod", x: "单餐点评与角标全部统一为「预估省 ¥X」，保留 Canvas 高光刮刮卡与 n/3 解锁进度条" }
       ]
     },
     "sheet-digest-mid": {
       sections: [
-        { h: "页面入口", rel: "且", rows: ["点击首页「吃喝小报」", "近 30 天有效订单为 3–5 笔"] }
+        { h: "触发方式（双场景）", rel: "或", rows: ["回流自动弹窗（3–5 笔）：顶部提示新单入账，底部单按钮「去分享」", "手动点击打开（3–5 笔）：底部「去分享 + 领券下单」双按钮（右侧面板可切主次）"] }
       ],
       items: [
-        { t: "del", x: "按 C-003 删除小报底部「去本月账本看看」，仅保留「生成分享卡片」" },
+        { t: "mod", x: "底部操作对齐自动弹窗（单去分享）与手动打开（去分享 + 领券下单）统一规范" },
         { t: "mod", x: "依据列表内单笔优惠金额统一改写为「预估省 ¥X」" }
       ]
     },
     "sheet-digest-full": {
       sections: [
-        { h: "页面入口", rel: "且", rows: ["点击首页「吃喝小报」", "近 30 天有效订单 ≥ 6 笔"] }
+        { h: "触发方式（双场景）", rel: "或", rows: ["回流自动弹窗（≥6 笔）：顶部提示新单入账，底部单按钮「去分享」", "手动点击打开（≥6 笔）：底部「去分享 + 领券下单」双按钮（右侧面板可切主次）"] }
       ],
       items: [
         { t: "mod", x: "完整展示 5 模块（人格卡 + 结构盘 + 近30天干饭时段分布 + 工作日/周末花销 + 药水瓶与刮刮卡）" },
-        { t: "mod", x: "去掉要求连续7天下单的折线，改为按近30天餐次聚合的「干饭时段分布」，支持点击查看依据订单" },
-        { t: "mod", x: "依据列表金额统一使用「预估省 ¥X」，底部仅保留「生成分享卡片」" }
+        { t: "mod", x: "底部操作对齐自动弹窗（单去分享）与手动打开（去分享 + 领券下单）统一规范" }
       ]
     },
     "sheet-share-digest": {
       sections: [
-        { h: "页面入口", rows: ["3 单及以上小报底部点击「生成分享卡片」"] },
+        { h: "页面入口", rows: ["有单吃喝小报（1+ 单）底部点击「去分享」"] },
         { h: "卡片规格与路径", rows: ["微信 5:4 分享卡片（500×400px）", "落地路径：pages/food-guide/index?open=digest&from=share_digest"] }
       ],
       items: [
-        { t: "new", x: "默认展示「微信转发卡片」，支持切换「保存相册海报」；手机壳内去技术参数，仅留卡片与一键复制文案" },
-        { t: "mod", x: "转发文案精简为「近30天干饭人格「稳健干饭打工人」，外卖预估省 ¥XX，测测你的！」，2行内完整显示" }
+        { t: "new", x: "补齐 1–2 单轻享版单餐省钱分享卡片与海报（不出现未解锁的干饭人格），3+ 单自动展示干饭人格态" },
+        { t: "mod", x: "支持切换「微信转发卡片 / 保存相册海报」，转发文案控制在 2 行内完整显示" }
       ]
     },
     "sheet-receipt-empty": {
@@ -3197,7 +3405,18 @@
         { h: "页面入口", rows: ["跳转美团 / 饿了么小程序后在外部平台完成下单"] }
       ],
       items: [
-        { t: "new", x: "外部页面占位帧：说明仅有效归因订单付款/完成后入账，点击回流首页" }
+        { t: "mod", x: "外部页面占位帧：点击下一步进入「用户回到小程序」空白过渡帧，补全回流断点" }
+      ]
+    },
+    "ext-return": {
+      sections: [
+        { h: "过渡说明", rows: ["美团 / 饿了么小程序下单完成后不会自动跳回，需用户手动切回本小程序", "切回后订单实时入账，直接自动弹出「吃喝小报」（顶部提示新单入账，底部单按钮去分享）"] }
+      ],
+      items: [
+        { t: "new", x: "新增极简白底空白过渡帧，明确提示用户切回小程序后直接自动弹出吃喝小报" }
+      ],
+      fields: [
+        { id: "FD-ER-01", name: "切回触发动作", desc: "点击「模拟切回本小程序 ›」落地 1 单首页并直接自动弹出「吃喝小报」" }
       ]
     }
   };
@@ -3231,7 +3450,11 @@
     copiedKw: "饿了么 10–18元红包",
     shareScene: "coupons",
     digestShareTab: "wxcard",
-    exception: "normal"     // normal | refund_deduct | partial_refund | jump_fail | api_cache
+    digestTrigger: "manual",   // "manual" (双按钮) | "auto" (回流自动弹窗：单按钮去分享+入账条)
+    digestCtaPrimary: "order", // "order" (左分享·右领券为主) | "share" (左领券·右分享为主)
+    dealCat: "all",            // "all" | "drink" | "meal"
+    lastTabRoute: "home-has-order",
+    exception: "normal"        // normal | refund_deduct | partial_refund | jump_fail | api_cache
   };
 
   const $ = s => document.querySelector(s);
@@ -3423,6 +3646,9 @@
       state.current = key;
       state.activePageKey = r.pageKey;
       state.sheet = null;
+      if (["deals", "home", "mine"].includes(r.kind)) {
+        state.lastTabRoute = key;
+      }
       if (typeof r.tier === "number" && !opts.keepRecords) {
         if (key === "home-has-order") {
           if (state.tier === 0) setTier(2);
@@ -3446,6 +3672,7 @@
     if (opts.detailId) state.detailOrderId = opts.detailId;
     if (opts.pickedDate) state.selectedDate = opts.pickedDate;
     if (opts.shareScene) state.shareScene = opts.shareScene;
+    if (opts.digestTrigger) state.digestTrigger = opts.digestTrigger;
     renderAll();
     if (sheetKey.startsWith("sheet-digest")) {
       setTimeout(initScratch, 40);
@@ -3477,6 +3704,9 @@
     if (s.pickedDate) state.selectedDate = s.pickedDate;
     if (s.detailId) state.detailOrderId = s.detailId;
     if (s.shareScene) state.shareScene = s.shareScene;
+    if (s.autoSheet && s.autoSheet.startsWith("sheet-digest")) {
+      state.digestTrigger = s.digestTrigger || "manual";
+    }
     if (ROUTES[s.k]) {
       state.current = s.k;
       state.activePageKey = ROUTES[s.k].pageKey;
@@ -3509,17 +3739,18 @@
     return "";
   }
 
-  function phoneHeaderHTML(title, backTarget = null, shareScene = null) {
+  function phoneHeaderHTML(title, backTarget = null, shareScene = null, accentWord = "省钱图鉴") {
     if (backTarget) {
+      const homeKey = state.tier === 0 ? "home-0" : "home-has-order";
       return `
         <div class="sub-topbar">
-          <button type="button" class="back-pill" data-go="${backTarget}">‹ 返回</button>
+          <button type="button" class="back-pill" data-go-keep="${backTarget}">‹ 返回</button>
           <span style="font-size:15px;font-weight:800;text-align:center;">${title}</span>
           ${shareScene ? `
             <div class="wx-capsule" aria-label="页面转发胶囊">
               <button type="button" class="wx-cap-btn" data-open-share="${shareScene}" aria-label="转发给微信好友">•••</button>
               <span class="wx-cap-div"></span>
-              <button type="button" class="wx-cap-btn" data-go="home-has-order" aria-label="返回首页">◎</button>
+              <button type="button" class="wx-cap-btn" data-go-keep="${homeKey}" aria-label="返回首页">◎</button>
             </div>
           ` : `<span style="width:54px;"></span>`}
         </div>
@@ -3527,16 +3758,51 @@
     }
     return `
       <header class="top-bar">
-        <button type="button" class="brand-wordmark" data-poke-cat aria-label="饭小喵省钱图鉴">
+        <button type="button" class="brand-wordmark" data-poke-cat aria-label="饭小喵${accentWord}">
           <span class="w-dark">饭小喵</span>
-          <span class="w-accent">省钱图鉴</span>
+          <span class="w-accent">${accentWord}</span>
         </button>
         <div class="wx-capsule" aria-label="右上角胶囊">
-          <button type="button" class="wx-cap-btn" data-open-share="home" aria-label="转发给微信好友">•••</button>
+          <button type="button" class="wx-cap-btn" data-open-share="${shareScene || "home"}" aria-label="转发给微信好友">•••</button>
           <span class="wx-cap-div"></span>
           <button type="button" class="wx-cap-btn" data-poke-cat aria-label="互动小猫">◎</button>
         </div>
       </header>
+    `;
+  }
+
+  function renderTabbarHTML(activeKind) {
+    if (!["deals", "home", "mine"].includes(activeKind)) return "";
+    return `
+      <nav class="app-tabbar" aria-label="底部主导航">
+        <button type="button" class="app-tab-btn ${activeKind === "deals" ? "active" : ""}" data-switch-tab="deals">
+          <span class="tab-ic" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+              <path d="M4 8.5C4 7.1 5.1 6 6.5 6H17.5C18.9 6 20 7.1 20 8.5V10C18.9 10 18 10.9 18 12C18 13.1 18.9 14 20 14V15.5C20 16.9 18.9 18 17.5 18H6.5C5.1 18 4 16.9 4 15.5V14C5.1 14 6 13.1 6 12C6 10.9 5.1 10 4 10V8.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M10 9.5V14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1.8 2.2"/>
+            </svg>
+          </span>
+          <span>神券</span>
+        </button>
+        <button type="button" class="app-tab-btn is-center ${activeKind === "home" ? "active" : ""}" data-switch-tab="home">
+          <span class="tab-ic" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 10.5L12 4.5L19.5 10.5V18C19.5 18.8 18.8 19.5 18 19.5H6C5.2 19.5 4.5 18.8 4.5 18V10.5Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>
+              <path d="M9.5 19.5V14H14.5V19.5" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>首页</span>
+        </button>
+        <button type="button" class="app-tab-btn ${activeKind === "mine" ? "active" : ""}" data-switch-tab="mine">
+          <span class="tab-ic" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M5.5 19C6.6 15.9 9.1 14.5 12 14.5C14.9 14.5 17.4 15.9 18.5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>我的</span>
+        </button>
+      </nav>
     `;
   }
 
@@ -3696,7 +3962,7 @@
         ${exceptionBannerHTML()}
 
         <section class="bento-grid">
-          <button type="button" class="bento-main" data-go="${digestSheet}">
+          <button type="button" class="bento-main" data-go="${digestSheet}" data-digest-trigger="manual">
             <div>
               <div class="white-title-pill">吃喝小报</div>
               <div><span class="go-black-pill">GO ›</span></div>
@@ -3746,6 +4012,164 @@
     `;
   }
 
+  function renderDealsView() {
+    const topOffers = OFFERS.slice(0, 4);
+    const filteredDeals = state.dealCat === "all"
+      ? BRAND_DEALS
+      : BRAND_DEALS.filter(d => d.cat === state.dealCat);
+
+    return `
+      ${phoneHeaderHTML("外卖神券", null, "coupons", "神券")}
+      <div class="main-scroll">
+        ${exceptionBannerHTML()}
+
+        <section style="margin-bottom:14px;" data-field-id="FD-DL-01">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;padding:0 2px;">
+            <span style="font-size:14px;font-weight:800;color:var(--ink);">天天领外卖红包</span>
+            <span style="font-size:11px;color:var(--ink-3);">点任意坑位直接领券</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            ${topOffers.map(o => {
+              const isClicked = state.clickedOfferIds.includes(o.id);
+              return `
+                <button type="button" class="select-tile" data-click-offer="${o.id}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <span class="plat-badge ${platCls(o.platform)}">${o.platform}</span>
+                    <span class="nums" style="font-size:10.5px;font-weight:700;color:var(--sage-dark);">${o.officialText}</span>
+                  </div>
+                  <div style="margin:4px 0;display:grid;place-items:center;">${plateFoodSVG(o.sticker, 40)}</div>
+                  <div style="font-size:12px;font-weight:700;">${o.name}</div>
+                  <div class="nums" style="font-size:10px;color:var(--ink-3);margin-top:2px;">常见订单估省 ¥${o.commonSave}</div>
+                  <div style="font-size:10.5px;color:${isClicked ? "var(--accent-dark)" : "var(--sage-dark)"};margin-top:4px;font-weight:700;">
+                    ${isClicked ? "已去领取 · 再去看看 ›" : `去${o.platform}领券 ›`}
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        <section data-field-id="FD-DL-02">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;padding:0 2px;">
+            <span style="font-size:14px;font-weight:800;color:var(--ink);">大牌超值团券</span>
+            <span style="font-size:11px;color:var(--sage-dark);font-weight:700;">商品券价差直省</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            ${[
+              ["all",   "今日必推"],
+              ["drink", "茶饮咖啡"],
+              ["meal",  "快餐主食"]
+            ].map(([cKey, cLbl]) => `
+              <button type="button" class="f-pill ${state.dealCat === cKey ? "active" : ""}" style="min-block-size:28px;font-size:11.5px;" data-deal-cat="${cKey}">${cLbl}</button>
+            `).join("")}
+          </div>
+
+          <div style="display:grid;gap:9px;">
+            ${filteredDeals.map(d => {
+              const gap = Number((d.origPrice - d.sellPrice).toFixed(1));
+              return `
+                <button type="button" class="deal-item-card" data-click-deal="${d.id}">
+                  <img src="${PHOTO_THUMBS[d.sticker] || "./assets/thumb_tea.jpg"}" alt="" style="width:62px;height:62px;border-radius:11px;object-fit:cover;flex-shrink:0;">
+                  <div style="min-width:0;flex:1;">
+                    <div style="display:flex;align-items:center;gap:5px;">
+                      <span class="plat-badge mt">${d.platform}</span>
+                      <span style="font-size:11px;font-weight:700;color:var(--ink-2);">${d.brand}</span>
+                    </div>
+                    <div style="font-size:13px;font-weight:800;color:var(--ink);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.title}</div>
+                    <div class="nums" style="display:flex;align-items:baseline;gap:6px;margin-top:4px;">
+                      <span style="font-size:15px;font-weight:900;color:var(--accent-dark);">¥${d.sellPrice}</span>
+                      <span style="font-size:10.5px;color:var(--ink-3);text-decoration:line-through;">¥${d.origPrice}</span>
+                      <span style="padding:1px 6px;border-radius:var(--r-pill);background-color:var(--sage-soft);font-size:10px;font-weight:700;color:var(--sage-dark);">券省 ¥${gap}</span>
+                    </div>
+                  </div>
+                  <span style="padding:6px 11px;border-radius:var(--r-pill);background-color:var(--badge-dark);color:#FFFFFF;font-size:11px;font-weight:700;flex-shrink:0;">去抢券</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  function renderMineView(sum) {
+    const totalCount = sum.valid.length;
+    const totalPaid = sum.valid.reduce((s, r) => s + r.netPaid, 0);
+    const totalSave = sum.valid.reduce((s, r) => s + r.save, 0);
+    const ledgerTarget = sum.rowsMonthAll.length ? "ledger-all" : "ledger-empty";
+    const albumTarget = sum.rows30d.length === 0 ? "album-empty" : sum.rows30d.length < 6 ? "album-low" : "album-full";
+    const receiptTarget = sum.rows30d.length === 0 ? "sheet-receipt-empty" : "sheet-receipt-ready";
+
+    return `
+      ${phoneHeaderHTML("我的", null, "home", "我的")}
+      <div class="main-scroll">
+        ${exceptionBannerHTML()}
+
+        <section class="ui-card" style="padding:14px;margin-bottom:11px;" data-field-id="FD-MN-01">
+          <div style="display:flex;align-items:center;gap:11px;margin-bottom:12px;">
+            <img src="./assets/clay_cheering_cat.png" alt="" style="width:48px;height:48px;border-radius:50%;background-color:var(--tint-peach);object-fit:contain;padding:3px;border:1px solid var(--pg-border);">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:15px;font-weight:800;color:var(--ink);">饭小喵食客</div>
+              <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">领券下单自动记账 · 省钱图鉴</div>
+            </div>
+            <span class="status-badge ok">自动同步中</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:10px 6px;border-radius:12px;background-color:var(--pg-bg);">
+            <div>
+              <div style="font-size:10.5px;color:var(--ink-3);">累计记录</div>
+              <div class="nums" style="font-size:16px;font-weight:800;margin-top:2px;">${totalCount}笔</div>
+            </div>
+            <div style="border-left:1px solid var(--pg-border-strong);">
+              <div style="font-size:10.5px;color:var(--ink-3);">累计实付</div>
+              <div class="nums" style="font-size:16px;font-weight:800;margin-top:2px;">¥${fmt(totalPaid)}</div>
+            </div>
+            <div style="border-left:1px solid var(--pg-border-strong);">
+              <div style="font-size:10.5px;color:var(--sage-dark);font-weight:700;">累计预估已省</div>
+              <div class="nums" style="font-size:16px;font-weight:800;color:var(--sage-dark);margin-top:2px;">¥${fmt(totalSave)}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mine-cell-list" style="margin-bottom:11px;">
+          <button type="button" class="mine-cell-row" data-go-keep="${ledgerTarget}">
+            <span>本月外卖账本</span>
+            <span class="nums" style="font-size:11.5px;font-weight:600;color:var(--ink-3);">${sum.rowsMonthValid.length ? `本月 ${sum.rowsMonthValid.length} 笔` : "暂无账单"} ›</span>
+          </button>
+          <button type="button" class="mine-cell-row" data-go-keep="${albumTarget}">
+            <span>吃喝相册回忆墙</span>
+            <span class="nums" style="font-size:11.5px;font-weight:600;color:var(--ink-3);">${totalCount ? `共 ${totalCount} 张` : "待点亮"} ›</span>
+          </button>
+          <button type="button" class="mine-cell-row" data-go="${receiptTarget}">
+            <span>近30天账单小票</span>
+            <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">${sum.rows30d.length ? "查看 / 导出" : "待生成"} ›</span>
+          </button>
+        </section>
+
+        <section class="ui-card" style="padding:2px 13px 12px;margin-bottom:11px;" data-field-id="FD-MN-02">
+          <button type="button" class="mine-cell-row" data-go="sheet-rule">
+            <span>预计已省怎么算？</span>
+            <span style="font-size:11.5px;font-weight:600;color:var(--accent-dark);">分档与计算口径 ›</span>
+          </button>
+          <div style="padding:9px 11px;border-radius:11px;background-color:var(--pg-bg);font-size:11.5px;color:var(--ink-2);line-height:1.6;">
+            <div><strong style="color:var(--ink);">· 下单后怎么入账？</strong> 通过本小程序领券并付款后自动同步，无需手动填单。</div>
+            <div style="margin-top:5px;"><strong style="color:var(--ink);">· 退款后怎么处理？</strong> 取消或全额退款自动扣除预估省；部分退款按净实付重算。</div>
+          </div>
+        </section>
+
+        <section class="mine-cell-list">
+          <button type="button" class="mine-cell-row" data-open-share="home">
+            <span>推荐给饭搭子</span>
+            <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">转发小程序 ›</span>
+          </button>
+          <button type="button" class="mine-cell-row" data-toast="已唤起微信官方客服会话">
+            <span>联系客服与反馈</span>
+            <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">在线解答 ›</span>
+          </button>
+        </section>
+      </div>
+    `;
+  }
+
   function renderLedgerView(routeObj, sum) {
     const isEmptyFrame = routeObj.filter === "empty";
     const savingOnly = routeObj.filter === "saving";
@@ -3758,9 +4182,10 @@
 
     const byDate = {};
     list.forEach(r => (byDate[r.dateLabel] ||= []).push(r));
+    const backKey = state.lastTabRoute || (state.tier === 0 ? "home-0" : "home-has-order");
 
     return `
-      ${phoneHeaderHTML("本月账本", "home-has-order", "ledger")}
+      ${phoneHeaderHTML("本月账本", backKey, "ledger")}
       <div class="main-scroll">
         ${exceptionBannerHTML()}
         <div class="ui-card" style="padding:14px;background-color:var(--sage-soft);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:12px;">
@@ -3871,8 +4296,9 @@
       </div>
     `).join("");
 
+    const backKey = state.lastTabRoute || (state.tier === 0 ? "home-0" : "home-has-order");
     return `
-      ${phoneHeaderHTML("吃喝相册", "home-has-order", "album")}
+      ${phoneHeaderHTML("吃喝相册", backKey, "album")}
       <div class="main-scroll">
         ${exceptionBannerHTML()}
         ${recs.length === 0 ? `
@@ -3899,13 +4325,35 @@
           <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--ink-3);">EXTERNAL MINI PROGRAM</div>
           <h2 style="font-size:18px;font-weight:800;margin-top:8px;">${state.wxPlat}外卖下单中（占位）</h2>
           <p style="font-size:12px;color:var(--ink-2);line-height:1.65;margin-top:8px;">
-            外部小程序下单占位，付款后订单自动同步回图鉴。
+            外部小程序下单占位，完成付款后等待用户手动切回本小程序。
           </p>
           <div style="margin-top:14px;padding:10px 12px;border-radius:10px;background-color:var(--pg-bg);font-size:11.5px;color:var(--ink-2);">
             当前已携带口令：<strong style="color:var(--accent-dark);">${state.copiedKw}</strong>
           </div>
-          <button type="button" class="btn-primary" style="margin-top:16px;" data-sim-return-order>模拟完成首单并返回图鉴</button>
+          <button type="button" class="btn-primary" style="margin-top:16px;" data-sim-return-order>模拟完成首单 · 下一步（回流说明） ›</button>
         </div>
+      </div>
+    `;
+  }
+
+  function renderBlankReturnView() {
+    return `
+      <div style="padding:10px 14px 0;background-color:#FFFFFF;">
+        <button type="button" class="back-pill" data-go="ext-order">‹ 返回</button>
+      </div>
+      <div class="blank-return-stage">
+        <div class="blank-return-badge">FLOW TRANSITION</div>
+        <div class="blank-return-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M9 14L4 9L9 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 9H14.5C17.8 9 20 11.2 20 14.5C20 17.8 17.8 20 14.5 20H11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 style="font-size:17px;font-weight:800;color:var(--ink);margin:0;">用户回到本小程序</h2>
+        <p style="font-size:12px;color:var(--ink-3);line-height:1.65;margin:10px 0 22px;max-width:250px;">
+          外部平台下单后不会自动跳回。<br>用户切回本小程序时订单实时入账，直接自动弹出「吃喝小报」。
+        </p>
+        <button type="button" class="btn-primary dark" style="max-width:220px;" data-enter-return-sync>模拟切回本小程序 ›</button>
       </div>
     `;
   }
@@ -3915,17 +4363,31 @@
     const sum = computeSummary(getEffectiveRecords());
     let html = "";
     if (routeObj.kind === "home") html = renderHomeView(sum);
+    else if (routeObj.kind === "deals") html = renderDealsView();
+    else if (routeObj.kind === "mine") html = renderMineView(sum);
     else if (routeObj.kind === "ledger") html = renderLedgerView(routeObj, sum);
     else if (routeObj.kind === "album") html = renderAlbumView(routeObj);
+    else if (routeObj.kind === "blank-return") html = renderBlankReturnView();
     else html = renderExternalView();
 
-    $("#screen").innerHTML = `${html}<div class="drawer-mask" id="drawerMask"></div><div class="bottom-drawer" id="bottomDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"></div><div class="wx-center-modal" id="wxCenterModal" role="alertdialog" aria-modal="true" aria-label="即将打开小程序"></div>`;
+    const tabbarHTML = renderTabbarHTML(routeObj.kind);
+    $("#screen").innerHTML = `${html}${tabbarHTML}<div class="drawer-mask" id="drawerMask"></div><div class="bottom-drawer" id="bottomDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"></div><div class="wx-center-modal" id="wxCenterModal" role="alertdialog" aria-modal="true" aria-label="即将打开小程序"></div>`;
     renderSheet();
   }
 
   /* =========================================================
      7. 抽屉 / 弹层渲染（统一走 state.sheet，绝不修改 state.current）
      ========================================================= */
+  function calcDigestPersonaTitle(recs) {
+    const tot = Math.max(1, recs.length);
+    const sweetCnt = recs.filter(r => ["coffee", "tea", "dessert"].includes(r.sticker)).length;
+    const greenCnt = recs.filter(r => ["salad", "yogurt"].includes(r.sticker)).length;
+    const friedCnt = recs.filter(r => ["burger", "fries"].includes(r.sticker)).length;
+    const friedPct = Math.round((friedCnt / tot) * 100);
+    const mainPct = Math.max(0, 100 - Math.round((sweetCnt / tot) * 100) - Math.round((greenCnt / tot) * 100) - friedPct);
+    return mainPct >= 50 ? "稳健干饭打工人" : (friedPct >= 25 ? "快乐碳水小能手" : "冰咖茶饮续命侠");
+  }
+
   function buildDigestBody(recs, modeLabel) {
     const n = recs.length;
     if (n === 0) {
@@ -3958,10 +4420,19 @@
       `;
     }
 
+    const latestMeal = recs[0];
+    const arrivedBarHTML = state.digestTrigger === "auto" && latestMeal ? `
+      <div class="digest-arrived-bar">
+        <span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✓ 已记录新订单「${latestMeal.name}」</span>
+        <span class="nums" style="flex-shrink:0;">${latestMeal.save > 0 ? `预估省 ¥${shortFmt(latestMeal.save)}` : `实付 ¥${fmt(latestMeal.netPaid)}`}</span>
+      </div>
+    ` : "";
+
     if (n <= 2) {
       const heroMeal = recs[0];
       const highDish = recs.slice().sort((a, b) => b.netPaid - a.netPaid)[0];
       return `
+        ${arrivedBarHTML}
         <div class="digest-meta-bar">
           <span>近30天 · ${modeLabel}</span>
           <span class="nums">共 ${n} 单</span>
@@ -4084,6 +4555,7 @@
     const activeSlot = slotStats.find(s => s.key === state.mealSlotKey && s.count > 0) || peakSlot;
 
     return `
+      ${arrivedBarHTML}
       <div class="digest-meta-bar">
         <span>近30天 · ${modeLabel}</span>
         <span class="nums">共 ${n} 单</span>
@@ -4331,7 +4803,7 @@
 
   function getShareSceneData(sceneKey, effRecords, sum) {
     const key = SHARE_SCENE_ORDER.includes(sceneKey) ? sceneKey : "coupons";
-    const digestRecs = sum.rows30d.length >= 3 ? sum.rows30d : TIER_DATASETS[4];
+    const digestRecs = sum.rows30d.length >= 1 ? sum.rows30d : TIER_DATASETS[1];
     const digestEst = digestRecs.reduce((s, r) => s + r.save, 0);
     const receiptRecs = sum.rows30d.length ? sum.rows30d : TIER_DATASETS[2];
     const receiptEst = receiptRecs.reduce((s, r) => s + r.save, 0);
@@ -4392,21 +4864,39 @@
         };
       }
 
-      case "digest":
+      case "digest": {
+        const isLowDigest = digestRecs.length < 3;
+        const heroMeal = digestRecs[0];
+        const personaName = calcDigestPersonaTitle(digestRecs);
         return {
           key,
           label: "吃喝小报",
           appName: "饭小喵省钱图鉴",
-          title: `近30天干饭人格「稳健干饭打工人」，外卖预估省 ¥${shortFmt(digestEst)}，测测你的！`,
+          title: isLowDigest
+            ? `刚领券点外卖「${heroMeal.name}」预估省了 ¥${shortFmt(heroMeal.save || 5)}，点餐还能攒吃喝小报，快试试！`
+            : `近30天干饭人格「${personaName}」，外卖预估省 ¥${shortFmt(digestEst)}，测测你的！`,
           path: "pages/food-guide/index?open=digest&from=share_digest",
           coverCls: "cover-digest",
-          coverHTML: `
+          coverHTML: isLowDigest ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+              <span style="font-size:9.5px;font-weight:800;color:var(--ink-2);">近30天吃喝小报 · 轻享版</span>
+              <span class="nums" style="font-size:9.5px;font-weight:800;color:var(--sage-dark);background-color:#FFFFFF;padding:2px 7px;border-radius:999px;">预估已省 ¥${shortFmt(digestEst)}</span>
+            </div>
+            <div style="text-align:center;margin:2px 0;">
+              <div style="display:inline-block;background-color:#FFFFFF;border-radius:9px;padding:6px 11px;font-size:13px;font-weight:900;color:var(--ink);box-shadow:0 2px 6px rgba(173,93,40,0.12);">「${heroMeal.name}」省钱打卡</div>
+              <div class="nums" style="font-size:9.5px;color:var(--ink-2);margin-top:5px;">近30天已记 ${digestRecs.length} 笔 · 满3单解锁干饭人格</div>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;">
+              <span style="font-size:9.5px;font-weight:800;color:var(--accent-dark);background-color:#FFFFFF;padding:3px 9px;border-radius:999px;">领券点餐省钱 ›</span>
+              <img src="./assets/clay_cheering_cat.png" alt="" style="width:46px;height:46px;object-fit:contain;margin:-6px 0 -6px 0;">
+            </div>
+          ` : `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
               <span style="font-size:9.5px;font-weight:800;color:var(--ink-2);">近30天吃喝小报</span>
               <span class="nums" style="font-size:9.5px;font-weight:800;color:var(--sage-dark);background-color:#FFFFFF;padding:2px 7px;border-radius:999px;">预估已省 ¥${shortFmt(digestEst)}</span>
             </div>
             <div style="text-align:center;margin:2px 0;">
-              <div style="display:inline-block;background-color:#FFFFFF;border-radius:9px;padding:6px 11px;font-size:13.5px;font-weight:900;color:var(--ink);box-shadow:0 2px 6px rgba(173,93,40,0.12);">「稳健干饭打工人」</div>
+              <div style="display:inline-block;background-color:#FFFFFF;border-radius:9px;padding:6px 11px;font-size:13.5px;font-weight:900;color:var(--ink);box-shadow:0 2px 6px rgba(173,93,40,0.12);">「${personaName}」</div>
               <div class="nums" style="font-size:9.5px;color:var(--ink-2);margin-top:5px;">基于近30天 ${digestRecs.length} 笔有效外卖生成</div>
             </div>
             <div style="display:flex;align-items:flex-end;justify-content:space-between;">
@@ -4415,6 +4905,7 @@
             </div>
           `
         };
+      }
 
       case "receipt":
         return {
@@ -4617,40 +5108,28 @@
 
       case "sheet-coupons": {
         title = "神券中心";
-        const sel = OFFERS.find(x => x.id === state.selectedOfferId) || OFFERS[0];
-        const clicked = state.clickedOfferIds.includes(sel.id);
         body = `
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
             ${OFFERS.map(o => {
-              const isSel = state.selectedOfferId === o.id;
               const isClicked = state.clickedOfferIds.includes(o.id);
               return `
-                <button type="button" class="select-tile ${isSel ? "selected" : ""}" data-select-offer="${o.id}">
-                  ${isSel ? '<span class="select-check">✓</span>' : ""}
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;padding-right:${isSel ? "18px" : "0"};">
+                <button type="button" class="select-tile" data-click-offer="${o.id}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                     <span class="plat-badge ${platCls(o.platform)}">${o.platform}</span>
                     <span class="nums" style="font-size:10.5px;font-weight:700;color:var(--sage-dark);">${o.officialText}</span>
                   </div>
                   <div style="margin:5px 0;display:grid;place-items:center;">${plateFoodSVG(o.sticker, 44)}</div>
                   <div style="font-size:12px;font-weight:700;">${o.name}</div>
                   <div class="nums" style="font-size:10.5px;color:var(--ink-2);margin-top:3px;">常见订单预计省约 ¥${o.commonSave}</div>
-                  <div style="font-size:10px;color:${isClicked ? "var(--accent-dark)" : "var(--ink-3)"};margin-top:3px;font-weight:600;">
-                    ${isClicked ? "已去领取 · 再去看看" : `去${o.platform}领券`}
+                  <div style="font-size:10.5px;color:${isClicked ? "var(--accent-dark)" : "var(--sage-dark)"};margin-top:5px;font-weight:700;">
+                    ${isClicked ? "已去领取 · 再去看看 ›" : `去${o.platform}领券 ›`}
                   </div>
                 </button>
               `;
             }).join("")}
           </div>
         `;
-        foot = `
-          <div class="modal-cta-stack">
-            <button type="button" class="btn-primary" data-click-offer="${sel.id}">${clicked ? `再去${sel.platform}看看` : `去${sel.platform}领券`}</button>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px;">
-              <button type="button" class="text-action" style="padding:4px 2px;" data-open-share="coupons">转发神券给好友 ›</button>
-              <button type="button" class="text-action" style="padding:4px 2px;" data-go="sheet-rule">预计已省怎么算？›</button>
-            </div>
-          </div>
-        `;
+        foot = "";
         break;
       }
 
@@ -4757,19 +5236,25 @@
           lbl = "完整版";
         }
         body = buildDigestBody(targetRecs, lbl);
-        /* C-002 & C-003：0单仅留「领神券点第一单」；3单及以上只留分享或继续下单，无账本入口 */
-        foot = targetRecs.length === 0
-          ? `<div class="modal-cta-stack"><button type="button" class="btn-primary" data-go="sheet-coupons">领神券点第一单</button></div>`
-          : targetRecs.length < 3
-            ? `<div class="modal-cta-stack"><button type="button" class="btn-primary" data-go="sheet-coupons">去领外卖神券</button></div>`
-            : `<div class="modal-cta-stack"><button type="button" class="btn-primary" data-go="sheet-share-digest">生成分享卡片</button></div>`;
+        if (targetRecs.length === 0) {
+          foot = `<div class="modal-cta-stack"><button type="button" class="btn-primary" data-go="sheet-coupons">领神券点第一单</button></div>`;
+        } else if (state.digestTrigger === "auto") {
+          foot = `<div class="modal-cta-stack"><button type="button" class="btn-primary" data-go="sheet-share-digest">去分享</button></div>`;
+        } else if (state.digestCtaPrimary === "share") {
+          foot = `<div class="modal-cta-stack"><div class="modal-cta-row"><button type="button" class="btn-secondary" data-go="sheet-coupons">领券下单</button><button type="button" class="btn-primary" data-go="sheet-share-digest">去分享</button></div></div>`;
+        } else {
+          foot = `<div class="modal-cta-stack"><div class="modal-cta-row"><button type="button" class="btn-secondary" data-go="sheet-share-digest">去分享</button><button type="button" class="btn-primary" data-go="sheet-coupons">领券下单</button></div></div>`;
+        }
         break;
       }
 
       case "sheet-share-digest": {
         title = "分享近30天吃喝小报";
-        const recs = sum.rows30d.length >= 3 ? sum.rows30d : TIER_DATASETS[4];
+        const recs = sum.rows30d.length >= 1 ? sum.rows30d : TIER_DATASETS[1];
         const est = recs.reduce((s, r) => s + r.save, 0);
+        const isLow = recs.length < 3;
+        const heroMeal = recs[0];
+        const personaName = calcDigestPersonaTitle(recs);
         const tab = state.digestShareTab === "poster" ? "poster" : "wxcard";
         const posterHTML = `
           <div style="background-color:var(--tint-peach);border-radius:18px;padding:15px 14px;text-align:center;border:1px solid var(--pg-border);">
@@ -4778,8 +5263,8 @@
               <span class="nums" style="padding:2px 9px;border-radius:var(--r-pill);background-color:#FFFFFF;font-size:10.5px;font-weight:700;color:var(--sage-dark);">近30天预估已省 ¥${fmt(est)}</span>
             </div>
             <img src="./assets/clay_cheering_cat.png" alt="" width="84" height="84" style="width:84px;height:84px;margin:2px auto;">
-            <div style="display:inline-block;background-color:#FFFFFF;padding:5px 14px;border-radius:10px;font-size:16px;font-weight:800;">「稳健干饭打工人」</div>
-            <div style="margin-top:8px;font-size:11.5px;color:var(--ink-2);">基于近30天 ${recs.length} 笔有效外卖记录生成</div>
+            <div style="display:inline-block;background-color:#FFFFFF;padding:5px 14px;border-radius:10px;font-size:16px;font-weight:800;">${isLow ? `「${heroMeal.name}」省钱打卡` : `「${personaName}」`}</div>
+            <div class="nums" style="margin-top:8px;font-size:11.5px;color:var(--ink-2);">${isLow ? `本单实付 ¥${fmt(heroMeal.netPaid)} · 预估省 ¥${shortFmt(heroMeal.save || 5)}` : `基于近30天 ${recs.length} 笔有效外卖记录生成`}</div>
             <div style="margin-top:10px;font-size:10px;color:var(--ink-3);">* 预估已省为回顾估算值，不等于平台实际优惠</div>
           </div>
         `;
@@ -5090,6 +5575,7 @@
             </div>
             <div class="ex-pills">
               ${[
+                [1,  "1单首单"],
                 [2,  "2单低频"],
                 [4,  "4单进阶(含跨月)"],
                 [18, "18单满血"]
@@ -5112,6 +5598,36 @@
                 ["api_cache", "接口缓存"]
               ].map(([k, lbl]) => `
                 <button type="button" class="ex-pill ${state.exception === k ? "on" : ""}" data-ex-set="${k}">${lbl}</button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--wb-line-2);display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start;">
+          <div>
+            <div class="ex-demo-head">
+              <span>小报触发场景（1+单）</span>
+              <em>不新增帧</em>
+            </div>
+            <div class="ex-pills">
+              ${[
+                ["auto",   "回流自动弹窗（单去分享）"],
+                ["manual", "手动打开（分享+领券）"]
+              ].map(([mKey, lbl]) => `
+                <button type="button" class="ex-pill ${state.digestTrigger === mKey ? "on" : ""}" data-digest-mode="${mKey}">${lbl}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="ex-demo-head">
+              <span>手动小报双按钮主次</span>
+              <em>不新增帧</em>
+            </div>
+            <div class="ex-pills">
+              ${[
+                ["order", "主推领券（左分享·右领券）"],
+                ["share", "主推分享（左领券·右分享）"]
+              ].map(([pKey, lbl]) => `
+                <button type="button" class="ex-pill ${state.digestCtaPrimary === pKey && state.digestTrigger === "manual" ? "on" : ""}" data-digest-cta="${pKey}">${lbl}</button>
               `).join("")}
             </div>
           </div>
@@ -5286,14 +5802,87 @@
       return;
     }
 
+    const switchTabEl = t.closest("[data-switch-tab]");
+    if (switchTabEl) {
+      const tab = switchTabEl.dataset.switchTab;
+      if (tab === "deals") go("deals-home", { keepRecords: true });
+      else if (tab === "mine") go("mine-home", { keepRecords: true });
+      else go(state.tier === 0 ? "home-0" : "home-has-order", { keepRecords: true });
+      return;
+    }
+
+    const goKeepEl = t.closest("[data-go-keep]");
+    if (goKeepEl) {
+      go(goKeepEl.dataset.goKeep, { keepRecords: true });
+      return;
+    }
+
+    const dealCatEl = t.closest("[data-deal-cat]");
+    if (dealCatEl) {
+      state.dealCat = dealCatEl.dataset.dealCat;
+      renderScreen();
+      return;
+    }
+
+    const clickDealEl = t.closest("[data-click-deal]");
+    if (clickDealEl) {
+      const d = BRAND_DEALS.find(x => x.id === clickDealEl.dataset.clickDeal) || BRAND_DEALS[0];
+      state.copiedKw = `${d.brand} ${d.title}`;
+      state.wxPlat = d.platform;
+      openSheet("sheet-wx-jump");
+      return;
+    }
+
     const goEl = t.closest("[data-go]");
     if (goEl) {
+      if (goEl.dataset.digestTrigger) {
+        state.digestTrigger = goEl.dataset.digestTrigger;
+      }
       go(goEl.dataset.go);
       return;
     }
 
     if (t.id === "drawerMask" || t.closest("[data-close-drawer]")) {
       closeSheet();
+      return;
+    }
+
+    const digestModeBtn = t.closest("[data-digest-mode]");
+    if (digestModeBtn) {
+      state.digestTrigger = digestModeBtn.dataset.digestMode;
+      const isHasOrderDigest = ["sheet-digest-low", "sheet-digest-mid", "sheet-digest-full"].includes(state.sheet);
+      if (!isHasOrderDigest) {
+        if (state.tier === 0) setTier(1);
+        state.current = "home-has-order";
+        state.activePageKey = "home";
+        const n30 = computeSummary(getEffectiveRecords()).rows30d.length;
+        const targetSheet = n30 <= 2 ? "sheet-digest-low" : n30 < 6 ? "sheet-digest-mid" : "sheet-digest-full";
+        openSheet(targetSheet, { digestTrigger: state.digestTrigger });
+      } else {
+        renderAll();
+        setTimeout(initScratch, 40);
+      }
+      toast(state.digestTrigger === "auto" ? "已切换：回流自动弹窗（仅去分享）" : "已切换：手动打开（分享 + 领券）");
+      return;
+    }
+
+    const digestCtaBtn = t.closest("[data-digest-cta]");
+    if (digestCtaBtn) {
+      state.digestCtaPrimary = digestCtaBtn.dataset.digestCta;
+      state.digestTrigger = "manual";
+      const isHasOrderDigest = ["sheet-digest-low", "sheet-digest-mid", "sheet-digest-full"].includes(state.sheet);
+      if (!isHasOrderDigest) {
+        if (state.tier === 0) setTier(1);
+        state.current = "home-has-order";
+        state.activePageKey = "home";
+        const n30 = computeSummary(getEffectiveRecords()).rows30d.length;
+        const targetSheet = n30 <= 2 ? "sheet-digest-low" : n30 < 6 ? "sheet-digest-mid" : "sheet-digest-full";
+        openSheet(targetSheet, { digestTrigger: "manual" });
+      } else {
+        renderAll();
+        setTimeout(initScratch, 40);
+      }
+      toast(state.digestCtaPrimary === "share" ? "双按钮主次：右主「去分享」" : "双按钮主次：右主「领券下单」");
       return;
     }
 
@@ -5371,13 +5960,6 @@
       return;
     }
 
-    const selOffer = t.closest("[data-select-offer]");
-    if (selOffer) {
-      state.selectedOfferId = selOffer.dataset.selectOffer;
-      renderSheet();
-      return;
-    }
-
     const clickOffer = t.closest("[data-click-offer]");
     if (clickOffer) {
       const o = OFFERS.find(x => x.id === clickOffer.dataset.clickOffer) || OFFERS[0];
@@ -5405,9 +5987,18 @@
     }
 
     if (t.closest("[data-sim-return-order]")) {
-      setTier(2);
-      go("home-has-order", { keepRecords: true });
-      toast("首单归因已入账，近30天预估已省已更新");
+      go("ext-return");
+      return;
+    }
+
+    if (t.closest("[data-enter-return-sync]")) {
+      setTier(1);
+      if (state.records[0]) {
+        state.records[0].source = state.wxPlat === "饿了么" ? "饿了么" : state.records[0].source;
+      }
+      state.current = "home-has-order";
+      state.activePageKey = "home";
+      openSheet("sheet-digest-low", { digestTrigger: "auto" });
       return;
     }
 
