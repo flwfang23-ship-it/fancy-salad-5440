@@ -576,6 +576,15 @@ function 渲染文件夹体(子项, 基础路径, 面包屑前缀, ID前缀, 折
       html += '<span class="类型">外链</span>';
       html += '<span class="外链箭头" title="新窗口打开">↗</span>';
       html += '</a>';
+    } else if (项.类型 === 'rar' || 项.类型 === 'zip') {
+      // 压缩包：整行点击直接下载（不在右侧渲染）
+      var 包路径 = 基础路径 + '/' + 项.名;
+      html += '<a href="javascript:void(0)" title="点击下载 ' + 项.名 + '" data-路径="' + 包路径 + '" data-文件名="' + 项.名 + '" onclick="触发下载(this)">';
+      html += '<span class="子图标">🗜️</span>';
+      html += '<span class="子标签" title="' + 项.名 + '">' + 项.显示 + '</span>';
+      html += '<span class="类型">' + 项.类型.toUpperCase() + '</span>';
+      html += '<span class="下载按钮" title="点击下载">⬇</span>';
+      html += '</a>';
     } else {
       // 文件项（html/md/img）
       var 全路径 = 基础路径 + '/' + 项.名;
