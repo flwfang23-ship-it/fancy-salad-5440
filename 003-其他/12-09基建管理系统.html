@@ -220,7 +220,8 @@
 **业务用途**：一个企微号可挂多组「作用及业务 / 服务业务 / 企微主体 / 企微对外昵称 / 使用状态 / 备注」。其中 userid、企微主体、企微对外昵称由接口同步、置灰只读不可增删；作用及业务、服务业务、备注人工维护；**「使用状态」枚举「在用 / 备用」由人工维护，是「要号」的判断依据**；可标一组为主件用于按主体统计。无新增/删除挂载组的交互（数据走接口同步）。<br>
 
 **页面：3.6 挂载组总览**  
-**业务用途**：把 3.1 收在各账号抽屉里的挂载组全部平铺成一张表，供「要号」时直接筛选挑选。支持按使用状态、企微状态、企微主体筛选与关键字搜索，顶部统计在用/备用/可要数量。每行一个挂载组，点「编辑挂载」跳回 3.1 对应账号的挂载抽屉。<br>
+**业务用途**：把 3.1 收在各账号抽屉里的挂载组全部平铺成一张表，供「要号」时直接筛选挑选。支持按使用状态、企微状态、企微主体筛选与关键字搜索，顶部统计在用/备用/可要数量。每行一个挂载组，首列「父类·企业微信」标明该挂载组归属的企微号（企微号是挂载组的父类，一个号下可挂多个主体组），点它可查看该企微号的全部信息（3.1 全部字段 + 全部挂载组 + 完整关联档案）；点「编辑挂载」跳回 3.1 对应账号的挂载抽屉。<br>
+**关联可编辑**：各页的关联档案（直接关联、延伸关联）均支持直接「✎ 编辑 / ✕ 删除 / 新增」，不必再跳到对应模块修改。<br>
 
 #### 业务逻辑
 
@@ -1012,6 +1013,26 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 .关联卡-注 { font-size:12px; color:#64748b; margin-top:4px; line-height:1.55; }
 .关联卡-跳 { flex:0 0 auto; padding:5px 10px; border:1px solid #93c5fd; border-radius:5px; background:#fff; color:#1d4ed8; font-size:12px; cursor:pointer; white-space:nowrap; }
 .关联卡-跳:hover { background:#eff6ff; }
+.关联卡-操作 { flex:0 0 auto; display:flex; flex-direction:column; gap:5px; }
+.关联卡-编 { padding:5px 10px; border:1px solid #c4b5fd; border-radius:5px; background:#fff; color:#7c3aed; font-size:12px; cursor:pointer; white-space:nowrap; }
+.关联卡-编:hover { background:#f5f3ff; }
+.关联卡-删 { padding:5px 10px; border:1px solid #fecaca; border-radius:5px; background:#fff; color:#dc2626; font-size:12px; cursor:pointer; white-space:nowrap; }
+.关联卡-删:hover { background:#fef2f2; }
+.关联编辑行 { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:7px; align-items:center; }
+.关联编辑行 label { font-size:11.5px; color:#64748b; width:52px; flex:0 0 52px; }
+.关联编辑行 input, .关联编辑行 select { flex:1; min-width:110px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:12.5px; color:#0f172a; }
+.关联编辑保存 { padding:5px 14px; border:1px solid #16a34a; border-radius:5px; background:#16a34a; color:#fff; font-size:12px; cursor:pointer; }
+.关联编辑取消 { padding:5px 14px; border:1px solid #94a3b8; border-radius:5px; background:#fff; color:#475569; font-size:12px; cursor:pointer; }
+.关联新增条 { margin:6px 0 12px; padding:8px 12px; border:1px dashed #a78bfa; border-radius:7px; background:#faf5ff; text-align:center; }
+.关联新增条 button { padding:5px 14px; border:1px solid #8b5cf6; border-radius:5px; background:#8b5cf6; color:#fff; font-size:12px; cursor:pointer; }
+.父类按钮 { padding:5px 10px; border:1px solid #0ea5e9; border-radius:5px; background:#f0f9ff; color:#0369a1; font-size:12px; cursor:pointer; white-space:nowrap; }
+.父类按钮:hover { background:#0ea5e9; color:#fff; }
+.父类字段表 { border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; }
+.父类字段行 { display:flex; gap:12px; padding:8px 12px; border-bottom:1px solid #f1f5f9; font-size:12.5px; align-items:flex-start; }
+.父类字段行:last-child { border-bottom:none; }
+.父类字段行:nth-child(odd) { background:#f8fafc; }
+.父类字段名 { flex:0 0 150px; color:#64748b; }
+.父类字段值 { flex:1; color:#0f172a; word-break:break-all; }
 .关联空 { padding:15px; text-align:center; color:#94a3b8; font-size:13px; background:#fff; border:1px dashed #cbd5e1; border-radius:8px; }
 .关联只读提示 { margin-top:20px; padding:11px 13px; background:#fffbeb; border:1px solid #fde68a; border-radius:7px; font-size:12px; color:#92400e; line-height:1.7; }
 .关联按钮 { padding:4px 10px; border:1px solid #8b5cf6; border-radius:4px; background:#fff; color:#7c3aed; font-size:12px; cursor:pointer; margin-right:6px; white-space:nowrap; }
@@ -1224,7 +1245,7 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <section class="页面面板" id="面_3_6" data-page="3.6"><div class="页面卡"><div class="页面头"><h2>挂载组总览</h2><button class="btn-secondary" onclick="切换页面('3.1')">回 3.1 企微账号管理</button></div>
 <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:9px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;line-height:1.7;"><b>这一页把 3.1 收在每个账号抽屉里的挂载组全部平铺出来，用于「要号」时直接挑。两个判断互不相干：</b><br>
 ① <b>企微状态</b>（企微号层面）＝<b>整个号能不能用</b>，只有「正常」可用，「扫脸验证/掉线」不可用；　② <b>使用状态</b>（挂载组层面）＝<b>这个主体挂载能不能给业务用</b>，只有「备用」可调配，「在用」已占用。<br>
-<b>可要的号 ＝ 企微状态正常 ＋ 使用状态备用</b>（表中标「✅可要」）。层级说明：一个企微号挂多个主体组，每个组各自标在用/备用。</div>
+<b>可要的号 ＝ 企微状态正常 ＋ 使用状态备用</b>（表中标「✅可要」）。层级说明：一个企微号挂多个主体组，每个组各自标在用/备用。首列<b>「父类·企业微信」</b>＝该挂载组归属的企微号（父类），点它可展开该企微号的全部信息。</div>
 <div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">数据口径：一个挂载组一行，来源于 3.1 的「业务主体挂载」；接口字段置灰只读，使用状态由基建同事在挂载明细里维护</span></div></div>
 <div id="挂载总览统计" style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;"></div>
 <div class="工具栏" style="flex-wrap:wrap;gap:10px;">
@@ -1234,6 +1255,7 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
   <select class="挂选" id="总览筛选主体" style="width:auto;min-width:120px;" onchange="刷新挂载总览()"><option value="全部">企微主体：全部</option><option value="企微卡">企微卡</option><option value="分分团">分分团</option><option value="盐城">盐城</option><option value="科创">科创</option></select>
 </div>
 <table class="数据表格"><thead><tr>
+<th class="列表表头"><span class="表头字段名">父类·企业微信<span class="类型标签 string">string</span></span></th>
 <th class="列表表头"><span class="表头字段名">企微账号<span class="类型标签 string">string</span></span></th>
 <th class="列表表头"><span class="表头字段名">实名人<span class="类型标签 string">string</span></span></th>
 <th class="列表表头"><span class="表头字段名">企微状态（号能否用）<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('企微状态', event)">ⓘ</button></th>
@@ -1382,6 +1404,17 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
   <div id="关联档案正文" class="panel-body"></div>
   <div class="panel-foot">
     <button class="btn-secondary" onclick="关闭关联档案()">关闭</button>
+  </div>
+</aside>
+<div id="父类遮罩" class="关联遮罩" onclick="关闭父类详情()"></div>
+<aside id="父类面板" class="drawer" style="z-index:99;">
+  <div class="panel-head">
+    <div class="panel-title" id="父类标题">父类详情 · 企业微信</div>
+    <button class="btn-close" onclick="关闭父类详情()">×</button>
+  </div>
+  <div id="父类正文" class="panel-body"></div>
+  <div class="panel-foot">
+    <button class="btn-secondary" onclick="关闭父类详情()">关闭</button>
   </div>
 </aside>
 <div id="挂载遮罩" class="关联遮罩" onclick="关闭挂载明细()"></div>
@@ -1997,19 +2030,100 @@ window._关联数据 = {
 };
 var _关联图标 = { '实名人':'👤', '手机号':'📞', '手机设备':'🖥️', '企微号':'💬', '个微号':'🟢', '上级':'⬆️', '对接人':'🤝' };
 function _关联转义(x) { return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-function _关联卡(it) {
+var _关联编辑态 = null; // {节,键,组,序} 当前正在编辑的关联项
+function _关联类型列表() { return ['实名人','手机号','手机设备','企微号','个微号','上级','对接人','其他']; }
+function _关联页列表() { return ['','4.1','3.2','3.3','3.1','3.4']; }
+function _关联下拉(list, cur, id, blank) {
+  var o = '<select id="'+id+'">';
+  if (blank) o += '<option value=""'+(cur===''?' selected':'')+'>'+blank+'</option>';
+  for (var i=0;i<list.length;i++) {
+    var v=list[i];
+    o += '<option value="'+_关联转义(v)+'"'+(v===cur?' selected':'')+'>'+(v||'（未建档）')+'</option>';
+  }
+  return o+'</select>';
+}
+// 普通展示卡（带编辑/删除操作按钮）。it=[类型,目标页,显示名,副文本]
+function _关联卡(it, 节, 键, 组, 序) {
   var ico = _关联图标[it[0]] || '🔗';
   var jump = it[1] ? '<button class="关联卡-跳" onclick="跳转关联(\''+it[1]+'\',\''+_关联转义(it[2])+'\')">查看 '+it[1]+' →</button>' : '';
+  var ops = '<div class="关联卡-操作">'
+          + '<button class="关联卡-编" onclick="_开始编辑关联(\''+节+'\',\''+_关联转义(键)+'\',\''+组+'\','+序+')">✎ 编辑</button>'
+          + '<button class="关联卡-删" onclick="_删除关联(\''+节+'\',\''+_关联转义(键)+'\',\''+组+'\','+序+')">✕ 删除</button>'
+          + '</div>';
   return '<div class="关联卡"><div class="关联卡-图">'+ico+'</div><div class="关联卡-体">'
        + '<div class="关联卡-名"><span class="关联卡-类">'+_关联转义(it[0])+'</span>'+_关联转义(it[2])+'</div>'
-       + '<div class="关联卡-注">'+_关联转义(it[3])+'</div></div>'+jump+'</div>';
+       + '<div class="关联卡-注">'+_关联转义(it[3])+'</div></div>'+jump+ops+'</div>';
+}
+// 编辑态卡：内联表单
+function _关联卡编辑(it, 节, 键, 组, 序) {
+  return '<div class="关联卡" style="border-color:#c4b5fd;background:#faf5ff;">'
+    + '<div class="关联卡-图">✎</div><div class="关联卡-体" style="flex:1;">'
+    + '<div class="关联编辑行"><label>类型</label>'+_关联下拉(_关联类型列表(), it[0], '_ae_类')+'</div>'
+    + '<div class="关联编辑行"><label>目标页</label>'+_关联下拉(_关联页列表(), it[1]||'', '_ae_页', '未建档（空）')+'</div>'
+    + '<div class="关联编辑行"><label>显示名</label><input id="_ae_名" value="'+_关联转义(it[2])+'"></div>'
+    + '<div class="关联编辑行"><label>备注</label><input id="_ae_注" value="'+_关联转义(it[3])+'"></div>'
+    + '<div style="margin-top:8px;display:flex;gap:7px;">'
+      + '<button class="关联编辑保存" onclick="_保存关联(\''+节+'\',\''+_关联转义(键)+'\',\''+组+'\','+序+')">保存</button>'
+      + '<button class="关联编辑取消" onclick="关闭关联档案();打开关联档案(\''+节+'\',\''+_关联转义(键)+'\')">取消</button>'
+    + '</div></div></div>';
+}
+function _取关联数组(节, 键, 组) {
+  var d = (window._关联数据[节]||{})[键];
+  if (!d) return null;
+  if (!d[组]) d[组] = [];
+  return d[组];
+}
+function _关联卡列表(arr, 节, 键, 组) {
+  if (!arr || !arr.length) return '';
+  return arr.map(function(it, i){
+    var ed = (_关联编辑态 && _关联编辑态.节===节 && _关联编辑态.键===键 && _关联编辑态.组===组 && _关联编辑态.序===i);
+    return ed ? _关联卡编辑(it, 节, 键, 组, i) : _关联卡(it, 节, 键, 组, i);
+  }).join('');
+}
+function _开始编辑关联(节, 键, 组, 序) {
+  _关联编辑态 = {节:节, 键:键, 组:组, 序:序};
+  重绘关联档案();
+}
+function _保存关联(节, 键, 组, 序) {
+  var arr = _取关联数组(节, 键, 组);
+  if (!arr || !arr[序]) return;
+  var g = function(id){ var e=document.getElementById(id); return e?e.value:''; };
+  arr[序] = [g('_ae_类'), g('_ae_页'), g('_ae_名').trim(), g('_ae_注').trim()];
+  _关联编辑态 = null;
+  重绘关联档案();
+  if (typeof 显示提示 === 'function') 显示提示('关联已保存（本页演示，刷新后还原）', '提示', 1800);
+}
+function _删除关联(节, 键, 组, 序) {
+  var arr = _取关联数组(节, 键, 组);
+  if (!arr || !arr[序]) return;
+  if (!window.confirm('确定删除这条关联？')) return;
+  arr.splice(序, 1);
+  _关联编辑态 = null;
+  重绘关联档案();
+  if (typeof 显示提示 === 'function') 显示提示('关联已删除（本页演示，刷新后还原）', '提示', 1800);
+}
+function _新增关联(节, 键, 组) {
+  var arr = _取关联数组(节, 键, 组);
+  if (!arr) return;
+  arr.push(['企微号','','', '']);
+  _关联编辑态 = {节:节, 键:键, 组:组, 序:arr.length-1};
+  重绘关联档案();
+}
+function 重绘关联档案() {
+  var open = document.getElementById('关联档案面板');
+  var key = (open && open.dataset.key) || '';
+  var sec = (open && open.dataset.sec) || '';
+  if (!key) return;
+  打开关联档案(sec, key);
 }
 function 打开关联档案(节, 键) {
   var cfg = window._关联配置[节] || { 主体:'记录', 延题:'延伸关联（1:N）' };
   var d = (window._关联数据[节] || {})[键];
   var body = document.getElementById('关联档案正文');
   var title = document.getElementById('关联档案标题');
+  var panel = document.getElementById('关联档案面板');
   if (!body || !title) return;
+  if (panel) { panel.dataset.sec = 节; panel.dataset.key = 键; }
   title.textContent = '🔗 关联档案 · ' + 键;
   if (!d) { body.innerHTML = '<div class="关联空">该记录的关联数据待补录</div>'; }
   else {
@@ -2017,10 +2131,12 @@ function 打开关联档案(节, 键) {
           + '<div class="关联主体条-名">'+_关联转义(键)+'</div>'
           + '<div class="关联主体条-摘">'+_关联转义(d.摘||'')+'</div></div>';
     h += '<div class="关联分区">直接关联（1:1）</div>';
-    h += (d.直 && d.直.length) ? d.直.map(_关联卡).join('') : '<div class="关联空">无 1:1 直接关联</div>';
+    h += _关联卡列表(d.直, 节, 键, '直') || '<div class="关联空">无 1:1 直接关联</div>';
+    h += '<div class="关联新增条"><button onclick="_新增关联(\''+节+'\',\''+_关联转义(键)+'\',\'直\')">+ 新增直接关联</button></div>';
     h += '<div class="关联分区">'+_关联转义(cfg.延题)+'</div>';
-    h += (d.延 && d.延.length) ? d.延.map(_关联卡).join('') : '<div class="关联空">暂无挂载资源</div>';
-    h += '<div class="关联只读提示">ⓘ 以上均为<strong>只读</strong>展示，修改请到对应模块。点击「查看 X.X →」可跳转到该记录的列表并定位高亮。<br>示例数据仅展示部分关联记录，统计数以各主表为准。</div>';
+    h += _关联卡列表(d.延, 节, 键, '延') || '<div class="关联空">暂无挂载资源</div>';
+    h += '<div class="关联新增条"><button onclick="_新增关联(\''+节+'\',\''+_关联转义(键)+'\',\'延\')">+ 新增延伸关联</button></div>';
+    h += '<div class="关联只读提示">ⓘ 所有关联（含直接关联、延伸关联）均可点「✎ 编辑」直接修改，或删除、新增；点「查看 X.X →」可跳转到对应记录。本页为演示，改动刷新后还原，正式数据请到各模块维护。<br>示例数据仅展示部分关联记录，统计数以各主表为准。</div>';
     body.innerHTML = h;
   }
   document.getElementById('关联遮罩').classList.add('show');
@@ -2349,6 +2465,63 @@ function _总览徽(txt, kind) {
   }
   return '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:'+bg+';color:'+fg+'">'+txt+'</span>';
 }
+// 3.6 父类详情：点「父类·企业微信」打开，展示该企微号全部信息（3.1 字段 + 挂载组 + 关联档案入口）
+function 关闭父类详情() {
+  var m = document.getElementById('父类遮罩'), p = document.getElementById('父类面板');
+  if (m) m.classList.remove('show');
+  if (p) p.classList.remove('show');
+}
+function 打开父类详情(acct) {
+  var body = document.getElementById('父类正文'), title = document.getElementById('父类标题');
+  if (!body || !title) return;
+  title.textContent = '父类详情 · 企业微信 ' + acct;
+  var accts = _总览账号态势();
+  var base = accts[acct] || {};
+  var col = _总览列号();
+  var panel = document.getElementById('面_3_1');
+  var fields = [];
+  if (panel) {
+    var rows = panel.querySelectorAll('tr.数据行');
+    for (var i=0;i<rows.length;i++) {
+      var tds = rows[i].querySelectorAll('td');
+      if (!tds.length || (tds[col['账号序号']||0].textContent||'').trim() !== acct) continue;
+      var ths = panel.querySelectorAll('thead th');
+      for (var j=0;j<tds.length && j<ths.length;j++) {
+        var sp = ths[j].querySelector('.表头字段名');
+        var nm = sp && sp.childNodes.length ? (sp.childNodes[0].textContent||'').trim() : ('列'+(j+1));
+        var v = (tds[j].textContent||'').trim();
+        if (nm && nm !== '操作') fields.push([nm, v]);
+      }
+      break;
+    }
+  }
+  var h = '<div class="关联主体条"><div class="关联主体条-标">父类 · 企业微信（企微账号）</div>'
+        + '<div class="关联主体条-名">'+_总览徽(acct,'plain')+'</div>'
+        + '<div class="关联主体条-摘">企微号是挂载组的父类：一个企微号下可挂多个主体组。下方为该企微号在 3.1 的全部字段与挂载详情。</div></div>';
+  h += '<div class="关联分区">① 企微账号全部字段（源自 3.1）</div>';
+  h += '<div class="父类字段表">';
+  fields.forEach(function(kv){
+    h += '<div class="父类字段行"><span class="父类字段名">'+_总览转义(kv[0])+'</span><span class="父类字段值">'+_总览转义(kv[1]||'—')+'</span></div>';
+  });
+  h += '</div>';
+  h += '<div class="关联分区">② 该企微号下的全部挂载组</div>';
+  var groups = (window._挂载数据||{})[acct] || [];
+  if (groups.length) {
+    h += '<div class="父类字段表">';
+    groups.forEach(function(g){
+      h += '<div class="父类字段行"><span class="父类字段名">'+_总览徽(g.企微主体,'plain')+' · '+_总览转义(g.作用及业务)+'</span>'
+        + '<span class="父类字段值">'+_总览转义(g.企微对外昵称||'—')+' · '+_总览徽(g.使用状态||'在用','use')+' · uid '+_总览转义(g.userid||'—')+'</span></div>';
+    });
+    h += '</div>';
+  } else h += '<div class="关联空">暂无挂载组</div>';
+  h += '<div class="关联分区">③ 关联档案</div>';
+  h += '<div style="padding:4px 2px 10px;"><button class="父类按钮" onclick="打开关联档案(\'3.1\',\''+_总览转义(acct)+'\')">🔗 查看 '+_总览转义(acct)+' 的完整关联档案（实名/手机号/设备/个微）→</button></div>';
+  h += '<div class="关联只读提示">ⓘ 本页汇总企微号（父类）的全部信息；挂载组的字段维护请到 3.1 对应账号的挂载抽屉，关联可在关联档案里直接编辑。</div>';
+  body.innerHTML = h;
+  document.getElementById('父类遮罩').classList.add('show');
+  document.getElementById('父类面板').classList.add('show');
+}
+function _总览转义(x) { return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function 刷新挂载总览() {
   var tbody = document.getElementById('挂载总览tbody'); if (!tbody) return;
   var fUse = (document.getElementById('总览筛选使用')||{}).value || '全部';
@@ -2381,6 +2554,7 @@ function 刷新挂载总览() {
             ? '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#f1f5f9;color:#475569;">占用中</span>'
             : '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#fef2f2;color:#dc2626;">号异常</span>');
       html += '<tr class="数据行">'
+        + '<td class="列表单元格"><button class="父类按钮" onclick="打开父类详情(\''+acct+'\')">🏢 企业微信 · '+acct+' ↗</button></td>'
         + '<td class="列表单元格"><b>'+acct+'</b>'+(g.主件?' <span class="挂主徽">主件</span>':'')+'</td>'
         + '<td class="列表单元格">'+_总览徽(base.实名人||'—','plain')+'</td>'
         + '<td class="列表单元格">'+_总览徽(base.企微状态,'qiwei')+'</td>'
@@ -2395,7 +2569,7 @@ function 刷新挂载总览() {
         + '</tr>';
     });
   });
-  tbody.innerHTML = html || '<tr><td colspan="11" class="列表单元格" style="text-align:center;color:#94a3b8;padding:24px;">没有符合条件的挂载组</td></tr>';
+  tbody.innerHTML = html || '<tr><td colspan="12" class="列表单元格" style="text-align:center;color:#94a3b8;padding:24px;">没有符合条件的挂载组</td></tr>';
   var stat = document.getElementById('挂载总览统计');
   if (stat) {
     var cards = [
