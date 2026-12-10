@@ -2493,11 +2493,16 @@ function 打开手机号关联档案(键) {
   if (pos) h += '支架 <b>'+_手机转义(pos.支架)+'</b>　·　X排Y列 <b>'+_手机转义(pos.坐标)+'</b>　·　位置类型 <b>'+_手机转义(pos.类型)+'</b>';
   else h += '<span style="color:#94a3b8;">（未关联设备，无位置信息）</span>';
   h += '　<span class="企微只读注">由「手机设备」自动带出，不可编辑</span></span></div>';
+  // 联系人链路：只读，由本手机号当前关联实名人从 4.1 的对接人→中层→实名人链路带出
+  h += '<div class="企微槽行 企微只读行"><span class="企微槽名">联系人链路 <span class="企微只读徽">只读</span></span><span class="企微槽控">';
+  if (v.实名人 && (typeof _企微链路HTML==='function')) h += _企微链路HTML(v.实名人);
+  else h += '<span style="color:#94a3b8;">（未关联实名人，暂无联系人链路）</span>';
+  h += '　<span class="企微只读注">来自 4.1，只读带出</span></span></div>';
   // 企微号、个微号（1:1 下拉更换，可换空）
   h += '<div class="关联分区">账号归属（1:1 · 下拉更换）</div>';
   h += '<div class="企微槽行"><span class="企微槽名">企微号</span><span class="企微槽控">'+_手机下拉(键,'企微号',window._手机号选项.企微号)+'</span></div>';
   h += '<div class="企微槽行"><span class="企微槽名">个微号</span><span class="企微槽控">'+_手机下拉(键,'个微号',window._手机号选项.个微号)+'</span></div>';
-  h += '<div class="关联只读提示">ⓘ 手机号为主键、只读不可改。「实名人」「手机设备」「企微号」「个微号」均可下拉更换、可换空；手机位置由设备自动带出、只读。本页为演示，改动刷新后还原。</div>';
+  h += '<div class="关联只读提示">ⓘ 手机号为主键、只读不可改。「实名人」「手机设备」「企微号」「个微号」均可下拉更换、可换空；<b>手机位置、联系人链路均只读带出</b>（手机位置取「手机设备」在 4.6 的位置，联系人链路取本号实名人在 4.1 的对接人→中层→实名人）。本页为演示，改动刷新后还原。</div>';
   body.innerHTML=h;
   document.getElementById('关联遮罩').classList.add('show');
   panel.classList.add('show');
