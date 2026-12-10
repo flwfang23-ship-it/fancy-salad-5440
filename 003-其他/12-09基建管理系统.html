@@ -213,6 +213,9 @@
 **交互：编辑账号**  <br>
 **业务用途**：调整账号用途、状态与关联资源，或由基建同事维护账号评级与封号历史；评级字段按权限可编辑，具体打分与修改权限待业务方确认。<br>
 
+**交互：关联档案（🔗）**  <br>
+**业务用途**：管理企微号的关联资源，共 5 项、**全部 1:1、只能下拉更换（可换空）、不可新增多个、不可手动输入**。①直接关联：实名人（来自 4.1）、手机号（来自 3.2）；手机号下方只读展示手机位置（位置编号＋位置名称＋位置类型，由关联设备带出、不可编辑）。②延伸关联：手机设备＝设备编号（来自 3.3）＋企微位次（主/1/2/3…）两个下拉、个微号（来自 3.4）。更换后即时生效（本页为演示，刷新还原）。<br>
+
 **交互：删除账号**  <br>
 **业务用途**：移除作废或注销账号，二次确认后连同其关联记录一并移除。<br>
 
@@ -1025,6 +1028,13 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 .关联编辑取消 { padding:5px 14px; border:1px solid #94a3b8; border-radius:5px; background:#fff; color:#475569; font-size:12px; cursor:pointer; }
 .关联新增条 { margin:6px 0 12px; padding:8px 12px; border:1px dashed #a78bfa; border-radius:7px; background:#faf5ff; text-align:center; }
 .关联新增条 button { padding:5px 14px; border:1px solid #8b5cf6; border-radius:5px; background:#8b5cf6; color:#fff; font-size:12px; cursor:pointer; }
+.企微槽行 { display:flex; gap:12px; align-items:center; padding:10px 13px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:9px; background:#fff; }
+.企微槽名 { flex:0 0 92px; font-size:13px; font-weight:600; color:#334155; }
+.企微槽控 { flex:1; font-size:12.5px; color:#0f172a; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.企微选 { padding:6px 9px; border:1px solid #cbd5e1; border-radius:5px; font-size:12.5px; color:#0f172a; background:#fff; min-width:150px; }
+.企微只读行 { background:#f8fafc; }
+.企微只读徽 { display:inline-block; font-size:10px; color:#64748b; background:#e2e8f0; border-radius:3px; padding:1px 5px; margin-left:4px; font-weight:600; }
+.企微只读注 { font-size:11px; color:#94a3b8; }
 .父类按钮 { padding:5px 10px; border:1px solid #0ea5e9; border-radius:5px; background:#f0f9ff; color:#0369a1; font-size:12px; cursor:pointer; white-space:nowrap; }
 .父类按钮:hover { background:#0ea5e9; color:#fff; }
 .父类字段表 { border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; }
@@ -2117,6 +2127,8 @@ function 重绘关联档案() {
   打开关联档案(sec, key);
 }
 function 打开关联档案(节, 键) {
+  // 3.1 企微账号走专用简洁面板：1:1 下拉更换、手机位置只读
+  if (节 === '3.1') { return 打开企微关联档案(键); }
   var cfg = window._关联配置[节] || { 主体:'记录', 延题:'延伸关联（1:N）' };
   var d = (window._关联数据[节] || {})[键];
   var body = document.getElementById('关联档案正文');
@@ -2165,6 +2177,86 @@ function 跳转关联(页, 键) {
     }
     if (typeof 显示提示 === 'function') 显示提示('该记录未在对应模块建档，需补录', '提示', 2400);
   }, 80);
+}
+</script>
+
+<script id="js-企微关联">
+// ===== 3.1 企微账号关联档案（专用简洁版）=====
+// 规格：全部 1:1；实名人/手机号/手机设备(设备编号+企微位次)/个微号 均只能下拉更换、可换空；手机位置只读、由设备带出。
+window._企微选项 = {
+  实名人:   ['','勇泽','陈敏','姜彬','李芳','王婶'],
+  手机号:   ['','13800001111','13800002222','13800003333','13800004444','13800005555','13800006666','13800007777','13800008888','13800009999'],
+  设备编号: ['','MT236','MT237','MT238','MT239'],
+  企微位次: ['','主','1','2','3','4','5','6'],
+  个微号:   ['','GW-001','GW-002','GW-003','GW-004']
+};
+// 设备 → 手机位置（位置编号/位置名称/位置类型）；由 3.3 所在位置 + 3.5 位置档案 带出，只读
+window._设备位置 = {
+  'MT236': {编号:'LOC-001',名称:'A架-01',类型:'机架'},
+  'MT237': {编号:'LOC-002',名称:'A架-12',类型:'机架'},
+  'MT238': {编号:'LOC-003',名称:'B架-05',类型:'机架'},
+  'MT239': {编号:'—',名称:'B架-11',类型:'未建档'}
+};
+// 槽位当前值：从 _关联数据['3.1'] 初始化一次
+window._企微槽 = {};
+(function init(){
+  Object.keys(window._关联数据['3.1']||{}).forEach(function(k){
+    var d=window._关联数据['3.1'][k], v={实名人:'',手机号:'',设备编号:'',企微位次:'',个微号:''};
+    (d.直||[]).forEach(function(it){
+      if(it[0]==='实名人') v.实名人=it[2]&&it[2].indexOf('（未建档）')<0?it[2]:'';
+      if(it[0]==='手机号') v.手机号=it[2]&&it[2].indexOf('无此记录')<0?it[2]:'';
+    });
+    (d.延||[]).forEach(function(it){
+      if(it[0]==='手机设备'){ v.设备编号=it[2]||''; var m=(it[3]||'').match(/位次：([^ ·]+)/); if(m){ var pw=m[1]; if(pw==='主号')pw='主'; pw=pw.replace(/^多开/,''); v.企微位次=pw; } }
+      if(it[0]==='个微号') v.个微号=it[2]||'';
+    });
+    window._企微槽[k]=v;
+  });
+})();
+function _企微转义(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function _企微下拉(键, 槽, opts) {
+  var cur = (window._企微槽[键]||{})[槽] || '';
+  var s = '<select class="企微选" onchange="_企微换(\''+_企微转义(键)+'\',\''+槽+'\',this.value)">';
+  opts.forEach(function(o){
+    var lab = o==='' ? '（空 / 未关联）' : o;
+    s += '<option value="'+_企微转义(o)+'"'+(o===cur?' selected':'')+'>'+lab+'</option>';
+  });
+  return s+'</select>';
+}
+function _企微换(键, 槽, 值) {
+  if (!window._企微槽[键]) window._企微槽[键]={实名人:'',手机号:'',设备编号:'',企微位次:'',个微号:''};
+  window._企微槽[键][槽] = 值;
+  打开企微关联档案(键);
+  if (typeof 显示提示==='function') 显示提示('已更换（本页演示，刷新后还原）','提示',1500);
+}
+function 打开企微关联档案(键) {
+  var body=document.getElementById('关联档案正文'), title=document.getElementById('关联档案标题');
+  var panel=document.getElementById('关联档案面板');
+  if(!body||!title) return;
+  if(panel){ panel.dataset.sec='3.1'; panel.dataset.key=键; }
+  title.textContent = '关联设置 · 企微号 ' + 键;
+  var v = window._企微槽[键] || {实名人:'',手机号:'',设备编号:'',企微位次:'',个微号:''};
+  var pos = window._设备位置[v.设备编号] || null;
+  var h = '<div class="关联主体条"><div class="关联主体条-标">企微账号（父类）</div>'
+        + '<div class="关联主体条-名">'+_企微转义(键)+'</div>'
+        + '<div class="关联主体条-摘">下方 5 项均为 <b>1:1</b> 关联，只能从下拉中<b>更换</b>（可换为空），不可新增多个、不可手动输入。</div></div>';
+  // 直接关联
+  h += '<div class="关联分区">直接关联（1:1）</div>';
+  h += '<div class="企微槽行"><span class="企微槽名">实名人</span><span class="企微槽控">'+_企微下拉(键,'实名人',window._企微选项.实名人)+'</span></div>';
+  h += '<div class="企微槽行"><span class="企微槽名">手机号</span><span class="企微槽控">'+_企微下拉(键,'手机号',window._企微选项.手机号)+'</span></div>';
+  // 手机位置：只读，显示在手机号下面
+  h += '<div class="企微槽行 企微只读行"><span class="企微槽名">手机位置 <span class="企微只读徽">只读</span></span><span class="企微槽控">';
+  if (pos) h += '位置编号 <b>'+_企微转义(pos.编号)+'</b>　·　位置名称 <b>'+_企微转义(pos.名称)+'</b>　·　位置类型 <b>'+_企微转义(pos.类型)+'</b>';
+  else h += '<span style="color:#94a3b8;">（未关联设备，无位置信息）</span>';
+  h += '　<span class="企微只读注">由「手机设备」自动带出，不可编辑</span></span></div>';
+  // 延伸关联
+  h += '<div class="关联分区">延伸关联（1:1）</div>';
+  h += '<div class="企微槽行"><span class="企微槽名">手机设备</span><span class="企微槽控">设备编号 '+_企微下拉(键,'设备编号',window._企微选项.设备编号)+'　企微位次 '+_企微下拉(键,'企微位次',window._企微选项.企微位次)+'</span></div>';
+  h += '<div class="企微槽行"><span class="企微槽名">个微号</span><span class="企微槽控">'+_企微下拉(键,'个微号',window._企微选项.个微号)+'</span></div>';
+  h += '<div class="关联只读提示">ⓘ 本页只做 <b>1:1 关联更换</b>：实名人、手机号、手机设备（设备编号＋企微位次）、个微号各一项，均可换空；手机位置由设备自动带出、只读。本页为演示，改动刷新后还原。</div>';
+  body.innerHTML=h;
+  document.getElementById('关联遮罩').classList.add('show');
+  panel.classList.add('show');
 }
 </script>
 
