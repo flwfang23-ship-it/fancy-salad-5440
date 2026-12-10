@@ -19,7 +19,7 @@
 - **后台页面：**
 - **3.1 企微账号管理**：核心台账，一账号一行，挂实名/手机号/手机/主体并记录评级与封号历史
 - **4.1 实名人管理**：实名来源链路与人脉关系，回答「找谁、能不能直接找到、找不到向谁追溯」
-- **4.3 主体总览看板**：按主体展示用户数与企微号数量（按作用及业务枚举）、红黄绿承载标签、创建并跟踪需求
+- **4.3 主体总览看板**：按主体展示用户数与企微号数量（按作用及业务枚举）、红黄绿承载标签，并新增、维护主体档案
 - **2.1 业务管理**：业务用自然语言提需求，AI 反推主体/号类型/数量，从 3.6 找可要号并标记业务占用中
 - **6.1 预警中心**：汇总未维护、错配、封号、掉线等预警
 - **6.2 投资人接待大屏 / 6.3 内部报警大屏**：万胜围新机房两页轮换展示
@@ -447,12 +447,12 @@
 
 当前环节：④ 登记业务需求、主体看板按评级匹配并调配账号<br>
 页面路径：基建管理系统 > 主体管理 > 主体总览看板<br>
-对下游影响：看板汇总各主体用户数与企微号数量（按作用及业务枚举）并判定红黄绿承载，支持创建需求与跨主体调配，是账号调度的主要决策入口<br>
+对下游影响：看板汇总各主体用户数与企微号数量（按作用及业务枚举）并判定红黄绿承载，支持新增、维护主体档案，是账号调度的主要决策入口<br>
 表格类型：列表页<br>
 
 #### 字段说明
 
-本页左侧列出所有主体，每行标注主体用户数与「企微号数量」单元格（多行展示接粉/发单/群主/售后/红包/群管/快团团发单/外卖接粉各角色数量，静态演示），并按承载情况打红黄绿颜色标签；支持点「+」创建需求，需求以看板形式管理，满足后关闭。
+本页列出所有主体，每行标注主体用户数与「企微号数量」单元格（展示接粉/发单/群主/售后/红包/群管/快团团发单/外卖接粉各角色数量），并按承载情况打红黄绿颜色标签；支持点「创建主体」新增主体档案。业务需求统一在 2.1 业务管理登记和跟踪。
 
 ##### [列表页字段]
 
@@ -475,8 +475,8 @@
 
 #### 列表交互
 
-**交互：创建需求**  <br>
-**业务用途**：点「+」为某主体创建需求，填写未来三个月所需各类账号的角色、数量与最低评级及提出时间；需求进入看板进行中状态。<br>
+**交互：创建主体**  <br>
+**业务用途**：点「创建主体」新增主体名称、真实公司名称、服务对象与主体用户数，保存后进入主体总览；业务需求仍在 2.1 业务管理登记。<br>
 
 **交互：查看看板详情**  <br>
 **业务用途**：点击行内「编辑」查看该主体账号结构与需求明细，作为跨主体调配依据；发现一个主体绿、另一个红时，把账号从冗余主体迁向紧张主体。<br>
@@ -1125,18 +1125,658 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 .field-card.muted { opacity: 0.35; pointer-events: none; }
 .图片灯箱.可见 { display: flex; }
 </style>
+<style id="css-双模式与正式部署">
+:root { --模式栏高: 64px; }
+body { min-width: 1120px; }
+.模式顶栏 {
+  height: var(--模式栏高); display: flex; align-items: center; gap: 20px; padding: 0 24px;
+  background: rgba(255,255,255,.96); border-bottom: 1px solid #e6eaf0;
+  box-shadow: 0 1px 10px rgba(15,23,42,.04); position: relative; z-index: 1200;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.模式产品 { display: flex; align-items: center; gap: 11px; min-width: 280px; }
+.模式产品标 { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(145deg,#0f6b8f,#123b66); position: relative; box-shadow: 0 7px 18px rgba(15,107,143,.22); }
+.模式产品标::before,.模式产品标::after { content:""; position:absolute; background:#fff; border-radius:3px; opacity:.96; }
+.模式产品标::before { width:9px; height:9px; left:8px; top:8px; box-shadow: 11px 0 0 rgba(255,255,255,.72),0 11px 0 rgba(255,255,255,.72); }
+.模式产品标::after { width:9px; height:9px; right:6px; bottom:6px; }
+.模式产品标.demo态::before,.模式产品标.demo态::after{ display:block !important; }
+.模式产品标.demo态 img { display:none !important; }
+.模式产品名 { font-size:15px; font-weight:750; color:#172033; letter-spacing:.2px; }
+.模式产品副 { margin-top:2px; font-size:11px; color:#94a3b8; }
+.模式切换 { display:flex; align-items:center; gap:4px; padding:4px; border:1px solid #e2e8f0; background:#f5f7fa; border-radius:11px; }
+.模式按钮 { min-width:112px; height:36px; padding:0 18px; border:0; border-radius:8px; background:transparent; color:#64748b; font:600 13px/1 inherit; cursor:pointer; transition:all .2s ease; }
+.模式按钮:hover { color:#0f3e5d; background:rgba(255,255,255,.72); }
+.模式按钮.激活 { color:#0f4f70; background:#fff; box-shadow:0 2px 8px rgba(15,23,42,.1); }
+.模式状态 { margin-left:auto; display:flex; align-items:center; gap:9px; color:#64748b; font-size:12px; }
+.模式状态点 { width:7px; height:7px; border-radius:50%; background:#16a34a; box-shadow:0 0 0 4px #dcfce7; }
+.模式状态标签 { padding:5px 9px; border-radius:999px; background:#f1f5f9; color:#475569; font-weight:600; }
+.应用壳 { height: calc(100vh - var(--模式栏高)); }
+
+/* 正式部署：只保留一期产品界面 */
+body[data-view-mode="formal"] { background:#f4f7fb; }
+body[data-view-mode="formal"] .应用壳 { grid-template-columns: 244px minmax(0,1fr); }
+body[data-view-mode="formal"] .泳道区,
+body[data-view-mode="formal"] .仅演示,
+body[data-view-mode="formal"] .二期菜单,
+body[data-view-mode="formal"] .任务条,
+body[data-view-mode="formal"] .流程信息卡,
+body[data-view-mode="formal"] .类型标签,
+body[data-view-mode="formal"] .信息按钮,
+body[data-view-mode="formal"] .关联只读提示,
+body[data-view-mode="formal"] .正式态说明 { display:none !important; }
+body[data-view-mode="formal"] .页面卡 > div[style*="margin-bottom:12px"][style*="font-size:13px"] { display:none !important; }
+body[data-view-mode="formal"] .菜单区 { background:linear-gradient(180deg,#111c2d 0%,#0d1726 100%); border-right:0; box-shadow:8px 0 24px rgba(15,23,42,.08); }
+body[data-view-mode="formal"] .菜单品牌 { padding:22px 20px 18px; border-bottom:1px solid rgba(255,255,255,.08); }
+body[data-view-mode="formal"] .菜单品牌名 { color:#f8fafc; font-size:15px; }
+body[data-view-mode="formal"] .菜单品牌小 { color:#8090a6; }
+body[data-view-mode="formal"] .菜单父 { padding:20px 20px 7px; color:#6f849d; font-size:11px; letter-spacing:.8px; }
+body[data-view-mode="formal"] .菜单父 span span { display:none; }
+body[data-view-mode="formal"] .菜单号 { display:none; }
+body[data-view-mode="formal"] .菜单文档,
+body[data-view-mode="formal"] .菜单叶子 { margin:2px 10px; padding:10px 12px !important; border-left:0; border-radius:8px; color:#aebdce; font-size:13px; }
+body[data-view-mode="formal"] .菜单文档:hover,
+body[data-view-mode="formal"] .菜单叶子:hover { color:#f8fafc; background:rgba(255,255,255,.07); }
+body[data-view-mode="formal"] .菜单文档.激活,
+body[data-view-mode="formal"] .菜单叶子.激活 { color:#fff; background:linear-gradient(100deg,rgba(15,107,143,.95),rgba(30,94,140,.84)); box-shadow:0 7px 16px rgba(2,44,70,.25); font-weight:650; }
+body[data-view-mode="formal"] .菜单图标 { opacity:.9; }
+body[data-view-mode="formal"] .内容区 { padding:24px 28px 40px; background:radial-gradient(circle at 95% 0%,#eaf2f9 0,transparent 26%),#f4f7fb; }
+body[data-view-mode="formal"] .页面卡 { border:1px solid rgba(226,232,240,.82); border-radius:14px; box-shadow:0 8px 28px rgba(15,23,42,.055); overflow:hidden; }
+body[data-view-mode="formal"] .页面头 { padding:20px 22px; border-bottom:1px solid #edf1f5; background:#fff; }
+body[data-view-mode="formal"] .页面头 h2 { color:#172033; font-size:20px; letter-spacing:-.2px; }
+body[data-view-mode="formal"] .工具栏 { padding:14px 18px; background:#fbfcfe; border-bottom:1px solid #edf1f5; }
+body[data-view-mode="formal"] .数据表格 { border-color:#e8edf3; }
+body[data-view-mode="formal"] .列表表头 { background:#f7f9fc; color:#526174; border-color:#e8edf3; font-size:12px; }
+body[data-view-mode="formal"] .列表单元格 { border-color:#edf1f5; }
+body[data-view-mode="formal"] .数据行:hover .列表单元格 { background:#f7fbff; }
+body[data-view-mode="formal"] .btn-primary { box-shadow:0 5px 12px rgba(15,107,143,.18); }
+body[data-view-mode="formal"] .模式产品副::after { content:" · 一期"; color:#0f6b8f; font-weight:700; }
+.正式概览 { display:none; }
+body[data-view-mode="formal"] .正式概览 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 0 16px; }
+.正式指标 { padding:16px 18px; background:linear-gradient(145deg,#fff,#f9fbfd); border:1px solid #e6ebf1; border-radius:12px; box-shadow:0 5px 16px rgba(15,23,42,.035); }
+.正式指标-label { color:#7b899a; font-size:12px; }
+.正式指标-value { margin-top:8px; color:#172033; font-size:24px; line-height:1; font-weight:760; letter-spacing:-.5px; }
+.正式指标-value small { margin-left:4px; color:#94a3b8; font-size:11px; font-weight:500; letter-spacing:0; }
+.正式指标.关注 .正式指标-value { color:#c2410c; }
+body[data-view-mode="demo"] .模式状态点 { background:#f59e0b; box-shadow:0 0 0 4px #fef3c7; }
+@media (max-width: 1320px) {
+  .模式状态 > span:not(.模式状态点):not(.模式状态标签) { display:none; }
+  body[data-view-mode="formal"] .内容区 { padding:20px; }
+}
+</style>
+<style id="css-正式部署精修">
+/* 正式态设计系统：克制的企业级资源管理后台 */
+.正式用户,.正式页标题,.正式筛选,.正式表格视图 { display:none; }
+body[data-view-mode="formal"] {
+  --formal-navy:#0b1626; --formal-navy-2:#101f33; --formal-blue:#1677a2; --formal-cyan:#1c93a8;
+  --formal-text:#172033; --formal-muted:#76859a; --formal-line:#e7ecf2; --formal-surface:#ffffff;
+  color:var(--formal-text); font-family:"Inter","PingFang SC","Microsoft YaHei",sans-serif;
+}
+body[data-view-mode="formal"] .模式顶栏 { height:68px; padding:0 28px; gap:28px; border-bottom:1px solid #e8edf3; box-shadow:0 3px 18px rgba(20,35,55,.045); }
+body[data-view-mode="formal"] { --模式栏高:68px; }
+body[data-view-mode="formal"] .模式产品 { min-width:260px; }
+body[data-view-mode="formal"] .模式产品标 { width:36px; height:36px; border-radius:11px; background:linear-gradient(145deg,#0e7595,#163c67); box-shadow:0 8px 22px rgba(14,92,128,.24); }
+body[data-view-mode="formal"] .模式产品名 { display:block; font-size:15px; font-weight:760; }
+body[data-view-mode="formal"] .模式产品副 { display:block; font-size:11px; }
+body[data-view-mode="formal"] .模式切换 { margin-left:4px; padding:3px; border-color:#e5eaf0; background:#f3f6f9; border-radius:10px; }
+body[data-view-mode="formal"] .模式按钮 { min-width:96px; height:34px; padding:0 16px; border-radius:7px; font-size:12px; }
+body[data-view-mode="formal"] .模式按钮.激活 { color:#145f80; box-shadow:0 2px 7px rgba(21,54,77,.1); }
+body[data-view-mode="formal"] .模式状态 { display:none; }
+.正式用户 { margin-left:auto; align-items:center; gap:11px; padding-left:22px; border-left:1px solid #edf0f4; }
+body[data-view-mode="formal"] .正式用户 { display:flex; }
+.正式用户头像 { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:#fff; background:linear-gradient(145deg,#1d789b,#17395f); font-size:13px; font-weight:750; }
+.正式用户信息 { display:flex; flex-direction:column; gap:2px; }
+.正式用户名 { color:#233044; font-size:12px; font-weight:650; }
+.正式用户角色 { color:#9aa5b3; font-size:10px; }
+body[data-view-mode="formal"] .应用壳 { grid-template-columns:252px minmax(0,1fr); }
+body[data-view-mode="formal"] .菜单区 { background:linear-gradient(180deg,var(--formal-navy-2),var(--formal-navy)); box-shadow:10px 0 32px rgba(12,25,43,.08); }
+body[data-view-mode="formal"] .菜单品牌 { padding:21px 22px 17px; }
+body[data-view-mode="formal"] .菜单品牌名 { font-size:14px; letter-spacing:.2px; }
+body[data-view-mode="formal"] .菜单品牌小 { margin-top:5px; color:#6f8095; font-size:10px; }
+body[data-view-mode="formal"] .菜单父 { padding:21px 22px 7px; color:#61738a; font-size:10px; font-weight:750; letter-spacing:1.2px; text-transform:uppercase; }
+body[data-view-mode="formal"] .菜单叶子 { position:relative; min-height:40px; margin:2px 12px; padding:10px 14px 10px 42px !important; border-radius:9px; color:#aeb9c8; line-height:20px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+body[data-view-mode="formal"] .菜单叶子::before { content:""; position:absolute; left:16px; top:13px; width:13px; height:13px; border:1.5px solid #61748c; border-radius:4px; box-shadow:inset 0 0 0 3px transparent; }
+body[data-view-mode="formal"] .菜单叶子:hover { transform:translateX(1px); }
+body[data-view-mode="formal"] .菜单叶子.激活 { background:linear-gradient(105deg,rgba(20,119,153,.98),rgba(20,84,126,.9)); box-shadow:0 8px 18px rgba(3,44,70,.32); }
+body[data-view-mode="formal"] .菜单叶子.激活::before { border-color:#bcecf4; background:#c6f1f4; box-shadow:inset 0 0 0 3px rgba(20,107,143,.95); }
+body[data-view-mode="formal"] .菜单图标 { display:none; }
+body[data-view-mode="formal"] .内容区 { padding:30px 36px 48px; background:linear-gradient(180deg,#f4f7fa 0%,#f7f9fb 100%); }
+body[data-view-mode="formal"] .页面卡 { max-width:1600px; margin:0 auto; border:0; border-radius:0; background:transparent; box-shadow:none; overflow:visible; }
+body[data-view-mode="formal"] .页面头 { min-height:76px; padding:0 0 22px; border:0; background:transparent; align-items:flex-end; }
+body[data-view-mode="formal"] .页面头 > h2 { display:none; }
+body[data-view-mode="formal"] .正式页标题 { display:block; }
+.正式页面包屑 { margin-bottom:8px; color:#93a0af; font-size:11px; }
+.正式页标题行 { display:flex; align-items:center; gap:10px; }
+.正式页标题行 h2 { margin:0; color:#142033; font-size:24px; line-height:1.2; font-weight:760; letter-spacing:-.5px; }
+.正式页标题行 span { padding:4px 8px; border:1px solid #d8e7ee; border-radius:999px; background:#edf7fa; color:#16708b; font-size:10px; font-weight:700; }
+.正式页说明 { margin-top:7px; color:#7e8c9e; font-size:12px; }
+body[data-view-mode="formal"] .主按钮,
+body[data-view-mode="formal"] .btn-primary { height:38px; padding:0 17px; border:0; border-radius:8px; background:linear-gradient(135deg,#147b9c,#17658c); color:#fff; box-shadow:0 7px 16px rgba(19,105,143,.2); font-size:12px; font-weight:650; }
+body[data-view-mode="formal"] .主按钮:hover,
+body[data-view-mode="formal"] .btn-primary:hover { transform:translateY(-1px); box-shadow:0 9px 20px rgba(19,105,143,.25); }
+body[data-view-mode="formal"] .正式概览 { gap:14px; margin-bottom:18px; }
+body[data-view-mode="formal"] .正式指标 { position:relative; min-height:112px; padding:20px 20px 17px; border:1px solid #e5eaf0; border-radius:13px; background:#fff; box-shadow:0 8px 22px rgba(19,35,55,.045); overflow:hidden; }
+body[data-view-mode="formal"] .正式指标::before { content:""; position:absolute; left:0; top:0; width:100%; height:3px; background:linear-gradient(90deg,#1b7ea1,#3db6b0); opacity:.75; }
+body[data-view-mode="formal"] .正式指标::after { content:""; position:absolute; right:18px; top:20px; width:32px; height:32px; border-radius:10px; background:linear-gradient(145deg,#eff8fa,#e7f1f6); }
+body[data-view-mode="formal"] .正式指标-label { color:#7e8b9b; font-size:11px; font-weight:600; }
+body[data-view-mode="formal"] .正式指标-value { margin-top:13px; font-size:28px; }
+body[data-view-mode="formal"] .正式指标-foot { margin-top:9px; color:#a0aab6; font-size:10px; }
+body[data-view-mode="formal"] .正式指标.关注::before { background:linear-gradient(90deg,#ed8c3b,#d35f37); }
+body[data-view-mode="formal"] .正式指标.关注::after { background:linear-gradient(145deg,#fff4e8,#fdebdc); }
+body[data-view-mode="formal"] .工具栏 { display:flex; align-items:center; gap:12px; min-height:62px; padding:12px 16px; border:1px solid var(--formal-line); border-bottom:0; border-radius:13px 13px 0 0; background:#fff; }
+body[data-view-mode="formal"] .搜索框 { width:300px; height:36px; border:1px solid #e2e8ef; border-radius:8px; background:#f8fafc; box-shadow:none; }
+body[data-view-mode="formal"] .搜索框 { position:relative; padding-left:34px; }
+body[data-view-mode="formal"] .搜索框::before { content:""; position:absolute; left:14px; top:10px; width:10px; height:10px; border:1.5px solid #8090a2; border-radius:50%; }
+body[data-view-mode="formal"] .搜索框::after { content:""; position:absolute; left:23px; top:19px; width:6px; height:1.5px; border-radius:2px; background:#8090a2; transform:rotate(45deg); transform-origin:left center; }
+body[data-view-mode="formal"] .搜索图标 { display:none; }
+body[data-view-mode="formal"] .搜索输入 { color:#263348; font-size:12px; }
+body[data-view-mode="formal"] .正式筛选 { display:flex; align-items:center; gap:6px; margin-left:auto; }
+.正式筛选按钮 { height:32px; padding:0 12px; border:1px solid transparent; border-radius:7px; background:transparent; color:#7b899a; font-size:11px; cursor:pointer; }
+.正式筛选按钮:hover { color:#166b8e; background:#f1f7fa; }
+.正式筛选按钮.激活 { border-color:#cfe4eb; background:#eaf5f8; color:#126887; font-weight:700; }
+body[data-view-mode="formal"] .数据表格 { width:100%; border-collapse:separate; border-spacing:0; border:1px solid var(--formal-line); border-radius:0; background:#fff; box-shadow:0 10px 26px rgba(20,36,55,.035); overflow:hidden; }
+body[data-view-mode="formal"] .列表表头 { height:44px; padding:0 16px; border:0; border-bottom:1px solid #e9edf2; background:#f8fafc; color:#778497; font-size:11px; font-weight:650; letter-spacing:.15px; }
+body[data-view-mode="formal"] .列表单元格 { padding:15px 16px; border:0; border-bottom:1px solid #eef2f5; color:#334155; font-size:12px; vertical-align:middle; }
+body[data-view-mode="formal"] .数据行:last-child .列表单元格 { border-bottom:0; }
+body[data-view-mode="formal"] .数据行:hover .列表单元格 { background:#f8fbfd; }
+body[data-view-mode="formal"] .列表脚注 { margin:0; padding:12px 16px; border:1px solid var(--formal-line); border-top:0; border-radius:0 0 13px 13px; background:#fff; color:#93a0af; font-size:11px; }
+body[data-view-mode="formal"] .数据表格 td span[style*="border-radius:4px"] { padding:4px 8px !important; border-radius:999px !important; font-size:10px !important; font-weight:650; }
+body[data-view-mode="formal"] .详情按钮,
+body[data-view-mode="formal"] .关联按钮,
+body[data-view-mode="formal"] .删除按钮 { min-width:auto; height:30px; margin:0 2px; padding:0 9px; border:0; border-radius:6px; background:transparent; color:#497086; font-size:11px; box-shadow:none; }
+body[data-view-mode="formal"] .详情按钮:hover,
+body[data-view-mode="formal"] .关联按钮:hover { background:#eaf5f8; color:#126887; }
+body[data-view-mode="formal"] .删除按钮 { color:#98a3b0; }
+body[data-view-mode="formal"] .删除按钮:hover { background:#fff0ee; color:#c74b43; }
+body[data-view-mode="formal"] .链路按钮 { border:0; background:transparent; color:#137498; font-size:12px; text-decoration:none; }
+body[data-view-mode="formal"] .演示表格视图 { display:none !important; }
+body[data-view-mode="formal"] .正式表格视图 { display:block; }
+.正式数字 { color:#1f2e43; font-size:14px; font-weight:700; }
+.正式数字 small { margin-left:3px; color:#9aa5b2; font-size:10px; font-weight:500; }
+.正式账号总数 { color:#1d2b3e; font-size:18px; font-weight:760; }
+.正式账号总数 small { margin-left:4px; color:#96a1ae; font-size:10px; font-weight:500; }
+.正式账号分类 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 6px; margin-top:7px; min-width:196px; }
+.正式账号分类 span { padding:3px 6px; border-radius:5px; background:#f1f5f8; color:#687789; font-size:9px; white-space:nowrap; }
+body[data-view-mode="formal"] #面_4_3 .数据表格 td.列表单元格:nth-child(5) { max-width:none; min-width:240px; white-space:normal !important; word-break:normal; overflow:visible; }
+.正式健康头 { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.正式健康状态 { display:flex; align-items:center; gap:6px; color:#425268; font-size:11px; font-weight:650; }
+.正式健康状态::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--health,#22a06b); box-shadow:0 0 0 3px color-mix(in srgb,var(--health,#22a06b) 14%,transparent); }
+.正式健康值 { color:#223248; font-size:16px; font-weight:760; }
+.正式健康值 small { margin-left:3px; color:#9aa5b2; font-size:9px; font-weight:500; }
+.正式进度 { height:4px; margin-top:9px; border-radius:999px; background:#edf1f5; overflow:hidden; }
+.正式进度 i { display:block; height:100%; border-radius:999px; background:var(--health,#22a06b); }
+body[data-view-mode="formal"] .drawer { top:var(--模式栏高); width:min(520px,92vw); height:calc(100vh - var(--模式栏高)); background:#fff; box-shadow:-16px 0 50px rgba(15,28,45,.16); }
+body[data-view-mode="formal"] .panel-head { min-height:66px; height:66px; padding:0 22px; border-bottom:1px solid #edf1f4; }
+body[data-view-mode="formal"] .panel-title { color:#1c293b; font-size:16px; font-weight:720; }
+body[data-view-mode="formal"] .panel-body { padding:20px 22px 28px; }
+body[data-view-mode="formal"] .panel-foot { min-height:68px; padding:12px 22px; border-top:1px solid #edf1f4; background:#fbfcfd; }
+body[data-view-mode="formal"] .overlay { top:var(--模式栏高); background:rgba(10,20,35,.35); backdrop-filter:blur(2px); }
+body[data-view-mode="formal"] .field-card { border:1px solid #e6ebf0; border-radius:9px; background:#fff; box-shadow:none; }
+body[data-view-mode="formal"] .field-type-tag,
+body[data-view-mode="formal"] .field-info-btn { display:none; }
+body[data-view-mode="formal"] .field-input,
+body[data-view-mode="formal"] .field-select { min-height:38px; border:1px solid #dfe6ed; border-radius:7px; background:#fff; }
+@media (max-width:1320px) {
+  body[data-view-mode="formal"] .应用壳 { grid-template-columns:228px minmax(0,1fr); }
+  body[data-view-mode="formal"] .内容区 { padding:24px; }
+  body[data-view-mode="formal"] .正式概览 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+</style>
+<style id="css-正式部署新版">
+/* 正式部署 v3：参考轻量 SaaS 后台，仅作用于正式部署 */
+.仅正式 { display:none !important; }
+body[data-view-mode="formal"] {
+  --formal-primary:#6366f1; --formal-primary-2:#818cf8; --formal-primary-soft:#eef2ff;
+  --formal-bg:#f5f7fb; --formal-card:#fff; --formal-text:#1f2937; --formal-muted:#6b7280;
+  --formal-line:#e9edf4; --formal-success:#10b981; --formal-warning:#f59e0b; --formal-danger:#ef4444;
+  background:var(--formal-bg); color:var(--formal-text);
+}
+body[data-view-mode="formal"] .应用壳 { grid-template-columns:248px minmax(0,1fr); }
+body[data-view-mode="formal"] .菜单区 {
+  padding:0 14px 18px; background:#fff; color:var(--formal-muted);
+  border-right:1px solid var(--formal-line); box-shadow:none;
+}
+body[data-view-mode="formal"] .菜单品牌 {
+  position:relative; min-height:82px; margin:0 0 8px; padding:22px 10px 18px 60px;
+  border-bottom:1px solid var(--formal-line);
+}
+body[data-view-mode="formal"] .菜单品牌::before {
+  content:"基"; position:absolute; left:10px; top:20px; display:grid; place-items:center;
+  width:38px; height:38px; border-radius:11px; color:#fff; font-size:17px; font-weight:800;
+  background:linear-gradient(135deg,#6366f1,#a855f7); box-shadow:0 6px 16px rgba(99,102,241,.32);
+}
+body[data-view-mode="formal"] .菜单品牌名 { color:#20283a; font-size:17px; font-weight:800; letter-spacing:.2px; }
+body[data-view-mode="formal"] .菜单品牌小 { margin-top:4px; color:#9ca3af; font-size:10px; }
+body[data-view-mode="formal"] .菜单父 {
+  padding:15px 12px 7px !important; color:#a0a7b4; font-size:10px; font-weight:750;
+  line-height:16px; letter-spacing:1.1px; text-transform:uppercase;
+}
+body[data-view-mode="formal"] .菜单叶子 {
+  min-height:42px; margin:2px 0; padding:11px 13px 11px 42px !important;
+  border-radius:10px; color:#697386; font-size:13px; font-weight:540;
+  transition:background .18s,color .18s,transform .18s;
+}
+body[data-view-mode="formal"] .菜单叶子::before {
+  left:14px; top:13px; width:16px; height:16px; border:1.5px solid #a5adba;
+  border-radius:5px; background:transparent; box-shadow:inset 0 0 0 4px #fff;
+}
+body[data-view-mode="formal"] .菜单叶子:hover { color:#31394a; background:#f7f8fb; transform:none; }
+body[data-view-mode="formal"] .菜单叶子.激活 {
+  color:var(--formal-primary); background:var(--formal-primary-soft); font-weight:720; box-shadow:none;
+}
+body[data-view-mode="formal"] .菜单叶子.激活::before {
+  border-color:var(--formal-primary); background:var(--formal-primary); box-shadow:inset 0 0 0 4px var(--formal-primary-soft);
+}
+body[data-view-mode="formal"] .菜单号 { display:none; }
+body[data-view-mode="formal"] .仅正式.菜单父 { display:block !important; }
+body[data-view-mode="formal"] .仅正式.菜单叶子 { display:flex !important; }
+body[data-view-mode="formal"] .正式原菜单 { display:none !important; }
+body[data-view-mode="formal"] .内容区 { padding:26px 28px 48px; background:var(--formal-bg); }
+body[data-view-mode="formal"] .页面卡 { max-width:1640px; }
+body[data-view-mode="formal"] .页面头 { min-height:78px; padding:0 0 20px; align-items:flex-end; }
+body[data-view-mode="formal"] .正式页面包屑 { margin-bottom:5px; color:#9ca3af; }
+body[data-view-mode="formal"] .正式页标题行 h2 { color:#202637; font-size:23px; font-weight:800; }
+body[data-view-mode="formal"] .正式页标题行 span {
+  border-color:#e0e7ff; background:#eef2ff; color:#6366f1;
+}
+body[data-view-mode="formal"] .正式页说明 { color:#8b94a4; }
+body[data-view-mode="formal"] .主按钮,
+body[data-view-mode="formal"] .btn-primary {
+  background:var(--formal-primary); box-shadow:0 5px 14px rgba(99,102,241,.2);
+}
+body[data-view-mode="formal"] .主按钮:hover,
+body[data-view-mode="formal"] .btn-primary:hover { background:#4f46e5; box-shadow:0 8px 18px rgba(99,102,241,.25); }
+body[data-view-mode="formal"] .工具栏,
+body[data-view-mode="formal"] .数据表格,
+body[data-view-mode="formal"] .列表脚注 { border-color:var(--formal-line); }
+body[data-view-mode="formal"] .正式筛选按钮.激活 { border-color:#dfe2ff; background:#eef2ff; color:#5b5ce2; }
+body[data-view-mode="formal"] .页面面板.仅正式 { display:none !important; }
+body[data-view-mode="formal"] .页面面板.仅正式.激活 { display:block !important; }
+
+/* 数据看板 */
+.数据看板周期 { display:flex; align-items:center; gap:3px; padding:3px; border-radius:9px; background:#eceff5; }
+.数据看板周期 button { height:30px; padding:0 12px; border:0; border-radius:7px; background:transparent; color:#7b8494; font-size:11px; font-weight:650; cursor:pointer; }
+.数据看板周期 button.激活 { background:#fff; color:var(--formal-primary); box-shadow:0 2px 7px rgba(17,24,39,.08); }
+.数据看板刷新 { width:36px; height:36px; margin-left:8px; border:1px solid var(--formal-line); border-radius:9px; background:#fff; color:#7d8797; cursor:pointer; }
+.数据看板刷新:hover { color:var(--formal-primary); border-color:#d8dcff; background:#fafaff; }
+.数据看板指标 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-bottom:18px; }
+.看板指标卡 {
+  position:relative; min-height:132px; padding:20px; border:1px solid var(--formal-line); border-radius:16px;
+  background:#fff; box-shadow:0 4px 20px rgba(17,24,39,.045); overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+}
+.看板指标卡:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(17,24,39,.08); }
+.看板指标头 { display:flex; align-items:center; justify-content:space-between; }
+.看板指标图标 { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; font-size:13px; font-weight:800; }
+.看板指标卡:nth-child(1) .看板指标图标 { color:#6366f1; background:#eef2ff; }
+.看板指标卡:nth-child(2) .看板指标图标 { color:#059669; background:#ecfdf5; }
+.看板指标卡:nth-child(3) .看板指标图标 { color:#d97706; background:#fffbeb; }
+.看板指标卡:nth-child(4) .看板指标图标 { color:#2563eb; background:#eff6ff; }
+.看板趋势 { padding:3px 8px; border-radius:999px; color:#059669; background:#ecfdf5; font-size:10px; font-weight:700; }
+.看板趋势.提醒 { color:#d97706; background:#fffbeb; }
+.看板指标值 { margin-top:14px; color:#202637; font-size:27px; line-height:1; font-weight:820; letter-spacing:-.6px; }
+.看板指标值 small { margin-left:4px; color:#a0a7b4; font-size:11px; font-weight:550; letter-spacing:0; }
+.看板指标名 { margin-top:7px; color:#7b8493; font-size:12px; }
+.数据看板双栏 { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr); gap:18px; margin-bottom:18px; }
+.看板面板 { padding:22px; border:1px solid var(--formal-line); border-radius:16px; background:#fff; box-shadow:0 4px 20px rgba(17,24,39,.04); }
+.看板面板头 { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.看板面板标题 { color:#252c3d; font-size:15px; font-weight:800; }
+.看板面板副标题 { margin-top:4px; color:#9aa2b0; font-size:11px; }
+.看板轻按钮 { border:0; background:transparent; color:var(--formal-primary); font-size:11px; font-weight:700; cursor:pointer; }
+.资源趋势图 { position:relative; height:246px; }
+.资源趋势图 svg { width:100%; height:100%; overflow:visible; }
+.资源趋势图 .网格 { stroke:#edf0f5; stroke-width:1; }
+.资源趋势图 .面积 { fill:url(#dashboardArea); }
+.资源趋势图 .折线 { fill:none; stroke:#6366f1; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.资源趋势图 .折线2 { fill:none; stroke:#c9ccef; stroke-width:2; stroke-dasharray:5 6; }
+.资源趋势图 .节点 { fill:#fff; stroke:#6366f1; stroke-width:3; }
+.趋势图例 { display:flex; align-items:center; gap:18px; margin-top:4px; color:#8d96a5; font-size:10px; }
+.趋势图例 span::before { content:""; display:inline-block; width:18px; height:3px; margin-right:6px; border-radius:3px; background:#6366f1; vertical-align:middle; }
+.趋势图例 span:last-child::before { height:2px; background:#c9ccef; }
+.承载环区 { display:grid; place-items:center; margin:2px 0 18px; }
+.承载环 { position:relative; width:158px; height:158px; border-radius:50%; background:conic-gradient(#10b981 0 50%,#f59e0b 50% 75%,#ef4444 75% 100%); }
+.承载环::after { content:""; position:absolute; inset:24px; border-radius:50%; background:#fff; }
+.承载环中 { position:absolute; z-index:1; inset:0; display:grid; place-content:center; text-align:center; }
+.承载环中 b { color:#202637; font-size:27px; }
+.承载环中 span { margin-top:3px; color:#9aa2b0; font-size:10px; }
+.承载图例 { display:grid; gap:10px; }
+.承载图例行 { display:flex; align-items:center; gap:8px; color:#697386; font-size:11px; }
+.承载图例点 { width:8px; height:8px; border-radius:3px; }
+.承载图例行 b { margin-left:auto; color:#2d3546; font-size:12px; }
+.数据看板底部 { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr); gap:18px; }
+.看板表格 { width:100%; border-collapse:collapse; }
+.看板表格 th { padding:10px 12px; border-bottom:1px solid var(--formal-line); color:#9aa2b0; font-size:10px; font-weight:700; text-align:left; }
+.看板表格 td { padding:13px 12px; border-bottom:1px solid #f0f2f6; color:#505b6e; font-size:11px; }
+.看板表格 tr:last-child td { border-bottom:0; }
+.看板业务名 { color:#30384a; font-weight:700; }
+.看板状态 { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; font-size:10px; font-weight:700; }
+.看板状态::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; }
+.看板状态.匹配 { color:#059669; background:#ecfdf5; }
+.看板状态.处理中 { color:#d97706; background:#fffbeb; }
+.看板状态.待处理 { color:#6366f1; background:#eef2ff; }
+.看板提醒列表 { display:grid; gap:10px; }
+.看板提醒项 { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid #edf0f4; border-radius:11px; background:#fbfcfe; cursor:pointer; }
+.看板提醒项:hover { border-color:#dfe2ff; background:#fafaff; }
+.看板提醒标 { display:grid; place-items:center; width:34px; height:34px; border-radius:9px; color:#d97706; background:#fffbeb; font-size:11px; font-weight:800; }
+.看板提醒项.高 .看板提醒标 { color:#dc2626; background:#fef2f2; }
+.看板提醒文 { min-width:0; }
+.看板提醒文 b { display:block; color:#384154; font-size:11px; }
+.看板提醒文 span { display:block; margin-top:3px; color:#9aa2b0; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.看板提醒数 { margin-left:auto; color:#343c4f; font-size:14px; font-weight:800; }
+@media (max-width:1200px) {
+  .数据看板指标 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .数据看板双栏,.数据看板底部 { grid-template-columns:1fr; }
+}
+</style>
+<style id="css-正式部署-Boss版">
+/* Boss 汇报版：以《后台演示》为基准，仅作用于正式部署，不触碰演示逻辑 */
+body[data-view-mode="formal"] {
+  --fm-bg:#f5f7fb; --fm-card:#ffffff; --fm-primary:#6366f1; --fm-primary-2:#818cf8;
+  --fm-primary-soft:#eef2ff; --fm-text:#1f2937; --fm-muted:#6b7280; --fm-faint:#9ca3af;
+  --fm-line:#e9edf4; --fm-success:#10b981; --fm-warning:#f59e0b; --fm-danger:#ef4444;
+  --fm-shadow:0 4px 20px rgba(17,24,39,.05); --fm-shadow-lg:0 12px 30px rgba(17,24,39,.10);
+  --fm-radius:16px;
+  background:var(--fm-bg); color:var(--fm-text);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+body[data-view-mode="formal"] ::-webkit-scrollbar { width:8px; height:8px; }
+body[data-view-mode="formal"] ::-webkit-scrollbar-thumb { background:#d7dce5; border-radius:8px; }
+body[data-view-mode="formal"] ::-webkit-scrollbar-track { background:transparent; }
+
+/* 顶栏 */
+body[data-view-mode="formal"] .模式顶栏 {
+  height:68px; padding:0 28px; gap:22px; background:#fff;
+  border-bottom:1px solid var(--fm-line); box-shadow:0 1px 12px rgba(17,24,39,.035);
+}
+body[data-view-mode="formal"] { --模式栏高:68px; }
+body[data-view-mode="formal"] .模式产品 { min-width:250px; gap:11px; }
+body[data-view-mode="formal"] .模式产品标 {
+  width:40px; height:40px; border-radius:11px; overflow:hidden;
+  background:#fff; border:1px solid var(--fm-line); box-shadow:0 5px 14px rgba(17,24,39,.06);
+}
+body[data-view-mode="formal"] .模式产品标::before,
+body[data-view-mode="formal"] .模式产品标::after { content:none !important; display:none !important; }
+body[data-view-mode="formal"] .模式产品标 img { display:block; width:100%; height:100%; object-fit:contain; }
+body[data-view-mode="formal"] .模式产品名 { font-size:17px; font-weight:800; letter-spacing:.3px; color:#20283a; }
+body[data-view-mode="formal"] .模式产品副 { font-size:10px; color:#9ca3af; }
+body[data-view-mode="formal"] .模式产品副::after { content:" · 一期正式版"; color:#6366f1; font-weight:700; }
+body[data-view-mode="formal"] .模式切换 { margin-left:4px; padding:3px; border:1px solid var(--fm-line); border-radius:10px; background:#f5f7fb; }
+body[data-view-mode="formal"] .模式按钮 { min-width:92px; height:34px; padding:0 14px; border-radius:7px; font-size:12px; color:var(--fm-muted); }
+body[data-view-mode="formal"] .模式按钮.激活 { color:var(--fm-primary); background:#fff; box-shadow:0 2px 8px rgba(17,24,39,.08); }
+body[data-view-mode="formal"] .模式状态 { display:none !important; }
+body[data-view-mode="formal"] .正式用户 { margin-left:0; padding-left:18px; border-left:1px solid var(--fm-line); }
+body[data-view-mode="formal"] .正式用户头像 { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#f59e0b,#ef4444); }
+body[data-view-mode="formal"] .正式用户名 { font-size:12px; font-weight:700; color:#30384a; }
+body[data-view-mode="formal"] .正式用户角色 { font-size:10px; }
+
+.正式顶栏工具 { margin-left:auto; display:flex; align-items:center; gap:12px; }
+.正式顶栏页名 { padding-left:14px; border-left:1px solid var(--fm-line); color:#20283a; font-size:13px; font-weight:700; white-space:nowrap; }
+.正式全局搜索 {
+  display:flex; align-items:center; gap:8px; width:230px; height:38px; padding:0 12px;
+  border:1px solid var(--fm-line); border-radius:10px; background:var(--fm-bg);
+}
+.正式全局搜索 svg { flex:none; width:16px; height:16px; color:var(--fm-faint); }
+.正式全局搜索 input { width:100%; border:0; outline:0; background:transparent; color:var(--fm-text); font-size:12px; }
+.正式全局搜索 input::placeholder { color:var(--fm-faint); }
+.正式顶栏图标 {
+  position:relative; width:38px; height:38px; border:1px solid var(--fm-line); border-radius:10px;
+  background:#fff; color:var(--fm-muted); display:grid; place-items:center; cursor:pointer; transition:.18s;
+}
+.正式顶栏图标:hover { color:var(--fm-primary); border-color:#d8dcff; background:#fafaff; }
+.正式顶栏图标 svg { width:18px; height:18px; display:block; }
+.正式顶栏红点 { position:absolute; top:8px; right:9px; width:7px; height:7px; border-radius:50%; background:var(--fm-danger); border:2px solid #fff; }
+.正式日期 { color:var(--fm-faint); font-size:11px; white-space:nowrap; }
+.正式通知面板 {
+  position:fixed; top:64px; right:24px; z-index:1400; display:none; width:326px; padding:14px;
+  border:1px solid var(--fm-line); border-radius:14px; background:#fff; box-shadow:0 18px 46px rgba(17,24,39,.16);
+}
+.正式通知面板.展开 { display:block; }
+.正式通知头 { display:flex; align-items:center; justify-content:space-between; padding:2px 4px 12px; }
+.正式通知头 b { font-size:13px; color:#20283a; }
+.正式通知头 span { font-size:10px; color:var(--fm-faint); }
+.正式通知项 { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #edf0f4; border-radius:10px; background:#fbfcfe; cursor:pointer; margin-top:8px; }
+.正式通知项:hover { border-color:#dfe2ff; background:#fafaff; }
+.正式通知标 { display:grid; place-items:center; width:32px; height:32px; border-radius:9px; background:#fffbeb; color:#d97706; font-size:10px; font-weight:800; flex:none; }
+.正式通知项.急 .正式通知标 { background:#fef2f2; color:#dc2626; }
+.正式通知文 { min-width:0; flex:1; }
+.正式通知文 b { display:block; color:#384154; font-size:11px; }
+.正式通知文 span { display:block; margin-top:3px; color:#9aa2b0; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.正式通知数 { color:#343c4f; font-size:13px; font-weight:800; }
+body:not([data-view-mode="formal"]) .正式顶栏工具,
+body:not([data-view-mode="formal"]) .正式导航壳,
+body:not([data-view-mode="formal"]) .正式通知面板 { display:none !important; }
+
+/* 侧栏 */
+body[data-view-mode="formal"] .应用壳 { grid-template-columns:248px minmax(0,1fr); }
+body[data-view-mode="formal"] .菜单区 { padding:0; background:#fff; border-right:1px solid var(--fm-line); box-shadow:none; }
+body[data-view-mode="formal"] .菜单区 > :not(.正式导航壳) { display:none !important; }
+.正式导航壳 { height:100%; display:flex; flex-direction:column; padding:22px 14px 18px; overflow-y:auto; }
+.正式导航品牌 { display:flex; align-items:center; gap:11px; padding:4px 10px 22px; border-bottom:1px solid var(--fm-line); margin-bottom:14px; }
+.正式导航标 {
+  width:38px; height:38px; border-radius:11px; flex:none; display:grid; place-items:center; color:#fff;
+  font-size:17px; font-weight:800; background:linear-gradient(135deg,#6366f1,#a855f7); box-shadow:0 6px 16px rgba(99,102,241,.35);
+}
+.正式导航名 { font-size:17px; font-weight:800; color:#20283a; letter-spacing:.3px; }
+.正式导航名 span { color:var(--fm-primary); }
+.正式导航副 { margin-top:3px; color:#a0a7b4; font-size:10px; }
+.正式导航品牌图 { display:block; padding:2px 6px 14px; margin-bottom:8px; text-align:center; }
+.正式导航品牌图 img { display:block; width:100%; max-width:196px; height:auto; margin:0 auto; }
+.正式导航品牌图 span { display:block; margin-top:6px; color:#a0a7b4; font-size:10px; letter-spacing:.4px; }
+.正式分组名 { padding:14px 12px 6px; color:#a0a7b4; font-size:10px; font-weight:750; letter-spacing:1px; text-transform:uppercase; }
+.正式导航项 {
+  position:relative; display:flex; align-items:center; gap:12px; min-height:42px; margin-bottom:3px;
+  padding:10px 13px; border-radius:10px; color:#6b7280; font-size:13px; font-weight:540; cursor:pointer; transition:background .18s,color .18s;
+}
+.正式导航项:hover { background:var(--fm-bg); color:#20283a; }
+.正式导航项.激活 { background:var(--fm-primary-soft); color:var(--fm-primary); font-weight:750; }
+.正式导航项.激活::before { content:""; position:absolute; left:0; top:22%; bottom:22%; width:3px; border-radius:0 3px 3px 0; background:var(--fm-primary); }
+.正式导航图 { width:19px; height:19px; flex:none; opacity:.8; }
+.正式导航图 svg { display:block; width:19px; height:19px; }
+.正式导航项.激活 .正式导航图 { opacity:1; }
+.正式导航徽 { margin-left:auto; padding:2px 7px; border-radius:20px; background:var(--fm-danger); color:#fff; font-size:10px; font-weight:700; }
+.正式侧脚 { margin-top:auto; padding:14px 10px 0; border-top:1px solid var(--fm-line); }
+.正式状态卡 { padding:14px; border:1px solid #e0e7ff; border-radius:12px; background:linear-gradient(135deg,#eef2ff,#f5f3ff); }
+.正式状态卡 b { display:block; color:#20283a; font-size:12px; }
+.正式状态卡 span { display:block; margin-top:5px; color:#7b8494; font-size:10px; line-height:1.6; }
+.正式状态卡 i { display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:var(--fm-success); box-shadow:0 0 0 3px rgba(16,185,129,.14); }
+
+/* 内容区与页头 */
+body[data-view-mode="formal"] .内容区 { padding:26px 28px 44px; background:var(--fm-bg); }
+body[data-view-mode="formal"] .页面面板 { padding:0; }
+body[data-view-mode="formal"] .页面卡 { max-width:1640px; margin:0 auto; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+body[data-view-mode="formal"] .页面头 { min-height:78px; margin-bottom:20px; padding:0 0 4px; align-items:flex-end; border:0; background:transparent; }
+body[data-view-mode="formal"] .页面头 > h2 { display:none; }
+body[data-view-mode="formal"] .正式页标题 { display:block; }
+body[data-view-mode="formal"] .正式页面包屑 { margin-bottom:6px; color:#9ca3af; font-size:11px; }
+body[data-view-mode="formal"] .正式页标题行 { display:flex; align-items:center; gap:10px; }
+body[data-view-mode="formal"] .正式页标题行 h2 { margin:0; color:#202637; font-size:23px; font-weight:800; letter-spacing:-.4px; }
+body[data-view-mode="formal"] .正式页标题行 span { padding:4px 9px; border:1px solid #e0e7ff; border-radius:999px; background:#eef2ff; color:var(--fm-primary); font-size:10px; font-weight:700; }
+body[data-view-mode="formal"] .正式页说明 { margin-top:7px; color:#8b94a4; font-size:12px; }
+body[data-view-mode="formal"] .主按钮,
+body[data-view-mode="formal"] .btn-primary {
+  height:38px; padding:0 17px; border:0; border-radius:9px; background:var(--fm-primary); color:#fff;
+  box-shadow:0 5px 14px rgba(99,102,241,.22); font-size:12px; font-weight:650;
+}
+body[data-view-mode="formal"] .主按钮:hover,
+body[data-view-mode="formal"] .btn-primary:hover { background:#4f46e5; box-shadow:0 8px 18px rgba(99,102,241,.28); }
+body[data-view-mode="formal"] .页面卡 > div[style*="background:#eff6ff"],
+body[data-view-mode="formal"] .页面卡 > div[style*="background:#f0fdf4"] { display:none !important; }
+
+/* 指标卡 */
+body[data-view-mode="formal"] .数据看板指标,
+body[data-view-mode="formal"] .正式概览 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-bottom:18px; }
+body[data-view-mode="formal"] .看板指标卡,
+body[data-view-mode="formal"] .正式指标 {
+  position:relative; min-height:132px; padding:20px; border:1px solid var(--fm-line); border-radius:var(--fm-radius);
+  background:#fff; box-shadow:var(--fm-shadow); overflow:hidden; transition:transform .2s,box-shadow .2s;
+}
+body[data-view-mode="formal"] .看板指标卡:hover,
+body[data-view-mode="formal"] .正式指标:hover { transform:translateY(-3px); box-shadow:var(--fm-shadow-lg); }
+body[data-view-mode="formal"] .正式指标::before,
+body[data-view-mode="formal"] .正式指标::after { display:none; }
+body[data-view-mode="formal"] .看板指标头 { display:flex; align-items:center; justify-content:space-between; }
+body[data-view-mode="formal"] .看板指标图标,
+body[data-view-mode="formal"] .正式指标图 {
+  display:grid; place-items:center; width:46px; height:46px; border-radius:12px;
+  font-size:12px; font-weight:800; color:var(--fm-primary); background:#eef2ff;
+}
+body[data-view-mode="formal"] .正式指标图 { margin-bottom:14px; width:44px; height:44px; }
+body[data-view-mode="formal"] .数据看板指标 > :nth-child(2) .看板指标图标,
+body[data-view-mode="formal"] .正式概览 > :nth-child(2) .正式指标图 { color:#059669; background:#ecfdf5; }
+body[data-view-mode="formal"] .数据看板指标 > :nth-child(3) .看板指标图标,
+body[data-view-mode="formal"] .正式概览 > :nth-child(3) .正式指标图 { color:#d97706; background:#fffbeb; }
+body[data-view-mode="formal"] .数据看板指标 > :nth-child(4) .看板指标图标,
+body[data-view-mode="formal"] .正式概览 > :nth-child(4) .正式指标图 { color:#2563eb; background:#eff6ff; }
+body[data-view-mode="formal"] .看板趋势 { padding:4px 9px; border-radius:999px; background:#ecfdf5; color:#059669; font-size:10px; font-weight:700; }
+body[data-view-mode="formal"] .看板趋势.提醒 { background:#fffbeb; color:#d97706; }
+body[data-view-mode="formal"] .看板指标值 { margin-top:14px; color:#202637; font-size:28px; line-height:1; font-weight:800; letter-spacing:-.6px; }
+body[data-view-mode="formal"] .看板指标值 small,
+body[data-view-mode="formal"] .正式指标-value small { margin-left:4px; color:#a0a7b4; font-size:11px; font-weight:550; letter-spacing:0; }
+body[data-view-mode="formal"] .看板指标名 { margin-top:7px; color:#7b8493; font-size:12px; }
+body[data-view-mode="formal"] .正式指标-label { color:#7b8493; font-size:11px; font-weight:650; }
+body[data-view-mode="formal"] .正式指标-value { margin-top:10px; color:#202637; font-size:27px; font-weight:800; letter-spacing:-.5px; }
+body[data-view-mode="formal"] .正式指标-foot { margin-top:8px; color:#a0a7b4; font-size:10px; }
+body[data-view-mode="formal"] .正式指标.关注 .正式指标-value { color:#d97706; }
+
+/* 看板面板与图表 */
+body[data-view-mode="formal"] .数据看板双栏 { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr); gap:18px; margin-bottom:18px; }
+body[data-view-mode="formal"] .数据看板底部 { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr); gap:18px; }
+body[data-view-mode="formal"] .看板面板 { padding:22px; border:1px solid var(--fm-line); border-radius:var(--fm-radius); background:#fff; box-shadow:var(--fm-shadow); }
+body[data-view-mode="formal"] .看板面板头 { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; }
+body[data-view-mode="formal"] .看板面板标题 { color:#252c3d; font-size:15px; font-weight:800; }
+body[data-view-mode="formal"] .看板面板副标题 { margin-top:4px; color:#9aa2b0; font-size:11px; }
+body[data-view-mode="formal"] .看板轻按钮 { color:var(--fm-primary); font-size:11px; font-weight:700; cursor:pointer; }
+body[data-view-mode="formal"] .数据看板周期 { display:flex; gap:3px; padding:3px; border-radius:9px; background:#eceff5; }
+body[data-view-mode="formal"] .数据看板周期 button { height:30px; padding:0 12px; border:0; border-radius:7px; background:transparent; color:#7b8494; font-size:11px; font-weight:650; cursor:pointer; }
+body[data-view-mode="formal"] .数据看板周期 button.激活 { background:#fff; color:var(--fm-primary); box-shadow:0 2px 7px rgba(17,24,39,.08); }
+body[data-view-mode="formal"] .数据看板刷新 { width:36px; height:36px; margin-left:8px; border:1px solid var(--fm-line); border-radius:9px; background:#fff; color:#7d8797; cursor:pointer; }
+body[data-view-mode="formal"] .数据看板刷新:hover { color:var(--fm-primary); border-color:#d8dcff; background:#fafaff; }
+body[data-view-mode="formal"] .资源趋势图 { height:250px; }
+body[data-view-mode="formal"] .资源趋势图 .网格 { stroke:#eef1f6; }
+body[data-view-mode="formal"] .资源趋势图 .折线 { stroke:var(--fm-primary); }
+body[data-view-mode="formal"] .资源趋势图 .折线2 { stroke:#c9ccef; }
+body[data-view-mode="formal"] .资源趋势图 .节点 { stroke:var(--fm-primary); }
+body[data-view-mode="formal"] .趋势图例 { display:flex; align-items:center; gap:18px; margin-top:6px; color:#8d96a5; font-size:10px; }
+body[data-view-mode="formal"] .趋势图例 span::before { content:""; display:inline-block; width:18px; height:3px; margin-right:6px; border-radius:3px; background:var(--fm-primary); vertical-align:middle; }
+body[data-view-mode="formal"] .趋势图例 span:last-child::before { height:2px; background:#c9ccef; }
+body[data-view-mode="formal"] .趋势图例 .趋势更新时间::before { display:none; }
+body[data-view-mode="formal"] .趋势更新时间 { margin-left:auto; color:#b0b7c3; }
+body[data-view-mode="formal"] .承载环区 { display:grid; place-items:center; margin:2px 0 18px; }
+body[data-view-mode="formal"] .承载环 { width:158px; height:158px; background:conic-gradient(#10b981 0 50%,#f59e0b 50% 75%,#ef4444 75% 100%); }
+body[data-view-mode="formal"] .承载图例句 { color:#697386; font-size:11px; }
+body[data-view-mode="formal"] .承载图例行 b { color:#2d3546; font-size:12px; }
+
+/* 表格 */
+body[data-view-mode="formal"] .工具栏 {
+  min-height:64px; margin:0; padding:12px 16px; border:1px solid var(--fm-line); border-bottom:0;
+  border-radius:14px 14px 0 0; background:#fff;
+}
+body[data-view-mode="formal"] .搜索框 { width:300px; height:36px; border:1px solid #e2e8ef; border-radius:9px; background:#f8fafc; }
+body[data-view-mode="formal"] .搜索输入 { color:#263348; font-size:12px; }
+body[data-view-mode="formal"] .数据表格 {
+  width:100%; border-collapse:separate; border-spacing:0; border:1px solid var(--fm-line);
+  border-radius:0 0 14px 14px; background:#fff; box-shadow:var(--fm-shadow); overflow:hidden;
+}
+body[data-view-mode="formal"] .列表表头 {
+  height:44px; padding:0 16px; border:0; border-bottom:1px solid var(--fm-line);
+  background:#f8fafc; color:#778497; font-size:11px; font-weight:700; letter-spacing:.15px;
+}
+body[data-view-mode="formal"] .列表单元格 {
+  padding:14px 16px; border:0; border-bottom:1px solid #f0f2f6; color:#505b6e;
+  font-size:12px; vertical-align:middle;
+}
+body[data-view-mode="formal"] .数据行:last-child .列表单元格 { border-bottom:0; }
+body[data-view-mode="formal"] .数据行:hover .列表单元格 { background:#fafbff; }
+body[data-view-mode="formal"] .列表脚注 {
+  margin:0; padding:13px 16px; border:1px solid var(--fm-line); border-top:0; border-radius:0 0 14px 14px;
+  background:#fff; color:#93a0af; font-size:11px; text-align:right;
+}
+body[data-view-mode="formal"] .数据表格 td span[style*="border-radius:4px"],
+body[data-view-mode="formal"] .数据表格 td span.正式状态标,
+body[data-view-mode="formal"] .看板状态 {
+  display:inline-flex !important; align-items:center; gap:5px; padding:4px 10px !important; border-radius:999px !important;
+  background:#eef2ff !important; color:#6366f1 !important; font-size:10px !important; font-weight:700; line-height:1.4;
+}
+body[data-view-mode="formal"] .数据表格 td span.正式状态标::before,
+body[data-view-mode="formal"] .看板状态::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; }
+body[data-view-mode="formal"] .数据表格 td span.正式状态-绿,
+body[data-view-mode="formal"] .看板状态.匹配 { background:#ecfdf5 !important; color:#059669 !important; }
+body[data-view-mode="formal"] .数据表格 td span.正式状态-黄,
+body[data-view-mode="formal"] .看板状态.处理中 { background:#fffbeb !important; color:#d97706 !important; }
+body[data-view-mode="formal"] .数据表格 td span.正式状态-红 { background:#fef2f2 !important; color:#dc2626 !important; }
+body[data-view-mode="formal"] .数据表格 td span.正式状态-蓝,
+body[data-view-mode="formal"] .看板状态.待处理 { background:#eef2ff !important; color:#6366f1 !important; }
+body[data-view-mode="formal"] .详情按钮,
+body[data-view-mode="formal"] .关联按钮,
+body[data-view-mode="formal"] .删除按钮 { min-width:auto; height:30px; margin:0 2px; padding:0 10px; border:0; border-radius:7px; background:transparent; color:#4f46e5; font-size:11px; box-shadow:none; }
+body[data-view-mode="formal"] .详情按钮:hover,
+body[data-view-mode="formal"] .关联按钮:hover { background:#eef2ff; color:#4338ca; }
+body[data-view-mode="formal"] .删除按钮 { color:#9aa2b0; }
+body[data-view-mode="formal"] .删除按钮:hover { background:#fef2f2; color:#dc2626; }
+body[data-view-mode="formal"] .链路按钮 { color:var(--fm-primary); font-size:11px; font-weight:650; }
+body[data-view-mode="formal"] .正式导出 { margin-left:10px; padding:5px 11px; border:1px solid var(--fm-line); border-radius:7px; background:#fff; color:#6b7280; font-size:10px; font-weight:650; cursor:pointer; }
+body[data-view-mode="formal"] .正式导出:hover { border-color:#d8dcff; color:var(--fm-primary); background:#fafaff; }
+body[data-view-mode="formal"] .看板表格 th { padding:10px 12px; border-bottom:1px solid var(--fm-line); color:#9aa2b0; font-size:10px; font-weight:700; text-align:left; }
+body[data-view-mode="formal"] .看板表格 td { padding:13px 12px; border-bottom:1px solid #f0f2f6; color:#505b6e; font-size:11px; }
+body[data-view-mode="formal"] .看板表格 tr:last-child td { border-bottom:0; }
+body[data-view-mode="formal"] .看板业务名 { color:#30384a; font-weight:700; }
+body[data-view-mode="formal"] .看板提醒项 { padding:12px; border:1px solid #edf0f4; border-radius:11px; background:#fbfcfe; cursor:pointer; }
+body[data-view-mode="formal"] .看板提醒项:hover { border-color:#dfe2ff; background:#fafaff; }
+body[data-view-mode="formal"] .看板提醒标 { width:34px; height:34px; border-radius:9px; background:#fffbeb; color:#d97706; font-size:11px; font-weight:800; }
+body[data-view-mode="formal"] .看板提醒项.高 .看板提醒标 { background:#fef2f2; color:#dc2626; }
+
+/* 抽屉 */
+body[data-view-mode="formal"] .drawer { top:68px; width:min(480px,92vw); height:calc(100vh - 68px); border-radius:18px 0 0 18px; box-shadow:-12px 0 40px rgba(15,23,42,.18); }
+body[data-view-mode="formal"] .panel-head { min-height:68px; height:68px; padding:0 24px; border-bottom:1px solid var(--fm-line); }
+body[data-view-mode="formal"] .panel-title { color:#20283a; font-size:16px; font-weight:800; }
+body[data-view-mode="formal"] .panel-body { padding:22px 24px 28px; }
+body[data-view-mode="formal"] .panel-foot { min-height:68px; padding:14px 24px; border-top:1px solid var(--fm-line); background:#fcfdff; }
+body[data-view-mode="formal"] .overlay { top:68px; background:rgba(15,23,42,.45); }
+body[data-view-mode="formal"] .field-card { border:1px solid var(--fm-line); border-radius:10px; box-shadow:none; }
+body[data-view-mode="formal"] .field-input,
+body[data-view-mode="formal"] .field-select { min-height:38px; border:1px solid #dfe6ed; border-radius:8px; background:#fff; }
+
+@media (max-width:1400px) {
+  .正式日期 { display:none; }
+  .正式全局搜索 { width:190px; }
+}
+@media (max-width:1200px) {
+  body[data-view-mode="formal"] .应用壳 { grid-template-columns:228px minmax(0,1fr); }
+  body[data-view-mode="formal"] .内容区 { padding:24px; }
+  body[data-view-mode="formal"] .数据看板指标,
+  body[data-view-mode="formal"] .正式概览 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body[data-view-mode="formal"] .数据看板双栏,
+  body[data-view-mode="formal"] .数据看板底部 { grid-template-columns:1fr; }
+  .正式全局搜索 { display:none; }
+}
+</style>
 </head>
-<body>
+<body data-view-mode="formal">
+<header class="模式顶栏">
+  <div class="模式产品">
+    <span class="模式产品标" aria-hidden="true"><img src="assets/基建管理后台-icon.png" alt=""></span>
+    <span><span class="模式产品名">基建管理系统</span><span class="模式产品副">基础资源与业务调配平台</span></span>
+  </div>
+  <div class="模式切换" role="tablist" aria-label="页面展示模式">
+    <button id="模式按钮_demo" class="模式按钮" role="tab" aria-selected="false" onclick="切换展示模式('demo')">演示稿</button>
+    <button id="模式按钮_formal" class="模式按钮 激活" role="tab" aria-selected="true" onclick="切换展示模式('formal')">正式部署</button>
+  </div>
+  <div class="模式状态"><span class="模式状态点"></span><span id="模式说明">一期部署预览</span><span id="模式状态标签" class="模式状态标签">正式视图</span></div>
+  <div class="正式用户"><span class="正式用户头像">基</span><span class="正式用户信息"><span class="正式用户名">基础设施管理</span><span class="正式用户角色">系统管理员</span></span></div>
+</header>
 <div class="应用壳">
 <aside class="泳道区"><h3>设计如何解决问题</h3><p class="侧栏导语">8 条业务流程，点开看每条怎么定位、追溯和处置问题账号（废号不可合并，只能预防或作废）。</p><div class="流程入口" onclick="打开流程图('00')"><span class="入口号">00</span><span class="入口文"><span class="入口标题">全局链路总览</span><span class="入口问题"><b>问题：</b>1700 个号大量是备用号（企微正常但使用业务无分组）、数据散落多表，在用与备用分不清</span></span><span class="入口签 zong">总览</span></div><div class="流程入口" onclick="打开流程图('01')"><span class="入口号">01</span><span class="入口文"><span class="入口标题">废号识别与作废处置</span><span class="入口问题"><b>问题：</b>业务催着要号，但大量是「找得到人接不到码 / 接码可用找不到人」的废号；两类不能合并，只能标记作废或提前预防</span></span><span class="入口签 yi">一期</span></div><div class="流程入口" onclick="打开流程图('02')"><span class="入口号">02</span><span class="入口文"><span class="入口标题">实名人建链与追溯</span><span class="入口问题"><b>问题：</b>账号出事时，不知道该找谁、能不能直接找到、找不到往哪追</span></span><span class="入口签 yi">一期</span></div><div class="流程入口" onclick="打开流程图('03')"><span class="入口号">03</span><span class="入口文"><span class="入口标题">账号评级</span><span class="入口问题"><b>问题：</b>号好不好用没有统一标准，重要业务可能分到随时失联的废号</span></span><span class="入口签 yi">一期</span></div><div class="流程入口" onclick="打开流程图('04')"><span class="入口号">04</span><span class="入口文"><span class="入口标题">业务需求匹配</span><span class="入口问题"><b>问题：</b>业务要什么号、有什么要求说不清，只能靠人记、靠人挑</span></span><span class="入口签 yi">一期</span></div><div class="流程入口" onclick="打开流程图('05')"><span class="入口号">05</span><span class="入口文"><span class="入口标题">主体承载与调配</span><span class="入口问题"><b>问题：</b>账号散在各主体，有的闲置有的到顶，看不到也调不动</span></span><span class="入口签 yi">一期</span></div><div class="流程入口" onclick="打开流程图('06')"><span class="入口号">06</span><span class="入口文"><span class="入口标题">预警处理</span><span class="入口问题"><b>问题：</b>未维护数据、错配、封号、掉线靠人发现，发现时已经晚了</span></span><span class="入口签 er">二期</span></div><div class="流程入口" onclick="打开流程图('07')"><span class="入口号">07</span><span class="入口文"><span class="入口标题">大屏展示</span><span class="入口问题"><b>问题：</b>基建规模和风险没有对外展示、对内监控的窗口</span></span><span class="入口签 er">二期</span></div></aside>
 <nav class="菜单区">
 <div class="菜单品牌"><div class="菜单品牌名">基建管理系统</div><div class="菜单品牌小">B 端业务原型 · v2 母版</div></div>
-<div class="菜单父"><span>1.0 需求与流程</span></div>
-<div class="菜单文档 子级 激活" data-menu-page="1" onclick="切换页面('1')"><span class="菜单号">001</span><span>需求背景与目标</span></div>
-<div class="菜单文档 子级" data-menu-page="2" onclick="切换页面('2')"><span class="菜单号">002</span><span>业务流程</span></div>
-<div class="菜单文档 子级" data-menu-page="3" onclick="切换页面('3')"><span class="菜单号">003</span><span>名词定义</span></div>
-<div class="菜单父" style="padding-top:8px;padding-bottom:2px;"><span>📁 2.0 业务需求</span></div>
-<div class="菜单叶子" style="padding-left:44px;" data-menu-page="2.1" onclick="切换页面('2.1')"><span class="菜单号">2.1</span><span class="菜单图标">🧾</span><span>业务管理</span></div>
+<div class="菜单父 仅演示"><span>1.0 需求与流程</span></div>
+<div class="菜单文档 子级 仅演示 激活" data-menu-page="1" onclick="切换页面('1')"><span class="菜单号">001</span><span>需求背景与目标</span></div>
+<div class="菜单文档 子级 仅演示" data-menu-page="2" onclick="切换页面('2')"><span class="菜单号">002</span><span>业务流程</span></div>
+<div class="菜单文档 子级 仅演示" data-menu-page="3" onclick="切换页面('3')"><span class="菜单号">003</span><span>名词定义</span></div>
+<div class="菜单父 仅正式"><span>业务总览</span></div>
+<div class="菜单叶子 仅正式" data-menu-page="0.1" onclick="切换页面('0.1')"><span>数据看板</span></div>
+<div class="菜单叶子 仅正式" data-menu-page="2.1" onclick="切换页面('2.1')"><span>业务需求</span></div>
+<div class="菜单叶子 仅正式" data-menu-page="4.3" onclick="切换页面('4.3')"><span>主体总览</span></div>
+<div class="菜单父 正式原菜单" style="padding-top:8px;padding-bottom:2px;"><span>📁 2.0 业务需求</span></div>
+<div class="菜单叶子 正式原菜单" style="padding-left:44px;" data-menu-page="2.1" onclick="切换页面('2.1')"><span class="菜单号">2.1</span><span class="菜单图标">🧾</span><span>业务管理</span></div>
 <div class="菜单父" style="padding-top:8px;padding-bottom:2px;"><span>📁 3.0 账号与设备资源</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="3.1" onclick="切换页面('3.1')"><span class="菜单号">3.1</span><span class="菜单图标">📱</span><span>企微账号管理</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="3.2" onclick="切换页面('3.2')"><span class="菜单号">3.2</span><span class="菜单图标">📞</span><span>手机号管理</span></div>
@@ -1146,7 +1786,7 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <div class="菜单父" style="padding-top:8px;padding-bottom:2px;"><span>📁 4.0 归属与支撑底座</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="4.1" onclick="切换页面('4.1')"><span class="菜单号">4.1</span><span class="菜单图标">👤</span><span>实名人管理</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="4.2" onclick="切换页面('4.2')"><span class="菜单号">4.2</span><span class="菜单图标">🖥️</span><span>服务器管理</span></div>
-<div class="菜单叶子" style="padding-left:44px;" data-menu-page="4.3" onclick="切换页面('4.3')"><span class="菜单号">4.3</span><span class="菜单图标">📊</span><span>主体总览看板</span></div>
+<div class="菜单叶子 正式原菜单" style="padding-left:44px;" data-menu-page="4.3" onclick="切换页面('4.3')"><span class="菜单号">4.3</span><span class="菜单图标">📊</span><span>主体总览看板</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="4.5" onclick="切换页面('4.5')"><span class="菜单号">4.5</span><span class="菜单图标">📜</span><span>营业执照管理</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="4.6" onclick="切换页面('4.6')"><span class="菜单号">4.6</span><span class="菜单图标">📍</span><span>手机位置管理</span></div>
 <div class="菜单父" style="padding-top:8px;padding-bottom:2px;"><span>📁 5.0 快团团管理<br><span style="display:inline-block;margin-left:18px;font-size:11px;opacity:.65;font-weight:400;">（仅记录，不关联）</span></span></div>
@@ -1155,10 +1795,10 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="5.3" onclick="切换页面('5.3')"><span class="菜单号">5.3</span><span>快团团手机号登记</span></div>
 <div class="菜单父" style="padding-top:8px;padding-bottom:2px;"><span>📁 6.0 费用管理</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="4.4" onclick="切换页面('4.4')"><span class="菜单号">4.4</span><span class="菜单图标">💰</span><span>基建费用管理</span></div>
-<div class="菜单父" style="padding-top:8px;padding-bottom:2px;"><span>📁 99 二期XXXXXX</span></div>
-<div class="菜单叶子" style="padding-left:44px;" data-menu-page="6.1" onclick="切换页面('6.1')"><span class="菜单号">6.1</span><span class="菜单图标">🚨</span><span>预警中心</span></div>
-<div class="菜单叶子" style="padding-left:44px;" data-menu-page="6.2" onclick="切换页面('6.2')"><span class="菜单号">6.2</span><span>投资人接待大屏</span></div>
-<div class="菜单叶子" style="padding-left:44px;" data-menu-page="6.3" onclick="切换页面('6.3')"><span class="菜单号">6.3</span><span>内部报警大屏</span></div>
+<div class="菜单父 二期菜单" style="padding-top:8px;padding-bottom:2px;"><span>📁 99 二期规划</span></div>
+<div class="菜单叶子 二期菜单" style="padding-left:44px;" data-menu-page="6.1" onclick="切换页面('6.1')"><span class="菜单号">6.1</span><span class="菜单图标">🚨</span><span>预警中心</span></div>
+<div class="菜单叶子 二期菜单" style="padding-left:44px;" data-menu-page="6.2" onclick="切换页面('6.2')"><span class="菜单号">6.2</span><span>投资人接待大屏</span></div>
+<div class="菜单叶子 二期菜单" style="padding-left:44px;" data-menu-page="6.3" onclick="切换页面('6.3')"><span class="菜单号">6.3</span><span>内部报警大屏</span></div>
 </nav>
 <main class="内容区" id="内容区">
 <div id="任务条" class="任务条"><div class="任务条-头"><span class="任务条-徽章">执行中</span><span id="任务条号" class="任务条-号"></span><button class="任务条-关" onclick="隐藏任务条()" title="关闭">×</button></div><div id="任务条步条" class="任务条-步条"></div><div class="任务条-体">
@@ -1175,6 +1815,87 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <div id="任务条异常" class="任务条-说明 任务条-异常"></div>
 </div>
 </div><div class="任务条-脚"><button onclick="任务步(-1)">← 上一步</button><button onclick="任务步(1)">下一步 →</button><button class="任务条-回" onclick="返回流程图()">↩ 返回流程图</button></div></div>
+<section class="页面面板 仅正式" id="面_0_1" data-page="0.1">
+  <div class="页面卡">
+    <div class="页面头">
+      <h2>数据看板</h2>
+      <div style="display:flex;align-items:center;">
+        <div class="数据看板周期" aria-label="看板统计周期">
+          <button onclick="切换看板周期(this,'近7天')">近7天</button>
+          <button class="激活" onclick="切换看板周期(this,'近30天')">近30天</button>
+          <button onclick="切换看板周期(this,'本季度')">本季度</button>
+        </div>
+        <button class="数据看板刷新" onclick="刷新数据看板()" title="刷新数据" aria-label="刷新数据">↻</button>
+      </div>
+    </div>
+
+    <div class="数据看板指标">
+      <article class="看板指标卡">
+        <div class="看板指标头"><span class="看板指标图标">企微</span><span class="看板趋势">较上月 +4.8%</span></div>
+        <div class="看板指标值">1,700<small>个</small></div><div class="看板指标名">企微账号总量</div>
+      </article>
+      <article class="看板指标卡">
+        <div class="看板指标头"><span class="看板指标图标">可用</span><span class="看板趋势">可用率 78.6%</span></div>
+        <div class="看板指标值">1,336<small>个</small></div><div class="看板指标名">当前可用账号</div>
+      </article>
+      <article class="看板指标卡">
+        <div class="看板指标头"><span class="看板指标图标">需求</span><span class="看板趋势 提醒">3 项待处理</span></div>
+        <div class="看板指标值">12<small>项</small></div><div class="看板指标名">本月业务需求</div>
+      </article>
+      <article class="看板指标卡">
+        <div class="看板指标头"><span class="看板指标图标">主体</span><span class="看板趋势">健康 2 个</span></div>
+        <div class="看板指标值">4<small>个</small></div><div class="看板指标名">运营主体</div>
+      </article>
+    </div>
+
+    <div class="数据看板双栏">
+      <article class="看板面板">
+        <div class="看板面板头"><div><div class="看板面板标题">账号资源趋势</div><div class="看板面板副标题" id="看板周期说明">近30天账号规模与可用资源变化</div></div><button class="看板轻按钮" onclick="切换页面('3.1')">查看账号明细 →</button></div>
+        <div class="资源趋势图" aria-label="账号资源趋势图">
+          <svg viewBox="0 0 760 240" preserveAspectRatio="none" role="img">
+            <defs><linearGradient id="dashboardArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity=".24"/><stop offset="1" stop-color="#6366f1" stop-opacity=".02"/></linearGradient></defs>
+            <line class="网格" x1="30" y1="28" x2="742" y2="28"/><line class="网格" x1="30" y1="78" x2="742" y2="78"/><line class="网格" x1="30" y1="128" x2="742" y2="128"/><line class="网格" x1="30" y1="178" x2="742" y2="178"/><line class="网格" x1="30" y1="228" x2="742" y2="228"/>
+            <path class="面积" d="M30,178 C88,171 116,151 172,155 S258,119 315,128 S402,92 458,104 S545,65 601,75 S687,42 742,50 L742,228 L30,228 Z"/>
+            <path class="折线2" d="M30,195 C95,190 118,179 172,181 S260,158 315,162 S405,139 458,144 S545,116 601,122 S690,98 742,103"/>
+            <path class="折线" d="M30,178 C88,171 116,151 172,155 S258,119 315,128 S402,92 458,104 S545,65 601,75 S687,42 742,50"/>
+            <circle class="节点" cx="172" cy="155" r="4"/><circle class="节点" cx="315" cy="128" r="4"/><circle class="节点" cx="458" cy="104" r="4"/><circle class="节点" cx="601" cy="75" r="4"/><circle class="节点" cx="742" cy="50" r="4"/>
+          </svg>
+        </div>
+        <div class="趋势图例"><span>账号总量</span><span>可用账号</span></div>
+      </article>
+      <article class="看板面板">
+        <div class="看板面板头"><div><div class="看板面板标题">主体承载状态</div><div class="看板面板副标题">按用户与接粉账号比例统计</div></div><button class="看板轻按钮" onclick="切换页面('4.3')">主体总览 →</button></div>
+        <div class="承载环区"><div class="承载环"><div class="承载环中"><b>4</b><span>运营主体</span></div></div></div>
+        <div class="承载图例">
+          <div class="承载图例行"><span class="承载图例点" style="background:#10b981"></span><span>健康</span><b>2 个</b></div>
+          <div class="承载图例行"><span class="承载图例点" style="background:#f59e0b"></span><span>临界</span><b>1 个</b></div>
+          <div class="承载图例行"><span class="承载图例点" style="background:#ef4444"></span><span>超载</span><b>1 个</b></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="数据看板底部">
+      <article class="看板面板">
+        <div class="看板面板头"><div><div class="看板面板标题">近期业务需求</div><div class="看板面板副标题">需要基建团队持续跟进的账号申请</div></div><button class="看板轻按钮" onclick="切换页面('2.1')">全部需求 →</button></div>
+        <table class="看板表格"><thead><tr><th>业务</th><th>账号角色</th><th>需求数量</th><th>期望时间</th><th>当前状态</th></tr></thead><tbody>
+          <tr><td class="看板业务名">私域增长项目</td><td>接粉号</td><td>32 个</td><td>12月15日</td><td><span class="看板状态 匹配">匹配中</span></td></tr>
+          <tr><td class="看板业务名">年末会员活动</td><td>群主号</td><td>18 个</td><td>12月18日</td><td><span class="看板状态 处理中">处理中</span></td></tr>
+          <tr><td class="看板业务名">新区域试运营</td><td>售后号</td><td>12 个</td><td>12月22日</td><td><span class="看板状态 待处理">待处理</span></td></tr>
+          <tr><td class="看板业务名">老客召回计划</td><td>发单号</td><td>20 个</td><td>12月25日</td><td><span class="看板状态 匹配">匹配中</span></td></tr>
+        </tbody></table>
+      </article>
+      <article class="看板面板">
+        <div class="看板面板头"><div><div class="看板面板标题">风险与待办</div><div class="看板面板副标题">优先处理影响账号可用性的事项</div></div><span class="看板趋势 提醒">共 17 项</span></div>
+        <div class="看板提醒列表">
+          <div class="看板提醒项 高" onclick="切换页面('4.3')"><span class="看板提醒标">急</span><span class="看板提醒文"><b>盐城主体承载超限</b><span>用户/接粉号比例已超过建议阈值</span></span><span class="看板提醒数">1</span></div>
+          <div class="看板提醒项" onclick="切换页面('3.1')"><span class="看板提醒标">实名</span><span class="看板提醒文"><b>账号实名链路待补充</b><span>部分企微账号无法定位实名联系人</span></span><span class="看板提醒数">8</span></div>
+          <div class="看板提醒项" onclick="切换页面('3.2')"><span class="看板提醒标">接码</span><span class="看板提醒文"><b>手机号接码状态待核实</b><span>近期未完成接码可用性确认</span></span><span class="看板提醒数">5</span></div>
+          <div class="看板提醒项" onclick="切换页面('2.1')"><span class="看板提醒标">需求</span><span class="看板提醒文"><b>业务需求等待受理</b><span>超过一个工作日尚未进入匹配</span></span><span class="看板提醒数">3</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
 <section class="页面面板 激活" id="面_1" data-page="1"><div class="页面卡"><div class="页面头"><h2>需求背景与目标</h2></div><div class="文档正文"><h3 class="阅读节标题">1.1 为什么要做</h3>
 <p><strong>公司约有 1700 个企微账号，其中大量是「备用号」。</strong>备用号＝企微状态正常、但使用业务没有分组，只是插在手机架上暂时没有用途；在用号须「企微状态正常 + 使用业务有分组」两项同时满足，备用号可在「基建全盘点」表中直接查到。问题拆成三层来看：</p>
 <ul>
@@ -1190,7 +1911,7 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <ul>
 <li><strong>3.1 企微账号管理</strong>：核心台账，一账号一行，挂实名/手机号/手机/主体并记录评级与封号历史</li>
 <li><strong>4.1 实名人管理</strong>：实名来源链路与人脉关系，回答「找谁、能不能直接找到、找不到向谁追溯」</li>
-<li><strong>4.3 主体总览看板</strong>：按主体展示用户数与企微号数量（按作用及业务枚举）、红黄绿承载标签、创建并跟踪需求</li>
+<li><strong>4.3 主体总览看板</strong>：按主体展示用户数与企微号数量（按作用及业务枚举）、红黄绿承载标签，并新增、维护主体档案</li>
 <li><strong>2.1 业务管理</strong>：业务用自然语言提需求，AI 反推主体/号类型/数量，从 3.6 找可要号并标记业务占用中</li>
 <li><strong>6.1 预警中心</strong>：汇总未维护、错配、封号、掉线等预警</li>
 <li><strong>6.2 投资人接待大屏 / 6.3 内部报警大屏</strong>：万胜围新机房两页轮换展示</li>
@@ -1279,7 +2000,7 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <div class="列表脚注">共 9 条记录</div>
 </div></section>
 <section class="页面面板" id="面_3_6" data-page="3.6"><div class="页面卡"><div class="页面头"><h2>挂载组总览</h2><button class="btn-secondary" onclick="切换页面('3.1')">回 3.1 企微账号管理</button></div>
-<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:9px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;line-height:1.7;"><b>这一页把 3.1 收在每个账号抽屉里的挂载组全部平铺出来，用于「要号」时直接挑。两个判断互不相干：</b><br>
+<div class="正式态说明" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:9px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;line-height:1.7;"><b>这一页把 3.1 收在每个账号抽屉里的挂载组全部平铺出来，用于「要号」时直接挑。两个判断互不相干：</b><br>
 ① <b>企微状态</b>（企微号层面）＝<b>整个号能不能用</b>，只有「正常」可用，「扫脸验证/掉线」不可用；　② <b>使用状态</b>（挂载组层面）＝<b>这个主体挂载能不能给业务用</b>，只有「备用」可调配，「在用」已占用。<br>
 <b>可要的号 ＝ 企微状态正常 ＋ 使用状态备用</b>（表中标「✅可要」）；可要的号被 2.1 业务需求选中后，要号判定变为「🔒 业务占用中」，并在「详情·关联」里只读显示占用它的业务、可跳转 2.1 查看。列表显示<b>挂载组自身字段</b>＋<b>父级企微账号（来自 3.1，只读）</b>两列：一列是账号身份/状态，一列是手机资源与联系人链路（手机位置/手机实名人/联系人链路均由父账号只读带出）。挂载组<b>只与企微账号关联</b>，其余信息到 3.1 企微账号管理查看。</div>
 <div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">数据口径：一行=一个挂载组，列表显示挂载组自身字段＋父级企微账号（3.1）两列（账号身份/状态、手机与联系人链路，均只读）；挂载组只与企微账号关联，其余信息到 3.1 企微账号管理查看</span></div></div>
@@ -1349,10 +2070,16 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <section class="页面面板" id="面_5_2" data-page="5.2"><div class="页面卡"><div class="页面头"><h2>快团团设备登记</h2><button class="主按钮" onclick="打开表单弹窗('5.2','新增')">+ 新增</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">当前环节：① 建档实名/手机号/手机/个微/企微账号并建强关联</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">基建管理系统 &gt; 快团团管理 &gt;</span> <span class="路径末段">快团团设备登记</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">快团团所用手机设备与手机卡的归档台账，区分创建者与管理。</span></div></div></div><div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索团名称"></div></div><div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;">来源原表「快团团设备登记-归档」；「是否创建者」用于区分创建者与管理员。</div><table class="数据表格"><thead><tr><th class="列表表头"><span class="表头字段名">团名称<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('团名称', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">设备编号<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('设备编号', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">手机卡编号<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('手机卡编号', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">绑定手机号<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('绑定手机号', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">是否创建者<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('是否创建者', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">管理员信息<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('管理员信息', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">存放位置<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('存放位置', event)">ⓘ</button></th><th class="列表表头 操作列">操作</th></tr></thead><tbody><tr class="数据行"><td class="列表单元格">快团团-淘客1团</td><td class="列表单元格">MT236</td><td class="列表单元格">SIM-0031</td><td class="列表单元格">13900001111</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">是</span></td><td class="列表单元格">陈敏 · 在职</td><td class="列表单元格">A架 1行1列</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('5.2','编辑', {团名称:'快团团-淘客1团',设备编号:'MT236',手机卡编号:'SIM-0031',绑定手机号:'13900001111',是否创建者:'是',管理员信息:'陈敏 · 在职',存放位置:'A架 1行1列',_壳节编号:'5.2'})">编辑</button> <button class="删除按钮" onclick="确认删除('5.2', {团名称:'快团团-淘客1团',设备编号:'MT236',手机卡编号:'SIM-0031',绑定手机号:'13900001111',是否创建者:'是',管理员信息:'陈敏 · 在职',存放位置:'A架 1行1列',_壳节编号:'5.2'})">删除</button></td></tr><tr class="数据行"><td class="列表单元格">快团团-淘客2团</td><td class="列表单元格">MT237</td><td class="列表单元格">SIM-0032</td><td class="列表单元格">13900002222</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">否</span></td><td class="列表单元格">姜彬 · 在职</td><td class="列表单元格">A架 1行3列</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('5.2','编辑', {团名称:'快团团-淘客2团',设备编号:'MT237',手机卡编号:'SIM-0032',绑定手机号:'13900002222',是否创建者:'否',管理员信息:'姜彬 · 在职',存放位置:'A架 1行3列',_壳节编号:'5.2'})">编辑</button> <button class="删除按钮" onclick="确认删除('5.2', {团名称:'快团团-淘客2团',设备编号:'MT237',手机卡编号:'SIM-0032',绑定手机号:'13900002222',是否创建者:'否',管理员信息:'姜彬 · 在职',存放位置:'A架 1行3列',_壳节编号:'5.2'})">删除</button></td></tr><tr class="数据行"><td class="列表单元格">快团团-外卖1团</td><td class="列表单元格">MT238</td><td class="列表单元格">SIM-0033</td><td class="列表单元格">13800003333</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">是</span></td><td class="列表单元格">李芳 · 在职</td><td class="列表单元格">A架 2行2列</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('5.2','编辑', {团名称:'快团团-外卖1团',设备编号:'MT238',手机卡编号:'SIM-0033',绑定手机号:'13800003333',是否创建者:'是',管理员信息:'李芳 · 在职',存放位置:'A架 2行2列',_壳节编号:'5.2'})">编辑</button> <button class="删除按钮" onclick="确认删除('5.2', {团名称:'快团团-外卖1团',设备编号:'MT238',手机卡编号:'SIM-0033',绑定手机号:'13800003333',是否创建者:'是',管理员信息:'李芳 · 在职',存放位置:'A架 2行2列',_壳节编号:'5.2'})">删除</button></td></tr></tbody></table></div></section>
 <section class="页面面板" id="面_5_3" data-page="5.3"><div class="页面卡"><div class="页面头"><h2>快团团手机号登记</h2><button class="主按钮" onclick="打开表单弹窗('5.3','新增')">+ 新增</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">当前环节：① 建档实名/手机号/手机/个微/企微账号并建强关联</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">基建管理系统 &gt; 快团团管理 &gt;</span> <span class="路径末段">快团团手机号登记</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">快团团专用手机卡台账，关联 3.2 手机号管理与存放位置。</span></div></div></div><div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索团名称"></div></div><div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;">来源原表「快团团手机号登记-归档」；手机号与 3.2 手机号管理一一对应。</div><table class="数据表格"><thead><tr><th class="列表表头"><span class="表头字段名">团名称<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('团名称', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">绑定手机号<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('绑定手机号', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">手机卡编号<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('手机卡编号', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">设备编号<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('设备编号', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">位置名称<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('位置名称', event)">ⓘ</button></th><th class="列表表头 操作列">操作</th></tr></thead><tbody><tr class="数据行"><td class="列表单元格">快团团-淘客1团</td><td class="列表单元格">13900001111</td><td class="列表单元格">SIM-0031</td><td class="列表单元格">MT236</td><td class="列表单元格">A架 1行1列</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('5.3','编辑', {团名称:'快团团-淘客1团',绑定手机号:'13900001111',手机卡编号:'SIM-0031',设备编号:'MT236',位置名称:'A架 1行1列',_壳节编号:'5.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('5.3', {团名称:'快团团-淘客1团',绑定手机号:'13900001111',手机卡编号:'SIM-0031',设备编号:'MT236',位置名称:'A架 1行1列',_壳节编号:'5.3'})">删除</button></td></tr><tr class="数据行"><td class="列表单元格">快团团-淘客2团</td><td class="列表单元格">13900002222</td><td class="列表单元格">SIM-0032</td><td class="列表单元格">MT237</td><td class="列表单元格">A架 1行3列</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('5.3','编辑', {团名称:'快团团-淘客2团',绑定手机号:'13900002222',手机卡编号:'SIM-0032',设备编号:'MT237',位置名称:'A架 1行3列',_壳节编号:'5.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('5.3', {团名称:'快团团-淘客2团',绑定手机号:'13900002222',手机卡编号:'SIM-0032',设备编号:'MT237',位置名称:'A架 1行3列',_壳节编号:'5.3'})">删除</button></td></tr><tr class="数据行"><td class="列表单元格">快团团-外卖1团</td><td class="列表单元格">13800003333</td><td class="列表单元格">SIM-0033</td><td class="列表单元格">MT238</td><td class="列表单元格">A架 2行2列</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('5.3','编辑', {团名称:'快团团-外卖1团',绑定手机号:'13800003333',手机卡编号:'SIM-0033',设备编号:'MT238',位置名称:'A架 2行2列',_壳节编号:'5.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('5.3', {团名称:'快团团-外卖1团',绑定手机号:'13800003333',手机卡编号:'SIM-0033',设备编号:'MT238',位置名称:'A架 2行2列',_壳节编号:'5.3'})">删除</button></td></tr><tr class="数据行"><td class="列表单元格">快团团-发单3团</td><td class="列表单元格">13800004444</td><td class="列表单元格">SIM-0034</td><td class="列表单元格">DEV-041</td><td class="列表单元格">万胜围机房 1行1列</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('5.3','编辑', {团名称:'快团团-发单3团',绑定手机号:'13800004444',手机卡编号:'SIM-0034',设备编号:'DEV-041',位置名称:'万胜围机房 1行1列',_壳节编号:'5.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('5.3', {团名称:'快团团-发单3团',绑定手机号:'13800004444',手机卡编号:'SIM-0034',设备编号:'DEV-041',位置名称:'万胜围机房 1行1列',_壳节编号:'5.3'})">删除</button></td></tr></tbody></table></div></section>
 <section class="页面面板" id="面_4_2" data-page="4.2"><div class="页面卡"><div class="页面头"><h2>服务器管理</h2><button class="主按钮" onclick="打开表单弹窗('4.2','新增')">+ 新增</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">当前环节：① 建档实名/手机号/手机/个微/企微账号并建强关联</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">基建管理系统 &gt; 资源管理 &gt;</span> <span class="路径末段">服务器管理</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">服务器与云服务器账号台账，到期前预警续费，异常状态进入内部报警。</span></div></div></div><div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索服务器账户"></div></div><div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;">来源原表「服务器表」「赚傻老外」；密钥类示例均已脱敏，真实值在游戏内另存。到期时间用于续费预警。</div><table class="数据表格"><thead><tr><th class="列表表头"><span class="表头字段名">服务器账户<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('服务器账户', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">服务器IP<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('服务器IP', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">后台账户<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('后台账户', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">到期时间<span class="类型标签 date">date</span></span><button class="信息按钮" onclick="显示字段弹窗('到期时间', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">状态<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('状态', event)">ⓘ</button></th><th class="列表表头 操作列">操作</th></tr></thead><tbody><tr class="数据行"><td class="列表单元格">root</td><td class="列表单元格">10.0.0.12</td><td class="列表单元格">admin_ws</td><td class="列表单元格">2027-06-30</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">正常</span></td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.2','编辑', {服务器账户:'root',服务器IP:'10.0.0.12',后台账户:'admin_ws',到期时间:'2027-06-30',状态:'正常',SecretId:'AKID********',SecretKey:'********（脱敏）',MFA密钥:'********（脱敏）',账号问题:'—',备注:'示例数据',_壳节编号:'4.2'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.2', {服务器账户:'root',服务器IP:'10.0.0.12',后台账户:'admin_ws',到期时间:'2027-06-30',状态:'正常',SecretId:'AKID********',SecretKey:'********（脱敏）',MFA密钥:'********（脱敏）',账号问题:'—',备注:'示例数据',_壳节编号:'4.2'})">删除</button></td></tr><tr class="数据行"><td class="列表单元格">root</td><td class="列表单元格">10.0.0.18</td><td class="列表单元格">admin_sc</td><td class="列表单元格">2027-03-15</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">正常</span></td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.2','编辑', {服务器账户:'root',服务器IP:'10.0.0.18',后台账户:'admin_sc',到期时间:'2027-03-15',状态:'正常',SecretId:'AKID********',SecretKey:'********（脱敏）',MFA密钥:'********（脱敏）',账号问题:'—',备注:'示例数据',_壳节编号:'4.2'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.2', {服务器账户:'root',服务器IP:'10.0.0.18',后台账户:'admin_sc',到期时间:'2027-03-15',状态:'正常',SecretId:'AKID********',SecretKey:'********（脱敏）',MFA密钥:'********（脱敏）',账号问题:'—',备注:'示例数据',_壳节编号:'4.2'})">删除</button></td></tr><tr class="数据行"><td class="列表单元格">ubuntu</td><td class="列表单元格">10.0.1.07</td><td class="列表单元格">admin_kc</td><td class="列表单元格">2026-12-20</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#fef2f2;color:#dc2626">异常</span></td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.2','编辑', {服务器账户:'ubuntu',服务器IP:'10.0.1.07',后台账户:'admin_kc',到期时间:'2026-12-20',状态:'异常',SecretId:'AKID********',SecretKey:'********（脱敏）',MFA密钥:'********（脱敏）',账号问题:'—',备注:'示例数据',_壳节编号:'4.2'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.2', {服务器账户:'ubuntu',服务器IP:'10.0.1.07',后台账户:'admin_kc',到期时间:'2026-12-20',状态:'异常',SecretId:'AKID********',SecretKey:'********（脱敏）',MFA密钥:'********（脱敏）',账号问题:'—',备注:'示例数据',_壳节编号:'4.2'})">删除</button></td></tr></tbody></table></div></section>
-<section class="页面面板" id="面_4_3" data-page="4.3"><div class="页面卡"><div class="页面头"><h2>主体总览看板</h2><button class="主按钮" onclick="打开表单弹窗('4.3','新增')">+ 创建需求</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">③</span><span class="流程信息卡-环节名">当前环节：② 登记业务需求、主体看板按评级匹配并调配账号</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">基建管理系统 &gt; 主体管理 &gt;</span> <span class="路径末段">主体总览看板</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">看板汇总各主体用户数与企微号数量（按作用及业务枚举）并判定红黄绿承载，支持创建需求与跨主体调配，是账号调度的主要决策入口</span></div></div></div>
-<div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索主体名称/真实公司"></div></div>
-<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;">主体总览：主体身份、规模与账号承载在同一张表里维护；「企微号数量」按作用及业务枚举逐行展示各角色数量（静态演示）；承载标签展示公式「用户/接粉号=值（标准值10）」并判红黄绿（阈值待确认）。</div>
-<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#15803d;"><b>主体增减同步（接口方案，待开发确认）：</b>账号散在各主体、有的闲置有的调不动，只有来需求才排查。会上提出用企微接口同步主体增减——企微后台新增主体、删除主体时，本系统实时跟随更新，省掉人工维护。注意：接口数据有加密，需做字段映射标注；具体可行性取决于授权与接入方式（自建应用或第三方）。待陈哥把企微主体相关截图发到飞书后，再识别接口字段、确认接入方式。</div>
+<section class="页面面板" id="面_4_3" data-page="4.3"><div class="页面卡"><div class="页面头"><h2>主体总览看板</h2><button class="主按钮" onclick="打开表单弹窗('4.3','新增')">+ 创建主体</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">③</span><span class="流程信息卡-环节名">当前环节：② 登记业务需求、主体看板按评级匹配并调配账号</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">基建管理系统 &gt; 主体管理 &gt;</span> <span class="路径末段">主体总览看板</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">看板汇总各主体用户数与企微号数量（按作用及业务枚举）并判定红黄绿承载，支持新增和维护主体档案，是账号调度的主要决策入口</span></div></div></div>
+<div class="正式概览">
+  <div class="正式指标"><div class="正式指标-label">运营主体</div><div class="正式指标-value">4<small>个</small></div><div class="正式指标-foot">当前纳入统一管理</div></div>
+  <div class="正式指标"><div class="正式指标-label">主体用户规模</div><div class="正式指标-value">500<small>万</small></div><div class="正式指标-foot">覆盖全部在管主体</div></div>
+  <div class="正式指标"><div class="正式指标-label">企微号挂载</div><div class="正式指标-value">885<small>个</small></div><div class="正式指标-foot">按业务角色汇总</div></div>
+  <div class="正式指标 关注"><div class="正式指标-label">需要关注</div><div class="正式指标-value">2<small>个主体</small></div><div class="正式指标-foot">临界 1 · 超载 1</div></div>
+</div>
+<div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input id="正式主体搜索" class="搜索输入" type="text" placeholder="搜索主体名称或公司"></div><div class="正式筛选"><button class="正式筛选按钮 激活" data-health="all" onclick="筛选正式主体('all',this)">全部主体</button><button class="正式筛选按钮" data-health="green" onclick="筛选正式主体('green',this)">健康</button><button class="正式筛选按钮" data-health="yellow" onclick="筛选正式主体('yellow',this)">临界</button><button class="正式筛选按钮" data-health="red" onclick="筛选正式主体('red',this)">超载</button></div></div>
+<div class="正式态说明" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;">主体总览：主体身份、规模与账号承载在同一张表里维护；「企微号数量」按作用及业务枚举逐行展示各角色数量（静态演示）；承载标签展示公式「用户/接粉号=值（标准值10）」并判红黄绿（阈值待确认）。</div>
+<div class="正式态说明" style="background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#15803d;"><b>主体增减同步（接口方案，待开发确认）：</b>账号散在各主体、有的闲置有的调不动，只有来需求才排查。会上提出用企微接口同步主体增减——企微后台新增主体、删除主体时，本系统实时跟随更新，省掉人工维护。注意：接口数据有加密，需做字段映射标注；具体可行性取决于授权与接入方式（自建应用或第三方）。待陈哥把企微主体相关截图发到飞书后，再识别接口字段、确认接入方式。</div>
 <table class="数据表格"><thead><tr><th class="列表表头"><span class="表头字段名">主体名称<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('主体名称', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">真实公司名称<span class="类型标签 link">关联 4.5</span></span><button class="信息按钮" onclick="显示字段弹窗('真实公司名称', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">服务对象<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('服务对象', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">主体用户数<span class="类型标签 number">number</span></span><button class="信息按钮" onclick="显示字段弹窗('主体用户数', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">企微号数量<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('企微号数量', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">承载标签<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('承载标签', event)">ⓘ</button></th><th class="列表表头 操作列">操作</th></tr></thead><tbody>
 <tr class="数据行"><td class="列表单元格">企微卡</td><td class="列表单元格"><button class="链路按钮" onclick="跳转关联('4.5','广州企微卡科技')" title="查看营业执照档案">广州企微卡科技 ↗</button></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">自有</span></td><td class="列表单元格">1000000</td><td class="列表单元格" style="font-size:12px;line-height:1.7;white-space:nowrap;">接粉号数：100<br>发单号数：35<br>群主号数：20<br>售后号数：15<br>红包号数：12<br>群管号数：8<br>快团团发单数：25<br>外卖接粉数：40</td><td class="列表单元格"><div style="font-size:12px;color:#475569;margin-bottom:4px;white-space:nowrap;">用户/接粉号=<b style="color:#027a48">8</b>（标准值10）</div><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">绿</span></td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.3','编辑', {主体名称:'企微卡',真实公司名称:'广州企微卡科技',服务对象:'自有',主体用户数:'1000000',承载标签:'绿',_壳节编号:'4.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.3', {主体名称:'企微卡',真实公司名称:'广州企微卡科技',服务对象:'自有',主体用户数:'1000000',承载标签:'绿',_壳节编号:'4.3'})">删除</button></td></tr>
 <tr class="数据行"><td class="列表单元格">分分团</td><td class="列表单元格"><button class="链路按钮" onclick="跳转关联('4.5','广州分分团网络')" title="查看营业执照档案">广州分分团网络 ↗</button></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">合作伙伴</span></td><td class="列表单元格">1000000</td><td class="列表单元格" style="font-size:12px;line-height:1.7;white-space:nowrap;">接粉号数：60<br>发单号数：22<br>群主号数：15<br>售后号数：10<br>红包号数：8<br>群管号数：6<br>快团团发单数：18<br>外卖接粉数：28</td><td class="列表单元格"><div style="font-size:12px;color:#475569;margin-bottom:4px;white-space:nowrap;">用户/接粉号=<b style="color:#c2410c">11</b>（标准值10）</div><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#fff7ed;color:#c2410c">黄</span></td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.3','编辑', {主体名称:'分分团',真实公司名称:'广州分分团网络',服务对象:'合作伙伴',主体用户数:'1000000',承载标签:'黄',_壳节编号:'4.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.3', {主体名称:'分分团',真实公司名称:'广州分分团网络',服务对象:'合作伙伴',主体用户数:'1000000',承载标签:'黄',_壳节编号:'4.3'})">删除</button></td></tr>
@@ -1421,7 +2148,7 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
   <div id="表单弹窗正文" class="panel-body"></div>
   <div class="panel-foot">
     <button class="btn-secondary" onclick="关闭表单弹窗()">取消</button>
-    <button class="主按钮" onclick="显示提示('已保存（演示环境，不落库）', '成功', 2200);关闭表单弹窗();">保存</button>
+    <button class="主按钮" onclick="显示提示(document.body.dataset.viewMode==='formal'?'已保存':'已保存（演示环境，不落库）', '成功', 2200);关闭表单弹窗();">保存</button>
   </div>
 </aside>
 <div id="关联遮罩" class="关联遮罩" onclick="关闭关联档案()"></div>
@@ -1516,12 +2243,16 @@ window._阶段泳道映射 = {"1": 1, "2": 1, "3": 1, "4": 2, "5": 3, "6": 4};
 <script id="js-页面切换">
 // 唯一导航函数：叶子菜单 onclick="切换页面('3.1')"。父节点不可点，无展开收起逻辑。
 function 切换页面(页码) {
+  var 正式禁用页 = ['1','2','3','6.1','6.2','6.3'];
+  if (document.body && document.body.dataset.viewMode === 'formal' && 正式禁用页.indexOf(String(页码)) >= 0) 页码 = '0.1';
   隐藏任务条();
   document.querySelectorAll('.页面面板').forEach(function(p) { p.classList.remove('激活'); });
   var panel = document.getElementById('面_' + String(页码).replace(/\./g, '_'));
   if (panel) panel.classList.add('激活');
   document.querySelectorAll('.菜单文档,.菜单叶子').forEach(function(a) { a.classList.remove('激活'); });
-  var link = document.querySelector('[data-menu-page="' + 页码 + '"]');
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-menu-page="' + 页码 + '"]'));
+  var formal = document.body && document.body.dataset.viewMode === 'formal';
+  var link = links.filter(function(el){ return formal ? el.classList.contains('仅正式') : !el.classList.contains('仅正式'); })[0] || links[0];
   if (link) link.classList.add('激活');
   var c = document.getElementById('内容区'); if (c) c.scrollTop = 0;
   更新泳道高亮(页码);
@@ -1588,13 +2319,19 @@ function 打开表单弹窗(节编号, 模式, 行数据) {
   var 字段名列表 = (window._表单字段按节 && window._表单字段按节[节编号]) ? window._表单字段按节[节编号] : [];
   var 字典 = window._字段字典 || {};
   var 字段列表 = 字段名列表.map(function(n){ return 字典[n] || {名称:n}; });
-  titleEl.textContent = 模式 + ' · ' + 节编号;
+  if (document.body && document.body.dataset.viewMode === 'formal') {
+    var 正式页名 = (window._正式页面定义 && window._正式页面定义[节编号]) ? window._正式页面定义[节编号][1] : 节编号;
+    titleEl.textContent = 节编号 === '4.3' ? (模式 === '新增' ? '创建主体' : '编辑主体') : (模式 + ' · ' + 正式页名);
+  } else titleEl.textContent = 模式 + ' · ' + 节编号;
   var html = '<div class="编辑卡片区">';
   var 控制逻辑块 = (window._新增控制逻辑 && window._新增控制逻辑[节编号]) ? window._新增控制逻辑[节编号] : '';
   if (控制逻辑块) html += 控制逻辑块;
   function 取值(f) { return (行数据 && 行数据[f.名称] !== undefined && 行数据[f.名称] !== '') ? 行数据[f.名称] : (f.示例值 || ''); }
   function 控件(f) {
     var 节只读字段 = (window._节主键只读 && window._节主键只读[节编号]) || [];
+    if (节编号 === '4.3' && 模式 === '新增' && f.名称 === '主体名称') return '<input class="field-input" value="" placeholder="请输入主体名称">';
+    if (节编号 === '4.3' && 模式 === '新增' && f.名称 === '真实公司名称') return '<select class="field-select"><option value="">请选择关联公司</option><option>广州企微卡科技</option><option>广州分分团网络</option><option>科创信息</option><option>盐城网络科技</option><option>万胜围贸易</option></select>';
+    if (节编号 === '4.3' && 模式 === '新增' && f.名称 === '主体用户数') return '<input class="field-input" value="" placeholder="请输入主体用户数">';
     if (f.编辑性 === '只读' || 节只读字段.indexOf(f.名称) >= 0) return '<span class="field-readonly">' + (取值(f) || '系统自动生成') + '</span>';
     if (f.基础类型 === 'enum') {
       var opts = (f.枚举值 || '').split(/[、,，]/).filter(Boolean);
@@ -1708,7 +2445,7 @@ window._新增字段分组["3.3"]=[{组名:"设备信息",字段:["设备编号"
 window._新增字段分组["3.4"]=[{组名:"个微信息",字段:["个微标识","个微状态"]}];
 
 
-window._新增字段分组["4.3"]=[{组名:"主体身份",字段:["主体名称","真实公司名称","服务对象"]},{组名:"规模与账号",字段:["主体用户数","企微号数量"]},{组名:"承载",字段:["承载标签"]}];
+window._新增字段分组["4.3"]=[{组名:"主体身份",字段:["主体名称","真实公司名称","服务对象"]},{组名:"主体规模",字段:["主体用户数"]}];
 
 window._新增字段分组["2.1"]=[{组名:"需求信息",字段:["业务名称"]},{组名:"状态与时间",字段:["业务状态","提出时间"]}];
 
@@ -4354,6 +5091,439 @@ function 确认导入() {
   显示提示(msg, '成功', 4000);
   var btn = document.getElementById('导入确认按钮'); if (btn) btn.style.display = 'none';
 }
+</script>
+
+<script id="js-双模式切换">
+window._模式页面记忆 = { demo:'1', formal:'0.1' };
+window._正式文案原值 = new WeakMap();
+window._正式文案节点 = [];
+window._正式主体筛选 = 'all';
+window._正式页面定义 = {
+  '0.1':['业务总览','数据看板','集中查看账号资源、业务需求、主体承载与风险待办'],
+  '2.1':['业务总览','业务需求','集中登记业务需求并跟踪账号匹配与占用结果'],
+  '3.1':['账号与设备','企微账号管理','统一管理企微账号、实名、设备与主体挂载关系'],
+  '3.2':['账号与设备','手机号管理','维护手机号、卡状态与接码可用性'],
+  '3.3':['账号与设备','手机设备管理','管理挂机设备、位置与在线状态'],
+  '3.4':['账号与设备','个微账号管理','维护个人微信账号及配套资源'],
+  '3.6':['账号与设备','挂载组总览','按主体和业务角色查看可调配的账号资源'],
+  '4.1':['归属与底座','实名人管理','维护实名来源、联系人和追溯链路'],
+  '4.2':['归属与底座','服务器管理','统一管理服务器账号、状态与到期信息'],
+  '4.3':['业务总览','主体总览','查看主体规模、资源承载与健康状态'],
+  '4.5':['归属与底座','营业执照管理','维护公司证照与企微主体归属'],
+  '4.6':['归属与底座','手机位置管理','按支架与格位管理设备位置'],
+  '5.1':['快团团管理','快团团账号登记','维护快团团账号与绑定资源'],
+  '5.2':['快团团管理','快团团设备登记','维护快团团使用设备信息'],
+  '5.3':['快团团管理','快团团手机号登记','维护快团团绑定手机号'],
+  '4.4':['费用管理','基建费用管理','记录基建收支、归属项目与核销状态']
+};
+
+function _初始化正式页面标题(){
+  Object.keys(window._正式页面定义).forEach(function(page){
+    var panel=document.getElementById('面_'+page.replace(/\./g,'_'));
+    var head=panel&&panel.querySelector('.页面头');
+    if(!head||head.querySelector('.正式页标题')) return;
+    var d=window._正式页面定义[page], box=document.createElement('div');
+    box.className='正式页标题';
+    box.innerHTML='<div class="正式页面包屑">基建管理系统　/　'+d[0]+'</div>'+
+      '<div class="正式页标题行"><h2>'+d[1]+'</h2><span>一期</span></div>'+
+      '<div class="正式页说明">'+d[2]+'</div>';
+    head.insertBefore(box,head.firstChild);
+  });
+}
+function _应用正式导航(mode){
+  var labels={'2.0':'业务协同','3.0':'账号与设备','4.0':'归属与底座','5.0':'快团团管理','6.0':'费用管理'};
+  document.querySelectorAll('.菜单父').forEach(function(el){
+    if(!el.dataset.demoHtml) el.dataset.demoHtml=el.innerHTML;
+    if(mode==='demo'){ el.innerHTML=el.dataset.demoHtml; return; }
+    var txt=el.textContent||'', key=Object.keys(labels).filter(function(k){return txt.indexOf(k)>=0;})[0];
+    if(key) el.innerHTML='<span>'+labels[key]+'</span>';
+  });
+}
+function _包裹演示视图(cell){
+  var old=document.createElement('div'); old.className='演示表格视图';
+  while(cell.firstChild) old.appendChild(cell.firstChild);
+  cell.appendChild(old); return old;
+}
+function _装饰主体表格(){
+  var panel=document.getElementById('面_4_3'); if(!panel) return;
+  var rows=panel.querySelectorAll('tbody tr.数据行');
+  rows.forEach(function(row){
+    if(row.dataset.formalDecorated==='1') return;
+    var cells=row.querySelectorAll('td.列表单元格'); if(cells.length<7) return;
+    var userOld=_包裹演示视图(cells[3]);
+    var rawUser=parseInt((userOld.textContent||'').replace(/\D/g,''),10)||0;
+    var user=document.createElement('div'); user.className='正式表格视图 正式数字';
+    user.innerHTML=(rawUser>=10000?(rawUser/10000).toLocaleString('zh-CN'):' '+rawUser.toLocaleString('zh-CN'))+'<small>'+(rawUser>=10000?'万用户':'用户')+'</small>';
+    cells[3].appendChild(user);
+
+    var accountOld=_包裹演示视图(cells[4]), text=(accountOld.innerHTML||'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]+>/g,''), pairs=[];
+    text.split(/\n+/).forEach(function(line){ var m=line.match(/^\s*([^：:]+)[：:]\s*(\d+)/); if(m) pairs.push([m[1].replace(/数$/,''),parseInt(m[2],10)]); });
+    var total=pairs.reduce(function(s,p){return s+p[1];},0), account=document.createElement('div');
+    account.className='正式表格视图';
+    account.innerHTML='<div class="正式账号总数">'+total+'<small>个账号</small></div><div class="正式账号分类">'+
+      pairs.map(function(p){return '<span>'+p[0]+' '+p[1]+'</span>';}).join('')+'</div>';
+    cells[4].appendChild(account);
+
+    var healthOld=_包裹演示视图(cells[5]), healthText=healthOld.textContent||'';
+    var valueMatch=healthText.match(/用户\/接粉号=(\d+)/), value=valueMatch?parseInt(valueMatch[1],10):0;
+    var state=healthText.indexOf('红')>=0?'red':(healthText.indexOf('黄')>=0?'yellow':'green');
+    var meta={green:['健康','#1f9d70'],yellow:['临界','#d69224'],red:['超载','#d4554b']}[state];
+    var health=document.createElement('div'); health.className='正式表格视图';
+    health.innerHTML='<div class="正式健康头"><span class="正式健康状态" style="--health:'+meta[1]+'">'+meta[0]+'</span><span class="正式健康值">'+value+'<small>用户/接粉号</small></span></div>'+
+      '<div class="正式进度" style="--health:'+meta[1]+'"><i style="width:'+Math.min(100,Math.round(value/15*100))+'%"></i></div>';
+    cells[5].appendChild(health); row.dataset.health=state; row.dataset.formalDecorated='1';
+  });
+  var input=document.getElementById('正式主体搜索');
+  if(input&&!input.dataset.bound){ input.addEventListener('input',_执行正式主体筛选); input.dataset.bound='1'; }
+}
+function _执行正式主体筛选(){
+  var q=((document.getElementById('正式主体搜索')||{}).value||'').trim().toLowerCase();
+  var visible=0, total=0;
+  document.querySelectorAll('#面_4_3 tbody tr.数据行').forEach(function(row){
+    total++;
+    var healthOk=window._正式主体筛选==='all'||row.dataset.health===window._正式主体筛选;
+    var textOk=!q||(row.textContent||'').toLowerCase().indexOf(q)>=0;
+    var show=healthOk&&textOk; row.style.display=show?'':'none'; if(show) visible++;
+  });
+  var foot=document.querySelector('#面_4_3 .列表脚注');
+  if(foot){ if(!foot.dataset.originalText) foot.dataset.originalText=foot.textContent; foot.textContent=(visible===total&&!q)?foot.dataset.originalText:('显示 '+visible+' 条，共 '+total+' 条记录'); }
+}
+function 筛选正式主体(health,btn){
+  window._正式主体筛选=health||'all';
+  document.querySelectorAll('.正式筛选按钮').forEach(function(b){b.classList.toggle('激活',b===btn);});
+  _执行正式主体筛选();
+}
+function _重置正式主体筛选(){
+  window._正式主体筛选='all';
+  var input=document.getElementById('正式主体搜索'); if(input) input.value='';
+  document.querySelectorAll('.正式筛选按钮').forEach(function(b){b.classList.toggle('激活',b.dataset.health==='all');});
+  document.querySelectorAll('#面_4_3 tbody tr.数据行').forEach(function(row){row.style.display='';});
+  var foot=document.querySelector('#面_4_3 .列表脚注'); if(foot&&foot.dataset.originalText) foot.textContent=foot.dataset.originalText;
+}
+
+function 切换看板周期(btn,label){
+  document.querySelectorAll('.数据看板周期 button').forEach(function(b){ b.classList.toggle('激活',b===btn); });
+  var desc=document.getElementById('看板周期说明');
+  if(desc) desc.textContent=label+'账号规模与可用资源变化';
+}
+function 刷新数据看板(){
+  var now=new Date(), pad=function(n){return String(n).padStart(2,'0');};
+  var msg='数据已刷新 · '+pad(now.getHours())+':'+pad(now.getMinutes());
+  if(typeof 显示提示==='function') 显示提示(msg,'成功',1800);
+}
+
+function _清理正式文案(root) {
+  root = root || document.body;
+  if (!root || document.body.dataset.viewMode !== 'formal') return;
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode:function(node){
+      var p = node.parentElement;
+      if (!p || p.closest('script,style,.模式顶栏')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  var n, nodes=[];
+  while ((n=walker.nextNode())) nodes.push(n);
+  nodes.forEach(function(node){
+    var v=node.nodeValue, next=v;
+    next=next.replace(/（演示态，刷新(?:后)?还原）/g,'')
+             .replace(/（本页演示，刷新后还原）/g,'')
+             .replace(/（演示态）/g,'')
+             .replace(/本页为演示，改动刷新后还原，正式数据请到各模块维护。?/g,'')
+             .replace(/本页为演示，数据改动刷新后还原。?/g,'')
+             .replace(/本页为演示，改动刷新后还原。?/g,'')
+             .replace(/[📁📱📞🖥️💬🗂️👤📊📜📍💰🚨🤖💾🔒🔗]/g,'');
+    if(next!==v){
+      if(!window._正式文案原值.has(node)){ window._正式文案原值.set(node,v); window._正式文案节点.push(node); }
+      node.nodeValue=next;
+    }
+  });
+}
+function _恢复演示文案(){
+  window._正式文案节点.forEach(function(node){ if(node && node.isConnected && window._正式文案原值.has(node)) node.nodeValue=window._正式文案原值.get(node); });
+  window._正式文案节点=[]; window._正式文案原值=new WeakMap();
+}
+function _关闭模式残留层(){
+  document.querySelectorAll('.show,.可见').forEach(function(el){
+    if(!el.classList.contains('页面面板')) { el.classList.remove('show'); el.classList.remove('可见'); }
+  });
+  if(typeof 隐藏任务条==='function') 隐藏任务条();
+}
+function 切换展示模式(mode){
+  mode = mode === 'demo' ? 'demo' : 'formal';
+  var prev = document.body.dataset.viewMode || 'formal';
+  var active = document.querySelector('.页面面板.激活');
+  if(active && active.dataset.page) window._模式页面记忆[prev]=active.dataset.page;
+  document.body.dataset.viewMode=mode;
+  _重置正式主体筛选();
+  document.querySelectorAll('.模式按钮').forEach(function(btn){
+    var on=btn.id==='模式按钮_'+mode; btn.classList.toggle('激活',on); btn.setAttribute('aria-selected',on?'true':'false');
+  });
+  var small=document.querySelector('.菜单品牌小');
+  if(small) small.textContent=mode==='formal'?'一期正式版':'B 端业务原型 · v2 母版';
+  var desc=document.getElementById('模式说明'), badge=document.getElementById('模式状态标签');
+  if(desc) desc.textContent=mode==='formal'?'一期部署预览':'完整业务逻辑与分期规划';
+  if(badge) badge.textContent=mode==='formal'?'正式视图':'评审视图';
+  document.title=mode==='formal'?'基建管理系统':'基建管理系统｜逻辑演示';
+  _关闭模式残留层();
+  if(mode==='formal'){ _应用正式导航(mode); _清理正式文案(document.body); }
+  else { _恢复演示文案(); _应用正式导航(mode); }
+  // demo 模式下隐藏所有正式部署专属 logo / 品牌元素；formal 强制恢复
+  var 正式导航壳 = document.querySelector('.正式导航壳');
+  if(正式导航壳) 正式导航壳.style.display = (mode==='formal') ? '' : 'none';
+  document.querySelectorAll('.正式导航品牌图, .模式产品标 img').forEach(function(el){ el.style.display = (mode==='formal') ? '' : 'none'; });
+  // 顶栏 icon demo 模式用纯装饰替代（保持视觉连贯）
+  var 标 = document.querySelector('.模式产品标');
+  if(标){ if(mode==='demo'){ 标.classList.add('demo态'); } else { 标.classList.remove('demo态'); } }
+  var target=window._模式页面记忆[mode] || (mode==='formal'?'0.1':'1');
+  if(mode==='formal' && ['1','2','3','6.1','6.2','6.3'].indexOf(String(target))>=0) target='0.1';
+  切换页面(target);
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  _初始化正式页面标题();
+  _装饰主体表格();
+  window._模式页面记忆.formal='0.1';
+  切换展示模式('formal');
+  var observer=new MutationObserver(function(ms){
+    if(document.body.dataset.viewMode!=='formal') return;
+    ms.forEach(function(m){
+      m.addedNodes.forEach(function(node){ if(node.nodeType===1) _清理正式文案(node); else if(node.nodeType===3 && node.parentElement) _清理正式文案(node.parentElement); });
+    });
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  window._正式文案观察器=observer;
+});
+</script>
+
+<script type="text/plain" id="interaction-iteration-ledger" data-ai-only>
+# 交互迭代记录
+
+## 2026-12-10 · 双模式展示
+
+- 已确认：顶部增加「演示逻辑 / 正式部署」切换。
+- 已确认：正式部署默认进入 4.3 主体总览看板。
+- 已确认：正式部署隐藏需求与流程、左侧逻辑泳道、二期菜单及原型辅助文案。
+- 正式部署一期菜单：2.1、3.1/3.2/3.3/3.4/3.6、4.1/4.2/4.3/4.5/4.6、5.1/5.2/5.3、4.4。
+- 演示逻辑继续保留完整流程、分期、字段解释与原有交互。
+
+## 2026-12-10 · 正式态视觉重构
+
+- 已确认：主体总览主操作由「创建需求」更正为「创建主体」；业务需求仍统一在 2.1 管理。
+- 正式态升级为统一企业级设计系统：精简导航、页面标题、数据卡、工具栏、表格、按钮和抽屉。
+- 主体总览增加健康筛选与搜索，账号数量、用户规模和承载状态使用正式态专用信息结构；演示态保留原字段表达。
+
+## 2026-12-10 · 正式部署新格式
+
+- 已确认：仅修改正式部署，演示逻辑保持原菜单与页面结构。
+- 正式部署参考《后台演示.html》的浅色 SaaS 后台样式，采用浅色侧栏、紫色主色、圆角卡片、图表与轻量表格。
+- 新增独立「数据看板」并作为正式部署默认首页；看板汇总账号资源、业务需求、主体承载、近期需求与风险待办。
+- 正式部署第一个菜单分组为「业务总览」，依次包含：数据看板、业务需求、主体总览。
+
+## 2026-12-10 · Boss 汇报版视觉增强
+
+- 已确认：正式部署在《后台演示.html》基础上进一步精致化，演示逻辑完全保留。
+- 新增正式部署专用浅色 SaaS 侧栏、顶栏全局搜索与风险提醒、统一状态标签与统计卡/表格/抽屉样式。
+- 新增正式部署导航重建与页面标题同步，保留原菜单跳转与数据看板默认首页。
+
+## 2026-12-10 · Boss 版问题修正
+
+- 主体总览「企微号数量」改为完整展示 8 个枚举角色，不再折叠为「其余 N 类」。
+- 顶栏全局放大镜与通知图标补齐尺寸，工具栏搜索放大镜位置校正。
+- 侧栏品牌使用用户提供的「基建管理后台」完整 Logo，顶栏使用同源图标裁切版。
+</script>
+
+<script id="js-正式部署-Boss汇报增强">
+(function(){
+  'use strict';
+  if (window.__基建Boss增强) return;
+  window.__基建Boss增强 = true;
+
+  function 图标(inner) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  }
+  var 图库 = {
+    dashboard: 图标('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+    business: 图标('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'),
+    subject: 图标('<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/><path d="M17 5a4 4 0 0 1 0 8"/>'),
+    account: 图标('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="7" cy="15" r="1"/>'),
+    phone: 图标('<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>'),
+    device: 图标('<rect x="4" y="3" width="16" height="18" rx="2"/><line x1="9" y1="18" x2="15" y2="18"/>'),
+    shield: 图标('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>'),
+    license: 图标('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="2"/>'),
+    location: 图标('<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+    wallet: 图标('<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>'),
+    group: 图标('<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><circle cx="17" cy="9" r="2.5"/><path d="M15 20v-1a4 4 0 0 1 6-3"/>')
+  };
+  var 导航 = [
+    {t:'业务总览', items:[['0.1','数据看板','dashboard','17'],['2.1','业务需求','business',''],['4.3','主体总览','subject','']]},
+    {t:'资源台账', items:[['3.1','企微账号','account',''],['3.2','手机号','phone',''],['3.3','手机设备','device',''],['3.4','个微账号','account',''],['3.6','挂载组','group','']]},
+    {t:'归属底座', items:[['4.1','实名人','shield',''],['4.2','服务器','device',''],['4.5','营业执照','license',''],['4.6','手机位置','location','']]},
+    {t:'快团团', items:[['5.1','账号登记','account',''],['5.2','设备登记','device',''],['5.3','手机号登记','phone','']]},
+    {t:'费用管理', items:[['4.4','基建费用','wallet','']]}
+  ];
+
+  function 建导航() {
+    var menu = document.querySelector('.菜单区');
+    if (!menu || menu.querySelector('.正式导航壳')) return;
+    var html = '<div class="正式导航品牌 正式导航品牌图"><img src="assets/基建管理后台-logo.jpg" alt="基建管理后台"><span>一期正式版 · 2026</span></div>';
+    导航.forEach(function(g){
+      html += '<div class="正式分组名">' + g.t + '</div>';
+      g.items.forEach(function(it){
+        html += '<div class="正式导航项" data-page="' + it[0] + '" onclick="正式跳转(\'' + it[0] + '\',this)">' +
+          '<span class="正式导航图">' + 图库[it[2]] + '</span><span>' + it[1] + '</span>' +
+          (it[3] ? '<span class="正式导航徽">' + it[3] + '</span>' : '') + '</div>';
+      });
+    });
+    html += '<div class="正式侧脚"><div class="正式状态卡"><b><i></i>系统运行正常</b><span>数据同步 · 一期功能已就绪<br>最近更新 2026-12-10</span></div></div>';
+    var shell = document.createElement('div');
+    shell.className = '正式导航壳';
+    shell.innerHTML = html;
+    menu.appendChild(shell);
+  }
+
+  function 建顶栏() {
+    var bar = document.querySelector('.模式顶栏');
+    if (!bar || bar.querySelector('.正式顶栏工具')) return;
+    var box = document.createElement('div');
+    box.className = '正式顶栏工具';
+    box.innerHTML =
+      '<span class="正式顶栏页名" id="正式顶栏页名">数据看板</span>' +
+      '<div class="正式全局搜索">' + 图标('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>') +
+      '<input id="正式全局搜索" type="text" placeholder="搜索当前页面..." autocomplete="off"></div>' +
+      '<div class="正式顶栏图标" id="正式通知按钮" title="风险提醒">' +
+      图标('<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>') +
+      '<span class="正式顶栏红点"></span></div>' +
+      '<span class="正式日期">2026-12-10 · 周四</span>';
+    var user = bar.querySelector('.正式用户');
+    if (user) bar.insertBefore(box, user); else bar.appendChild(box);
+
+    var note = document.createElement('div');
+    note.className = '正式通知面板';
+    note.id = '正式通知面板';
+    note.innerHTML =
+      '<div class="正式通知头"><b>风险与待办</b><span>共 17 项</span></div>' +
+      '<div class="正式通知项 急" onclick="正式跳转(\'4.3\')"><span class="正式通知标">急</span><div class="正式通知文"><b>盐城主体承载超限</b><span>用户/接粉号比例已超过建议阈值</span></div><span class="正式通知数">1</span></div>' +
+      '<div class="正式通知项" onclick="正式跳转(\'4.1\')"><span class="正式通知标">实名</span><div class="正式通知文"><b>账号实名链路待补充</b><span>部分企微账号无法定位实名联系人</span></div><span class="正式通知数">8</span></div>' +
+      '<div class="正式通知项" onclick="正式跳转(\'3.2\')"><span class="正式通知标">接码</span><div class="正式通知文"><b>手机号接码状态待核实</b><span>近期未完成接码可用性确认</span></div><span class="正式通知数">5</span></div>' +
+      '<div class="正式通知项" onclick="正式跳转(\'2.1\')"><span class="正式通知标">需求</span><div class="正式通知文"><b>业务需求等待受理</b><span>超过一个工作日尚未进入匹配</span></div><span class="正式通知数">3</span></div>';
+    document.body.appendChild(note);
+  }
+
+  function 同步导航(page) {
+    if (document.body.dataset.viewMode === 'formal') {
+      增强表格();
+      增强看板();
+    }
+    var active = document.querySelector('.页面面板.激活');
+    var real = (active && active.dataset.page) ? active.dataset.page : String(page || '0.1');
+    document.querySelectorAll('.正式导航项').forEach(function(n){
+      n.classList.toggle('激活', n.getAttribute('data-page') === String(real));
+    });
+    var def = (window._正式页面定义 || {})[String(real)];
+    var label = document.getElementById('正式顶栏页名');
+    if (label) label.textContent = def ? def[1] : '数据看板';
+    var search = document.getElementById('正式全局搜索');
+    if (search) search.value = '';
+    var note = document.getElementById('正式通知面板');
+    if (note) note.classList.remove('展开');
+  }
+
+  window.正式跳转 = function(page, el) {
+    if (typeof window.切换页面 === 'function') window.切换页面(page);
+    if (el) 同步导航(page);
+  };
+
+  var 原切换 = window.切换页面;
+  if (typeof 原切换 === 'function') {
+    window.切换页面 = function() {
+      var result = 原切换.apply(this, arguments);
+      同步导航(arguments[0]);
+      return result;
+    };
+  }
+
+  function 状态类(text) {
+    if (/绿|健康|可用|正常|已完成|已处理|通过|可要|匹配中|在线|S级|A级/.test(text)) return '正式状态-绿';
+    if (/红|超载|高|作废|不可用|失联|异常|封号|C级|禁用/.test(text)) return '正式状态-红';
+    if (/黄|临界|待更新|处理中|B级/.test(text)) return '正式状态-黄';
+    return '正式状态-蓝';
+  }
+  function 增强表格() {
+    document.querySelectorAll('body[data-view-mode="formal"] .数据表格 td span[style*="border-radius"]').forEach(function(sp){
+      if (sp.classList.contains('正式状态标')) return;
+      sp.classList.add('正式状态标');
+      sp.classList.add(状态类((sp.textContent || '').trim()));
+    });
+  }
+  function 增强看板() {
+    if (document.body.dataset.viewMode !== 'formal') return;
+    var names = ['主','规','号','警'];
+    document.querySelectorAll('#面_4_3 .正式概览 .正式指标').forEach(function(card, i){
+      if (card.querySelector('.正式指标图')) return;
+      card.insertAdjacentHTML('afterbegin', '<div class="正式指标图">' + (names[i] || '指') + '</div>');
+    });
+    var legend = document.querySelector('.趋势图例');
+    if (legend && !legend.querySelector('.趋势更新时间')) {
+      legend.insertAdjacentHTML('beforeend', '<span class="趋势更新时间">数据更新于今天 16:30</span>');
+    }
+    document.querySelectorAll('.页面面板 .列表脚注').forEach(function(foot){
+      if (foot.querySelector('.正式导出')) return;
+      foot.insertAdjacentHTML('beforeend', '<button class="正式导出" onclick="正式导出明细(this)">导出明细</button>');
+    });
+  }
+
+  window.正式导出明细 = function(btn) {
+    var panel = btn.closest('.页面面板');
+    var table = panel && panel.querySelector('table');
+    if (!table) return;
+    var rows = [];
+    table.querySelectorAll('tr').forEach(function(tr){
+      var cells = [];
+      tr.querySelectorAll('th,td').forEach(function(cell){
+        cells.push('"' + String(cell.innerText || '').trim().replace(/"/g, '""').replace(/\s+/g, ' ') + '"');
+      });
+      rows.push(cells.join(','));
+    });
+    var blob = new Blob(['\ufeff' + rows.join('\n')], {type:'text/csv;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '基建管理明细.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 0);
+  };
+
+  document.addEventListener('click', function(e){
+    var note = document.getElementById('正式通知面板');
+    if (e.target.closest && e.target.closest('#正式通知按钮')) {
+      if (note) note.classList.toggle('展开');
+      e.stopPropagation();
+      return;
+    }
+    if (note && e.target.closest && !e.target.closest('#正式通知面板')) note.classList.remove('展开');
+  });
+  document.addEventListener('input', function(e){
+    if (!e.target || e.target.id !== '正式全局搜索') return;
+    if (document.body.dataset.viewMode !== 'formal') return;
+    var q = (e.target.value || '').trim().toLowerCase();
+    var panel = document.querySelector('.页面面板.激活');
+    if (!panel) return;
+    panel.querySelectorAll('table tbody tr').forEach(function(tr){
+      tr.style.display = (!q || (tr.textContent || '').toLowerCase().indexOf(q) >= 0) ? '' : 'none';
+    });
+  });
+
+  建导航();
+  建顶栏();
+  document.addEventListener('DOMContentLoaded', function(){
+    增强表格();
+    增强看板();
+    var active = document.querySelector('.页面面板.激活');
+    同步导航(active && active.dataset.page ? active.dataset.page : '0.1');
+  });
+})();
 </script>
 
 </body>
