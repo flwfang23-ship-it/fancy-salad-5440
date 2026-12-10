@@ -215,7 +215,15 @@
 **交互：删除账号**  <br>
 **业务用途**：移除作废或注销账号，二次确认后连同其关联记录一并移除。<br>
 
+**交互：业务主体挂载（抽屉）**  
+**业务用途**：一个企微号可挂多组「作用及业务 / 服务业务 / 企微主体 / 企微对外昵称 / 使用状态 / 备注」。其中 userid、企微主体、企微对外昵称由接口同步、置灰只读不可增删；作用及业务、服务业务、备注人工维护；**「使用状态」枚举「在用 / 备用」由人工维护，是「要号」的判断依据**；可标一组为主件用于按主体统计。无新增/删除挂载组的交互（数据走接口同步）。<br>
+
+**页面：3.6 挂载组总览**  
+**业务用途**：把 3.1 收在各账号抽屉里的挂载组全部平铺成一张表，供「要号」时直接筛选挑选。支持按使用状态、企微状态、企微主体筛选与关键字搜索，顶部统计在用/备用/可要数量。每行一个挂载组，点「编辑挂载」跳回 3.1 对应账号的挂载抽屉。<br>
+
 #### 业务逻辑
+
+**两层判断互不混淆：** 「企微状态」是企微号层面的字段，判断**整个号能不能用**（正常可用，扫脸验证/掉线不可用）；「使用状态（在用/备用）」是挂载组层面的字段，判断**这个主体挂载能不能给业务用**（备用可调配、在用已占用）。「可要的号」须同时满足企微状态正常 + 使用状态备用。两者层级不同，不可合并成一个字段。
 
 **强关联替代文本匹配：** 实名人、手机号一律按稳定关联选择，不再沿用原多维表格跨表文本 lookup（如「实名姓名 == 企微实名」），避免同名重复导致的资源错配。
 
@@ -1076,6 +1084,7 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="3.3" onclick="切换页面('3.3')"><span class="菜单号">3.3</span><span class="菜单图标">🖥️</span><span>手机设备管理</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="3.4" onclick="切换页面('3.4')"><span class="菜单号">3.4</span><span class="菜单图标">💬</span><span>个微账号管理</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="3.5" onclick="切换页面('3.5')"><span class="菜单号">3.5</span><span class="菜单图标">📍</span><span>手机位置管理</span></div>
+<div class="菜单叶子" style="padding-left:44px;" data-menu-page="3.6" onclick="切换页面('3.6')"><span class="菜单号">3.6</span><span class="菜单图标">🗂️</span><span>挂载组总览</span></div>
 <div class="菜单父" style="padding-top:8px;padding-bottom:2px;"><span>📁 4.0 归属与支撑底座</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="4.1" onclick="切换页面('4.1')"><span class="菜单号">4.1</span><span class="菜单图标">👤</span><span>实名人管理</span></div>
 <div class="菜单叶子" style="padding-left:44px;" data-menu-page="4.2" onclick="切换页面('4.2')"><span class="菜单号">4.2</span><span class="菜单图标">🖥️</span><span>服务器管理</span></div>
@@ -1187,7 +1196,7 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 </table></div>
 
 <hr></div></div></section>
-<section class="页面面板" id="面_3" data-page="3"><div class="页面卡"><div class="页面头"><h2>名词定义</h2></div><div class="文档正文"><div class="术语导读">本专栏汇总会议纪要与现有表格里的业务黑话，按类归纳，方便对照阅读。<span class="术语标记 重点">重点</span>＝全文高频、最容易看不懂的词；<span class="术语标记 存疑">存疑</span>＝会议转写可能不准、需业务方确认写法的词。</div><div class="术语组"><h3 class="术语组标题">一、账号与身份</h3><div class="术语条"><div class="术语名">企微号 / 个微号 <span class="术语标记 重点">重点</span></div><div class="术语义">企微号＝企业微信账号，个微号＝个人微信账号。企微号是系统里的核心台账，个微号是配套资源（售后号要额外绑一个个微号）。</div></div><div class="术语条"><div class="术语名">实名人</div><div class="术语义">提供身份证去办手机卡、做实名登记的人。手机号、个微号、企微号三类资源都要有对应的实名人。</div><div class="术语例">会议原话：谁来提供身份证号去办理这个卡去实名，对不对？</div></div><div class="术语条"><div class="术语名">接码 / 接码人 <span class="术语标记 重点">重点</span></div><div class="术语义">企微号要绑一张手机卡，登录或验证时需要这张卡接收短信验证码——这个动作叫「接码」，能提供这张卡、并帮忙接验证码的人就是「接码人」。所以「接码可用」＝有人能及时接验证码；「接码人失联」＝找不到能接验证码的人，号就用不了。</div><div class="术语例">会议原话：实名我能找到人，但是他们的手机接码我找不到人了。</div></div><div class="术语条"><div class="术语名">扫脸</div><div class="术语义">人脸识别验证。实名人或接码人除了接验证码，有时还要帮忙刷脸过验证。</div><div class="术语例">会议原话：赶紧的帮我接个验证码，或者扫个脸。</div></div></div><div class="术语组"><h3 class="术语组标题">二、账号角色</h3><div class="术语条"><div class="术语名">接粉号 <span class="术语标记 重点">重点</span></div><div class="术语义">用来承接、引流粉丝的企微号，是各主体最看重的账号类型；主体的「承载上限」就是按接粉号数量算的。纪要里还出现「金粉号」「饭粉」，但纪要自己注明可能是转写识别误差，准确写法待业务方确认。</div></div><div class="术语条"><div class="术语名">发单号</div><div class="术语义">发订单、优惠链接的号。可以不用手机号实名，改用邮箱号注册。</div></div><div class="术语条"><div class="术语名">群主号</div><div class="术语义">在微信群里担任群主的号，不能出问题，重要业务要配 S 级。</div></div><div class="术语条"><div class="术语名">售后号</div><div class="术语义">做售后服务的号，还要额外绑定一个个微号，要求更严格。</div></div><div class="术语条"><div class="术语名">红包号 / 群管号</div><div class="术语义">专门发红包的号 / 管理群秩序的号，都属于淘客业务要用的角色号。</div></div><div class="术语条"><div class="术语名">邮箱号</div><div class="术语义">用邮箱注册的微信号，无需实名。用途是在群满 40 人之前提前把号拉进群——不实名进不了超过 40 人的群，这个提前拉号的做法叫「预埋」。</div></div><div class="术语条"><div class="术语名">主件 <span class="术语标记 存疑">存疑</span></div><div class="术语义">一个企微号可能同时挂在多个主体上，「主件」指它主要服务、主要归属的那个主体。会议原文写作「主件」，具体含义与设定规则待业务方确认。</div><div class="术语例">会议原话：它到底哪个主体是它最常用的主体，那我要设一个主件。</div></div></div><div class="术语组"><h3 class="术语组标题">三、业务与主体</h3><div class="术语条"><div class="术语名">主体</div><div class="术语义">企微主体。一个公司可注册多个（会议说可注册 5 个）企微主体，每个主体有自己的粉丝数、企微数、外卖粉、电商粉。</div></div><div class="术语条"><div class="术语名">淘客 / 外卖</div><div class="术语义">两条业务线。淘客＝淘宝客推广，需要的号型多（群主、售后、发单、红包、群管、接粉）；外卖需要饭粉接粉号、ADQ 接粉号等。</div></div><div class="术语条"><div class="术语名">ADQ <span class="术语标记 存疑">存疑</span></div><div class="术语义">会议提到「ADQ 接粉号」「ADQ 加拉群接粉号」，是外卖侧某类业务／渠道的简称，会议未解释全称，待确认。</div></div><div class="术语条"><div class="术语名">打群 / 一组群</div><div class="术语义">建立微信群开展业务。会议举例：打一组群会同时用到接粉号、发单号、群主号、售后号等多种号。</div></div><div class="术语条"><div class="术语名">外卖粉 / 电商粉</div><div class="术语义">来自外卖业务、电商业务的粉丝，在主体档案里分开统计。</div></div></div><div class="术语组"><h3 class="术语组标题">四、评级与承载</h3><div class="术语条"><div class="术语名">S/A/B/C 评级 <span class="术语标记 重点">重点</span></div><div class="术语义">账号的抗风险等级，S 最高、C 最低。按手机号质量 + 实名人关系强度 + 联系方式可达性综合打分，任一维度拖后腿就降级。S＝同事本人实名、卡也在公司，出问题都能解决；C＝朋友的朋友代实名，容易失联，尽量不用、只作备用。</div></div><div class="术语条"><div class="术语名">抗风险能力</div><div class="术语义">账号被封或出问题后，能否及时找到人解决、容不容易被封的综合判断。涉及拉群的接粉号要求高抗风险（必须 S 级），单纯每天群发的要求低。</div></div><div class="术语条"><div class="术语名">承载上限</div><div class="术语义">一个主体能承载的粉丝上限。会议算例：60 个接粉号对应 100 万粉、承载上限 120 万。</div></div><div class="术语条"><div class="术语名">红黄绿</div><div class="术语义">主体承载情况的颜色标签：绿＝账号有冗余，黄＝接近上限，红＝已到上限。</div></div><div class="术语条"><div class="术语名">强关联</div><div class="术语义">系统在账号、实名人、手机号、主体之间建立真正的关联字段，取代原多维表格靠「文本相等」的 lookup 匹配，避免一处改、多处漏。</div></div></div><div class="术语组"><h3 class="术语组标题">五、运维与监控</h3><div class="术语条"><div class="术语名">封号 / 历史封号</div><div class="术语义">账号被平台封禁。即使已解封，封过 7 天、15 天的历史也要重点标注，避免它再承载核心业务。</div></div><div class="术语条"><div class="术语名">掉线</div><div class="术语义">挂机手机（设备）离线，内部报警大屏要展示掉线情况。</div></div><div class="术语条"><div class="术语名">未维护数据</div><div class="术语义">实名人未填、字段缺失等数据缺口，系统自动提示有多少条待补。</div></div><div class="术语条"><div class="术语名">真实 + 预期</div><div class="术语义">投资人接待大屏的展示方式：真实历史数据叠加未来预期数据。</div></div><div class="术语条"><div class="术语名">万胜围</div><div class="术语义">新机房所在地，要立大屏展示基建情况，投资人接待页与内部报警页两页轮换。</div></div></div></div></div></section>
+<section class="页面面板" id="面_3" data-page="3"><div class="页面卡"><div class="页面头"><h2>名词定义</h2></div><div class="文档正文"><div class="术语导读">本专栏汇总会议纪要与现有表格里的业务黑话，按类归纳，方便对照阅读。<span class="术语标记 重点">重点</span>＝全文高频、最容易看不懂的词；<span class="术语标记 存疑">存疑</span>＝会议转写可能不准、需业务方确认写法的词。</div><div class="术语组"><h3 class="术语组标题">一、账号与身份</h3><div class="术语条"><div class="术语名">企微号 / 个微号 <span class="术语标记 重点">重点</span></div><div class="术语义">企微号＝企业微信账号，个微号＝个人微信账号。企微号是系统里的核心台账，个微号是配套资源（售后号要额外绑一个个微号）。</div></div><div class="术语条"><div class="术语名">实名人</div><div class="术语义">提供身份证去办手机卡、做实名登记的人。手机号、个微号、企微号三类资源都要有对应的实名人。</div><div class="术语例">会议原话：谁来提供身份证号去办理这个卡去实名，对不对？</div></div><div class="术语条"><div class="术语名">接码 / 接码人 <span class="术语标记 重点">重点</span></div><div class="术语义">企微号要绑一张手机卡，登录或验证时需要这张卡接收短信验证码——这个动作叫「接码」，能提供这张卡、并帮忙接验证码的人就是「接码人」。所以「接码可用」＝有人能及时接验证码；「接码人失联」＝找不到能接验证码的人，号就用不了。</div><div class="术语例">会议原话：实名我能找到人，但是他们的手机接码我找不到人了。</div></div><div class="术语条"><div class="术语名">扫脸</div><div class="术语义">人脸识别验证。实名人或接码人除了接验证码，有时还要帮忙刷脸过验证。</div><div class="术语例">会议原话：赶紧的帮我接个验证码，或者扫个脸。</div></div><div class="术语条"><div class="术语名">企微状态 vs 使用状态 <span class="术语标记 重点">重点</span></div><div class="术语义">两层独立判断，别混：<b>企微状态</b>属于整个企微号，判断「这个号能不能用」（正常可用；扫脸验证、掉线为异常）；<b>使用状态</b>属于企微号下的某个主体挂载组，枚举「在用 / 备用」，判断「这个主体号能不能给业务用」（在用已占用，备用可调配）。业务「要号」要的是某个主体挂载组，所以可要的号须同时满足「企微状态正常 + 使用状态备用」，可在 3.6 挂载组总览里筛选。</div><div class="术语例">一个企微号挂 3 个主体组：A 主体在用、B 主体备用、C 主体备用；号本身企微状态若掉线，则三组都不能要。</div></div></div><div class="术语组"><h3 class="术语组标题">二、账号角色</h3><div class="术语条"><div class="术语名">接粉号 <span class="术语标记 重点">重点</span></div><div class="术语义">用来承接、引流粉丝的企微号，是各主体最看重的账号类型；主体的「承载上限」就是按接粉号数量算的。纪要里还出现「金粉号」「饭粉」，但纪要自己注明可能是转写识别误差，准确写法待业务方确认。</div></div><div class="术语条"><div class="术语名">发单号</div><div class="术语义">发订单、优惠链接的号。可以不用手机号实名，改用邮箱号注册。</div></div><div class="术语条"><div class="术语名">群主号</div><div class="术语义">在微信群里担任群主的号，不能出问题，重要业务要配 S 级。</div></div><div class="术语条"><div class="术语名">售后号</div><div class="术语义">做售后服务的号，还要额外绑定一个个微号，要求更严格。</div></div><div class="术语条"><div class="术语名">红包号 / 群管号</div><div class="术语义">专门发红包的号 / 管理群秩序的号，都属于淘客业务要用的角色号。</div></div><div class="术语条"><div class="术语名">邮箱号</div><div class="术语义">用邮箱注册的微信号，无需实名。用途是在群满 40 人之前提前把号拉进群——不实名进不了超过 40 人的群，这个提前拉号的做法叫「预埋」。</div></div><div class="术语条"><div class="术语名">主件 <span class="术语标记 存疑">存疑</span></div><div class="术语义">一个企微号可能同时挂在多个主体上，「主件」指它主要服务、主要归属的那个主体。会议原文写作「主件」，具体含义与设定规则待业务方确认。</div><div class="术语例">会议原话：它到底哪个主体是它最常用的主体，那我要设一个主件。</div></div></div><div class="术语组"><h3 class="术语组标题">三、业务与主体</h3><div class="术语条"><div class="术语名">主体</div><div class="术语义">企微主体。一个公司可注册多个（会议说可注册 5 个）企微主体，每个主体有自己的粉丝数、企微数、外卖粉、电商粉。</div></div><div class="术语条"><div class="术语名">淘客 / 外卖</div><div class="术语义">两条业务线。淘客＝淘宝客推广，需要的号型多（群主、售后、发单、红包、群管、接粉）；外卖需要饭粉接粉号、ADQ 接粉号等。</div></div><div class="术语条"><div class="术语名">ADQ <span class="术语标记 存疑">存疑</span></div><div class="术语义">会议提到「ADQ 接粉号」「ADQ 加拉群接粉号」，是外卖侧某类业务／渠道的简称，会议未解释全称，待确认。</div></div><div class="术语条"><div class="术语名">打群 / 一组群</div><div class="术语义">建立微信群开展业务。会议举例：打一组群会同时用到接粉号、发单号、群主号、售后号等多种号。</div></div><div class="术语条"><div class="术语名">外卖粉 / 电商粉</div><div class="术语义">来自外卖业务、电商业务的粉丝，在主体档案里分开统计。</div></div></div><div class="术语组"><h3 class="术语组标题">四、评级与承载</h3><div class="术语条"><div class="术语名">S/A/B/C 评级 <span class="术语标记 重点">重点</span></div><div class="术语义">账号的抗风险等级，S 最高、C 最低。按手机号质量 + 实名人关系强度 + 联系方式可达性综合打分，任一维度拖后腿就降级。S＝同事本人实名、卡也在公司，出问题都能解决；C＝朋友的朋友代实名，容易失联，尽量不用、只作备用。</div></div><div class="术语条"><div class="术语名">抗风险能力</div><div class="术语义">账号被封或出问题后，能否及时找到人解决、容不容易被封的综合判断。涉及拉群的接粉号要求高抗风险（必须 S 级），单纯每天群发的要求低。</div></div><div class="术语条"><div class="术语名">承载上限</div><div class="术语义">一个主体能承载的粉丝上限。会议算例：60 个接粉号对应 100 万粉、承载上限 120 万。</div></div><div class="术语条"><div class="术语名">红黄绿</div><div class="术语义">主体承载情况的颜色标签：绿＝账号有冗余，黄＝接近上限，红＝已到上限。</div></div><div class="术语条"><div class="术语名">强关联</div><div class="术语义">系统在账号、实名人、手机号、主体之间建立真正的关联字段，取代原多维表格靠「文本相等」的 lookup 匹配，避免一处改、多处漏。</div></div></div><div class="术语组"><h3 class="术语组标题">五、运维与监控</h3><div class="术语条"><div class="术语名">封号 / 历史封号</div><div class="术语义">账号被平台封禁。即使已解封，封过 7 天、15 天的历史也要重点标注，避免它再承载核心业务。</div></div><div class="术语条"><div class="术语名">掉线</div><div class="术语义">挂机手机（设备）离线，内部报警大屏要展示掉线情况。</div></div><div class="术语条"><div class="术语名">未维护数据</div><div class="术语义">实名人未填、字段缺失等数据缺口，系统自动提示有多少条待补。</div></div><div class="术语条"><div class="术语名">真实 + 预期</div><div class="术语义">投资人接待大屏的展示方式：真实历史数据叠加未来预期数据。</div></div><div class="术语条"><div class="术语名">万胜围</div><div class="术语义">新机房所在地，要立大屏展示基建情况，投资人接待页与内部报警页两页轮换。</div></div></div></div></div></section>
 <section class="页面面板" id="面_3_1" data-page="3.1"><div class="页面卡"><div class="页面头"><h2>企微账号管理</h2><button class="主按钮" onclick="打开表单弹窗('3.1','新增')">+ 新增账号</button><button class="btn-接口技术" onclick="打开接口技术弹窗()">接口技术实现手段</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">当前环节：① 建档实名/手机号/手机/个微/企微账号并建强关联、② 为企微账号评定 S/A/B/C 级</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">基建管理系统 &gt; 资源管理 &gt;</span> <span class="路径末段">企微账号管理</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">账号是系统中心台账，实名人、手机号、手机、个微、主体均被其引用；账号的角色与评级是主体看板匹配、业务管理与调度的依据</span></div></div></div>
 <div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索账号序号/实名人/企微主体/昵称"></div></div>
 <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;">核心台账：一个企微号可挂多组「作用及业务 / 服务业务 / 企微主体 / 企微对外昵称 / 备注」（企微对外昵称只在挂载里维护、由接口拉取置灰只读，账号编辑不填）；点「业务主体挂载」列查看与编辑明细，可标记主件。评级一期可见不计算。</div>
@@ -1209,6 +1218,33 @@ textarea.挂输入 { resize:vertical; min-height:54px; line-height:1.6; font-fam
 <td class="列表单元格">13800009999 <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">可接码</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">S</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">正常</span></td><td class="列表单元格 操作列"><button class="关联按钮" onclick="打开关联档案('3.1','A0009')">🔗 关联</button> <button class="详情按钮" onclick="打开表单弹窗('3.1','编辑', {账号序号:'A0009',实名人:'赵磊',账号评级:'S',企微状态:'正常',_壳节编号:'3.1'})">编辑</button> <button class="删除按钮" onclick="确认删除('3.1', {账号序号:'A0009',实名人:'赵磊',账号评级:'S',企微状态:'正常',_壳节编号:'3.1'})">删除</button></td></tr>
 </tbody></table>
 <div class="列表脚注">共 9 条记录</div>
+</div></section>
+<section class="页面面板" id="面_3_6" data-page="3.6"><div class="页面卡"><div class="页面头"><h2>挂载组总览</h2><button class="btn-secondary" onclick="切换页面('3.1')">回 3.1 企微账号管理</button></div>
+<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:9px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;line-height:1.7;"><b>这一页把 3.1 收在每个账号抽屉里的挂载组全部平铺出来，用于「要号」时直接挑。两个判断互不相干：</b><br>
+① <b>企微状态</b>（企微号层面）＝<b>整个号能不能用</b>，只有「正常」可用，「扫脸验证/掉线」不可用；　② <b>使用状态</b>（挂载组层面）＝<b>这个主体挂载能不能给业务用</b>，只有「备用」可调配，「在用」已占用。<br>
+<b>可要的号 ＝ 企微状态正常 ＋ 使用状态备用</b>（表中标「✅可要」）。层级说明：一个企微号挂多个主体组，每个组各自标在用/备用。</div>
+<div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">数据口径：一个挂载组一行，来源于 3.1 的「业务主体挂载」；接口字段置灰只读，使用状态由基建同事在挂载明细里维护</span></div></div>
+<div id="挂载总览统计" style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;"></div>
+<div class="工具栏" style="flex-wrap:wrap;gap:10px;">
+  <div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" id="总览搜索" type="text" placeholder="搜索账号/昵称/实名人/userid" oninput="刷新挂载总览()"></div>
+  <select class="挂选" id="总览筛选使用" style="width:auto;min-width:120px;" onchange="刷新挂载总览()"><option value="全部">使用状态：全部</option><option value="在用">在用</option><option value="备用">备用</option></select>
+  <select class="挂选" id="总览筛选状态" style="width:auto;min-width:120px;" onchange="刷新挂载总览()"><option value="全部">企微状态：全部</option><option value="正常">正常</option><option value="异常">异常</option></select>
+  <select class="挂选" id="总览筛选主体" style="width:auto;min-width:120px;" onchange="刷新挂载总览()"><option value="全部">企微主体：全部</option><option value="企微卡">企微卡</option><option value="分分团">分分团</option><option value="盐城">盐城</option><option value="科创">科创</option></select>
+</div>
+<table class="数据表格"><thead><tr>
+<th class="列表表头"><span class="表头字段名">企微账号<span class="类型标签 string">string</span></span></th>
+<th class="列表表头"><span class="表头字段名">实名人<span class="类型标签 string">string</span></span></th>
+<th class="列表表头"><span class="表头字段名">企微状态（号能否用）<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('企微状态', event)">ⓘ</button></th>
+<th class="列表表头"><span class="表头字段名">★企微主体<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('企微主体', event)">ⓘ</button></th>
+<th class="列表表头"><span class="表头字段名">★企微对外昵称<span class="类型标签 string">string</span></span></th>
+<th class="列表表头"><span class="表头字段名">★userid<span class="类型标签 string">string</span></span></th>
+<th class="列表表头"><span class="表头字段名">作用及业务<span class="类型标签 enum">enum</span></span></th>
+<th class="列表表头"><span class="表头字段名">服务业务<span class="类型标签 enum">enum</span></span></th>
+<th class="列表表头"><span class="表头字段名">使用状态（要号判断）<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('使用状态', event)">ⓘ</button></th>
+<th class="列表表头"><span class="表头字段名">要号判定<span class="类型标签 string">推导</span></span></th>
+<th class="列表表头 操作列">操作</th>
+</tr></thead><tbody id="挂载总览tbody"></tbody></table>
+<div class="列表脚注" id="挂载总览脚注"></div>
 </div></section>
 <section class="页面面板" id="面_4_1" data-page="4.1"><div class="页面卡"><div class="页面头"><h2>实名人管理</h2><button class="主按钮" onclick="打开表单弹窗('4.1','新增')">+ 新增实名人</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">当前环节：① 建档实名/手机号/手机/个微/企微账号并建强关联</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">基建管理系统 &gt; 资源管理 &gt;</span> <span class="路径末段">实名人管理</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">实名人是手机号、个微、企微账号三类资源的共同基础；上级/再上级与联系方式用于出问题时向上追溯找人</span></div></div></div>
 <div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索实名姓名/身份证号/对接人"></div></div>
@@ -1387,6 +1423,7 @@ function 切换页面(页码) {
   if (link) link.classList.add('激活');
   var c = document.getElementById('内容区'); if (c) c.scrollTop = 0;
   更新泳道高亮(页码);
+  if (String(页码)==='3.6' && window.刷新挂载总览) window.刷新挂载总览();
 }
 // 泳道两级高亮合并：已过+当前正常显示（opacity 1），未来节点置灰（opacity .25）；文档页(1/2)自动清空
 function 更新泳道高亮(页码) {
@@ -1567,6 +1604,7 @@ window._字段字典 = {
   "服务业务":{"名称":"服务业务","类型原文":"enum","基础类型":"enum","枚举值":"外卖组,淘客组,快团团","编辑性":"可编辑","示例值":"淘客组","数据来源":"基建同事选择","用途":"按业务线归属","节编号":"3.1"},
   "账号评级":{"名称":"账号评级","类型原文":"enum","基础类型":"enum","枚举值":"S,A,B,C","编辑性":"只读","示例值":"S","数据来源":"系统综合评定","用途":"按评级匹配业务","节编号":"3.1"},
   "企微状态":{"名称":"企微状态","类型原文":"enum","基础类型":"enum","枚举值":"正常,扫脸验证,已注销,作废,退登,掉线","编辑性":"可编辑","示例值":"正常","数据来源":"基建同事维护","用途":"识别可用账号","节编号":"3.1"},
+  "使用状态":{"名称":"使用状态","类型原文":"enum","基础类型":"enum","枚举值":"在用,备用","编辑性":"可编辑","示例值":"在用","数据来源":"基建同事在挂载组里维护","用途":"要号判断——该主体挂载组是否正在服务业务（在用）或插在架子上暂无用途可调配（备用）；与企微号层面的「企微状态」相互独立","节编号":"3.1,3.6"},
   "实名人":{"名称":"实名人","类型原文":"string","基础类型":"string","编辑性":"可编辑","示例值":"勇泽","数据来源":"从实名人管理选择","用途":"沿人脉找责任人","节编号":"3.1,3.2"},
   "对应手机号":{"名称":"对应手机号","类型原文":"string","基础类型":"string","编辑性":"可编辑","示例值":"13800001111","数据来源":"从手机号管理选择","用途":"判断接码可用性","节编号":"3.1"},
   "所在手机":{"名称":"所在手机","类型原文":"string","基础类型":"string","编辑性":"可编辑","示例值":"DEV-012","数据来源":"从设备台账选择","用途":"定位设备","节编号":"3.1"},
@@ -1640,7 +1678,7 @@ window._字段字典 = {
   "名下手机号":{"名称":"名下手机号","类型原文":"number","基础类型":"number","编辑性":"只读","示例值":"1","数据来源":"系统强关联统计","用途":"识别高负载实名人","节编号":"4.1"},
   "名下个微号":{"名称":"名下个微号","类型原文":"number","基础类型":"number","编辑性":"只读","示例值":"0","数据来源":"系统强关联统计","用途":"识别高负载实名人","节编号":"4.1"}
 ,
-  "业务主体挂载":{"名称":'业务主体挂载',"类型原文":'复合',"基础类型":'string',"编辑性":'可编辑（在挂载明细中维护）',"示例值":'接粉号 · 淘客组 · 企微卡（主件）',"数据来源":'由「作用及业务 / 服务业务 / 企微主体」组合而成，可挂多组',"逻辑":'一个企微号可挂多组三字段组合，每组独立增删改，其中一组标为主件用于主体归属统计',"用途":'定位该号服务哪些业务与主体；主件组用于按主体统计与调度',"节编号":'3.1'},
+  "业务主体挂载":{"名称":'业务主体挂载',"类型原文":'复合',"基础类型":'string',"编辑性":'可编辑（在挂载明细中维护）',"示例值":'接粉号 · 淘客组 · 企微卡（主件）',"数据来源":'由「作用及业务 / 服务业务 / 企微主体」组合而成，可挂多组',"逻辑":'一个企微号可挂多组三字段组合，每组独立增删改，其中一组标为主件用于主体归属统计',"用途":'定位该号服务哪些业务与主体；每组另标「使用状态（在用/备用）」供要号判断；主件组用于按主体统计与调度',"节编号":'3.1,3.6'},
   "位置编号":{"名称":'位置编号',"类型原文":'string',"基础类型":'string',"编辑性":'可编辑',"示例值":'LOC-001',"数据来源":'基建同事建档',"逻辑":'手机位置唯一标识',"用途":'定位手机设备存放位置',"节编号":'3.5'},
   "位置名称":{"名称":'位置名称',"类型原文":'string',"基础类型":'string',"编辑性":'可编辑',"示例值":'A架-01',"数据来源":'基建同事建档',"逻辑":'位置的业务称呼',"用途":'运营快速识别',"节编号":'3.5'},
   "位置类型":{"名称":'位置类型',"类型原文":'enum',"基础类型":'enum',"枚举值":'机架,机房,仓库,其他',"编辑性":'可编辑',"示例值":'机架',"数据来源":'基建同事选择',"逻辑":'区分存放场景',"用途":'按类型统计与排查',"节编号":'3.5'},
@@ -2111,53 +2149,54 @@ function 保存联系人链路() {
 }
 </script>
 <script id="js-挂载明细">
-// 3.1 业务主体挂载：一个企微号挂多组「userid/作用及业务/服务业务/企微主体/企微对外昵称/备注」，接口同步字段只读，人工字段可编辑，可标主件
+// 3.1 业务主体挂载：一个企微号挂多组「userid/作用及业务/服务业务/企微主体/企微对外昵称/使用状态/备注」，接口同步字段只读，人工字段可编辑，可标主件；使用状态(在用/备用)为要号判断
 window._挂载数据 = {
   'A0001': [
-    {作用及业务:'接粉号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'勇泽-接粉主力',主件:true,备注:'主力接粉号，每日清理',userid:'yongze_qwk_01'},
-    {作用及业务:'发单号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'勇泽-外卖发单',主件:false,备注:'',userid:'yongze_fft_01'},
-    {作用及业务:'群管号',服务业务:'快团团',企微主体:'盐城',企微对外昵称:'勇泽-团管',主件:false,备注:'群活跃度低，暂不投入',userid:'yongze_yc_01'}
+    {作用及业务:'接粉号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'勇泽-接粉主力',主件:true,备注:'主力接粉号，每日清理',使用状态:'在用',userid:'yongze_qwk_01'},
+    {作用及业务:'发单号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'勇泽-外卖发单',主件:false,备注:'',使用状态:'在用',userid:'yongze_fft_01'},
+    {作用及业务:'群管号',服务业务:'快团团',企微主体:'盐城',企微对外昵称:'勇泽-团管',主件:false,备注:'群活跃度低，暂不投入',使用状态:'备用',userid:'yongze_yc_01'}
   ],
   'A0002': [
-    {作用及业务:'售后号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'陈敏-售后一号',主件:true,备注:'售后主号，客户咨询用',userid:'chenmin_qwk_01'},
-    {作用及业务:'红包号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'陈敏-红包号',主件:false,备注:'红包活动临时号',userid:'chenmin_qwk_02'}
+    {作用及业务:'售后号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'陈敏-售后一号',主件:true,备注:'售后主号，客户咨询用',使用状态:'在用',userid:'chenmin_qwk_01'},
+    {作用及业务:'红包号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'陈敏-红包号',主件:false,备注:'红包活动临时号',使用状态:'备用',userid:'chenmin_qwk_02'}
   ],
   'A0003': [
-    {作用及业务:'发单号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'姜彬-发单',主件:true,备注:'发单稳定',userid:'jiangbin_fft_01'},
-    {作用及业务:'外卖接粉',服务业务:'外卖组',企微主体:'科创',企微对外昵称:'姜彬-接粉',主件:false,备注:'备用接粉，暂未启用',userid:'jiangbin_kc_01'}
+    {作用及业务:'发单号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'姜彬-发单',主件:true,备注:'发单稳定',使用状态:'在用',userid:'jiangbin_fft_01'},
+    {作用及业务:'外卖接粉',服务业务:'外卖组',企微主体:'科创',企微对外昵称:'姜彬-接粉',主件:false,备注:'备用接粉，暂未启用',使用状态:'备用',userid:'jiangbin_kc_01'}
   ],
   'A0004': [
-    {作用及业务:'群主号',服务业务:'淘客组',企微主体:'盐城',企微对外昵称:'李芳-群主',主件:true,备注:'盐城主体核心号',userid:'lifang_yc_01'},
-    {作用及业务:'群管号',服务业务:'淘客组',企微主体:'盐城',企微对外昵称:'李芳-群管',主件:false,备注:'与群主号同主体，便于统一管理',userid:'lifang_yc_02'},
-    {作用及业务:'售后号',服务业务:'快团团',企微主体:'分分团',企微对外昵称:'李芳-团售后',主件:false,备注:'试用中',userid:'lifang_fft_01'}
+    {作用及业务:'群主号',服务业务:'淘客组',企微主体:'盐城',企微对外昵称:'李芳-群主',主件:true,备注:'盐城主体核心号',使用状态:'在用',userid:'lifang_yc_01'},
+    {作用及业务:'群管号',服务业务:'淘客组',企微主体:'盐城',企微对外昵称:'李芳-群管',主件:false,备注:'与群主号同主体，便于统一管理',使用状态:'在用',userid:'lifang_yc_02'},
+    {作用及业务:'售后号',服务业务:'快团团',企微主体:'分分团',企微对外昵称:'李芳-团售后',主件:false,备注:'试用中',使用状态:'备用',userid:'lifang_fft_01'}
   ],
   'A0005': [
-    {作用及业务:'接粉号',服务业务:'外卖组',企微主体:'科创',企微对外昵称:'亲戚-接粉',主件:true,备注:'亲戚代持，联系不稳定',userid:'qinqi_kc_01'},
-    {作用及业务:'快团团发单',服务业务:'快团团',企微主体:'企微卡',企微对外昵称:'亲戚-团发单',主件:false,备注:'',userid:'qinqi_qwk_01'}
+    {作用及业务:'接粉号',服务业务:'外卖组',企微主体:'科创',企微对外昵称:'亲戚-接粉',主件:true,备注:'亲戚代持，联系不稳定',使用状态:'在用',userid:'qinqi_kc_01'},
+    {作用及业务:'快团团发单',服务业务:'快团团',企微主体:'企微卡',企微对外昵称:'亲戚-团发单',主件:false,备注:'',使用状态:'在用',userid:'qinqi_qwk_01'}
   ],
   'A0006': [
-    {作用及业务:'群主号',服务业务:'快团团',企微主体:'盐城',企微对外昵称:'王强-团长',主件:true,备注:'快团团主阵地',userid:'wangqiang_yc_01'},
-    {作用及业务:'接粉号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'王强-接粉',主件:false,备注:'',userid:'wangqiang_fft_01'}
+    {作用及业务:'群主号',服务业务:'快团团',企微主体:'盐城',企微对外昵称:'王强-团长',主件:true,备注:'快团团主阵地',使用状态:'在用',userid:'wangqiang_yc_01'},
+    {作用及业务:'接粉号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'王强-接粉',主件:false,备注:'',使用状态:'在用',userid:'wangqiang_fft_01'}
   ],
   'A0007': [
-    {作用及业务:'售后号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'刘洋-售后',主件:true,备注:'售后响应快',userid:'liuyang_qwk_01'},
-    {作用及业务:'红包号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'刘洋-红包',主件:false,备注:'活动期临时用',userid:'liuyang_qwk_02'},
-    {作用及业务:'群管号',服务业务:'快团团',企微主体:'科创',企微对外昵称:'刘洋-群管',主件:false,备注:'新挂，观察中',userid:'liuyang_kc_01'}
+    {作用及业务:'售后号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'刘洋-售后',主件:true,备注:'售后响应快',使用状态:'在用',userid:'liuyang_qwk_01'},
+    {作用及业务:'红包号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'刘洋-红包',主件:false,备注:'活动期临时用',使用状态:'备用',userid:'liuyang_qwk_02'},
+    {作用及业务:'群管号',服务业务:'快团团',企微主体:'科创',企微对外昵称:'刘洋-群管',主件:false,备注:'新挂，观察中',使用状态:'备用',userid:'liuyang_kc_01'}
   ],
   'A0008': [
-    {作用及业务:'发单号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'周婷-发单',主件:true,备注:'发单号，接码人偶尔失联',userid:'zhouting_fft_01'},
-    {作用及业务:'外卖接粉',服务业务:'外卖组',企微主体:'科创',企微对外昵称:'周婷-接粉',主件:false,备注:'',userid:'zhouting_kc_01'}
+    {作用及业务:'发单号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'周婷-发单',主件:true,备注:'发单号，接码人偶尔失联',使用状态:'在用',userid:'zhouting_fft_01'},
+    {作用及业务:'外卖接粉',服务业务:'外卖组',企微主体:'科创',企微对外昵称:'周婷-接粉',主件:false,备注:'',使用状态:'在用',userid:'zhouting_kc_01'}
   ],
   'A0009': [
-    {作用及业务:'快团团发单',服务业务:'快团团',企微主体:'盐城',企微对外昵称:'赵磊-团发单',主件:true,备注:'快团团主力',userid:'zhaolei_yc_01'},
-    {作用及业务:'群主号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'赵磊-群主',主件:false,备注:'企微卡下备用群主',userid:'zhaolei_qwk_01'},
-    {作用及业务:'售后号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'赵磊-售后',主件:false,备注:'',userid:'zhaolei_fft_01'},
-    {作用及业务:'接粉号',服务业务:'外卖组',企微主体:'科创',企微对外昵称:'赵磊-接粉',主件:false,备注:'新号待实名',userid:'zhaolei_kc_01'}
+    {作用及业务:'快团团发单',服务业务:'快团团',企微主体:'盐城',企微对外昵称:'赵磊-团发单',主件:true,备注:'快团团主力',使用状态:'在用',userid:'zhaolei_yc_01'},
+    {作用及业务:'群主号',服务业务:'淘客组',企微主体:'企微卡',企微对外昵称:'赵磊-群主',主件:false,备注:'企微卡下备用群主',使用状态:'备用',userid:'zhaolei_qwk_01'},
+    {作用及业务:'售后号',服务业务:'外卖组',企微主体:'分分团',企微对外昵称:'赵磊-售后',主件:false,备注:'',使用状态:'在用',userid:'zhaolei_fft_01'},
+    {作用及业务:'接粉号',服务业务:'外卖组',企微主体:'科创',企微对外昵称:'赵磊-接粉',主件:false,备注:'新号待实名',使用状态:'备用',userid:'zhaolei_kc_01'}
   ]
 };
 var _挂角色 = ['接粉号','发单号','群主号','售后号','红包号','群管号','快团团发单','外卖接粉'];
 var _挂业务 = ['外卖组','淘客组','快团团'];
 var _挂主体 = ['企微卡','分分团','盐城','科创'];
+var _挂使用状态 = ['在用','备用'];
 var _挂编辑 = {账号:'',组:[]};
 function _挂转义(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/\"/g,'&quot;').replace(/</g,'&lt;').replace(/'/g,'&#39;'); }
 function _挂选项(arr, cur) {
@@ -2169,8 +2208,8 @@ function 打开挂载明细(账号) {
   var src = (window._挂载数据 && window._挂载数据[账号]) || [];
   _挂编辑.账号 = 账号;
   _挂编辑.源 = src.map(function(g){ return {userid:g.userid,企微主体:g.企微主体,企微对外昵称:g.企微对外昵称}; });
-  _挂编辑.组 = src.map(function(g){ return {userid:g.userid,作用及业务:g.作用及业务,服务业务:g.服务业务,企微主体:g.企微主体,企微对外昵称:g.企微对外昵称,备注:g.备注,主件:!!g.主件}; });
-  if (!_挂编辑.组.length) _挂编辑.组.push({作用及业务:_挂角色[0],服务业务:_挂业务[0],企微主体:_挂主体[0],企微对外昵称:'',备注:'',主件:true});
+  _挂编辑.组 = src.map(function(g){ return {userid:g.userid,作用及业务:g.作用及业务,服务业务:g.服务业务,企微主体:g.企微主体,企微对外昵称:g.企微对外昵称,使用状态:g.使用状态||'在用',备注:g.备注,主件:!!g.主件}; });
+  if (!_挂编辑.组.length) _挂编辑.组.push({作用及业务:_挂角色[0],服务业务:_挂业务[0],企微主体:_挂主体[0],企微对外昵称:'',使用状态:'在用',备注:'',主件:true});
   var t = document.getElementById('挂载标题'); if (t) t.textContent = '业务主体挂载 · ' + 账号;
   渲染挂载明细();
   var p = document.getElementById('挂载面板'), o = document.getElementById('挂载遮罩');
@@ -2182,7 +2221,7 @@ function 关闭挂载明细() {
 }
 function 渲染挂载明细() {
   var body = document.getElementById('挂载正文'); if (!body) return;
-  var h = '<div class="挂提示条"><b>一个企微号可挂多组业务与主体</b>；<span style="color:#0369a1">userid、企微主体、企微对外昵称由接口自动拉取，置灰只读、不可增删</span>；作用及业务、服务业务、备注可自行编辑；勾选「主件」的一组用于按主体统计与调度。</div>';
+  var h = '<div class="挂提示条"><b>一个企微号可挂多组业务与主体</b>；<span style="color:#0369a1">userid、企微主体、企微对外昵称由接口自动拉取，置灰只读、不可增删</span>；作用及业务、服务业务、备注可自行编辑；<b>「使用状态」在用/备用由人工维护，是「要号」的判断依据（企微状态只判断整个号能不能用）</b>；勾选「主件」的一组用于按主体统计与调度。</div>';
   for (var i=0;i<_挂编辑.组.length;i++) {
     var g = _挂编辑.组[i];
     h += '<div class="挂卡' + (g.主件?' is-main':'') + '">'
@@ -2193,6 +2232,7 @@ function 渲染挂载明细() {
        + '<div class="挂格">'
        + '<label class="挂栏"><span class="挂栏标">作用及业务</span><select class="挂选" onchange="改挂载(' + i + ',\'作用及业务\',this.value)">' + _挂选项(_挂角色,g.作用及业务) + '</select></label>'
        + '<label class="挂栏"><span class="挂栏标">服务业务</span><select class="挂选" onchange="改挂载(' + i + ',\'服务业务\',this.value)">' + _挂选项(_挂业务,g.服务业务) + '</select></label>'
+       + '<label class="挂栏"><span class="挂栏标">使用状态（要号判断）</span><select class="挂选" onchange="改挂载(' + i + ',\'使用状态\',this.value)">' + _挂选项(_挂使用状态,g.使用状态) + '</select></label>'
        + '<label class="挂栏"><span class="挂栏标">★userid <span class="挂只读徽">接口</span></span><input class="挂输入 挂只读" type="text" value="' + _挂转义(g.userid) + '" disabled placeholder="由接口同步"></label>'
        + '<label class="挂栏"><span class="挂栏标">★企微主体 <span class="挂只读徽">接口</span></span><select class="挂选 挂只读" disabled>' + _挂选项(_挂主体,g.企微主体) + '</select></label>'
        + '<label class="挂栏"><span class="挂栏标">★企微对外昵称 <span class="挂只读徽">接口</span></span><input class="挂输入 挂只读" type="text" value="' + _挂转义(g.企微对外昵称) + '" disabled placeholder="由接口同步"></label>'
@@ -2204,7 +2244,7 @@ function 渲染挂载明细() {
 function 改挂载(i, k, v) { if (_挂编辑.组[i]) _挂编辑.组[i][k] = v; }
 function 设挂载主件(i) { for (var j=0;j<_挂编辑.组.length;j++) _挂编辑.组[j].主件 = (j===i); }
 function 加挂载组() {
-  _挂编辑.组.push({作用及业务:_挂角色[0],服务业务:_挂业务[0],企微主体:_挂主体[0],企微对外昵称:'',备注:'',主件:_挂编辑.组.length===0});
+  _挂编辑.组.push({作用及业务:_挂角色[0],服务业务:_挂业务[0],企微主体:_挂主体[0],企微对外昵称:'',使用状态:'在用',备注:'',主件:_挂编辑.组.length===0});
   渲染挂载明细();
 }
 function 删挂载组(i) {
@@ -2217,7 +2257,7 @@ function 删挂载组(i) {
 function 保存挂载明细() {
   if (!_挂编辑.账号) return;
   window._挂载数据 = window._挂载数据 || {};
-  window._挂载数据[_挂编辑.账号] = _挂编辑.组.map(function(g,i){ var src=_挂编辑.源[i]||{}; return {作用及业务:g.作用及业务,服务业务:g.服务业务,userid:src.userid!==undefined?src.userid:g.userid,企微主体:src.企微主体!==undefined?src.企微主体:g.企微主体,企微对外昵称:src.企微对外昵称!==undefined?src.企微对外昵称:g.企微对外昵称,备注:g.备注,主件:!!g.主件}; });
+  window._挂载数据[_挂编辑.账号] = _挂编辑.组.map(function(g,i){ var src=_挂编辑.源[i]||{}; return {作用及业务:g.作用及业务,服务业务:g.服务业务,userid:src.userid!==undefined?src.userid:g.userid,企微主体:src.企微主体!==undefined?src.企微主体:g.企微主体,企微对外昵称:src.企微对外昵称!==undefined?src.企微对外昵称:g.企微对外昵称,使用状态:g.使用状态||'在用',备注:g.备注,主件:!!g.主件}; });
   // 同步主表摘要
   var panel = document.getElementById('面_3_1');
   if (panel) {
@@ -2239,6 +2279,104 @@ function 保存挂载明细() {
 </script>
 
 
+<script id="js-挂载组总览">
+// 3.6 挂载组总览：平铺所有挂载组，双判断（企微状态=号能否用、使用状态=挂载组能否给业务）
+function _总览账号态势() {
+  var map = {};
+  var panel = document.getElementById('面_3_1');
+  if (panel) {
+    var rows = panel.querySelectorAll('tr.数据行');
+    for (var i=0;i<rows.length;i++) {
+      var tds = rows[i].querySelectorAll('td');
+      if (tds.length < 6) continue;
+      var acct = (tds[0].textContent||'').trim();
+      var phoneTxt = (tds[3].textContent||'').trim();
+      map[acct] = {
+        实名人: (tds[2].textContent||'').trim(),
+        手机号: phoneTxt.split(' ')[0],
+        接码状态: phoneTxt.indexOf('无法接码')>=0 ? '无法接码' : '可接码',
+        企微状态: (tds[5].textContent||'').trim()
+      };
+    }
+  }
+  return map;
+}
+function _总览徽(txt, kind) {
+  var bg='#ecfdf3', fg='#027a48';
+  if (kind==='use') { if (txt==='在用'){bg='#eff6ff';fg='#1d4ed8';} }
+  else if (kind==='qiwei') {
+    if (txt==='扫脸验证'){bg='#fff7ed';fg='#c2410c';}
+    else if (txt!=='正常'){bg='#fef2f2';fg='#dc2626';}
+  } else if (kind==='jie') {
+    if (txt==='无法接码'){bg='#fef2f2';fg='#dc2626';}
+  }
+  return '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:'+bg+';color:'+fg+'">'+txt+'</span>';
+}
+function 刷新挂载总览() {
+  var tbody = document.getElementById('挂载总览tbody'); if (!tbody) return;
+  var fUse = (document.getElementById('总览筛选使用')||{}).value || '全部';
+  var fSta = (document.getElementById('总览筛选状态')||{}).value || '全部';
+  var fSub = (document.getElementById('总览筛选主体')||{}).value || '全部';
+  var kw = (((document.getElementById('总览搜索')||{}).value)||'').trim();
+  var accts = _总览账号态势();
+  var keys = Object.keys(window._挂载数据 || {}).sort();
+  var html = '';
+  var cnt = {总:0,在用:0,备用:0,可要:0,显:0};
+  keys.forEach(function(acct){
+    var base = accts[acct] || {实名人:'—',手机号:'',接码状态:'',企微状态:'—'};
+    (window._挂载数据[acct]||[]).forEach(function(g){
+      cnt.总++;
+      var use = g.使用状态 || '在用';
+      if (use==='在用') cnt.在用++; else cnt.备用++;
+      var normal = (base.企微状态==='正常');
+      var dispatch = normal && use==='备用';
+      if (dispatch) cnt.可要++;
+      if (fUse!=='全部' && fUse!==use) return;
+      if (fSta==='正常' && !normal) return;
+      if (fSta==='异常' && normal) return;
+      if (fSub!=='全部' && fSub!==g.企微主体) return;
+      var hay = acct+' '+(g.企微对外昵称||'')+' '+(base.实名人||'')+' '+(g.userid||'')+' '+(g.作用及业务||'');
+      if (kw && hay.indexOf(kw)<0) return;
+      cnt.显++;
+      var verdict = dispatch
+        ? '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#dcfce7;color:#15803d;font-weight:700;">✅ 可要</span>'
+        : (normal
+            ? '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#f1f5f9;color:#475569;">占用中</span>'
+            : '<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#fef2f2;color:#dc2626;">号异常</span>');
+      html += '<tr class="数据行">'
+        + '<td class="列表单元格"><b>'+acct+'</b>'+(g.主件?' <span class="挂主徽">主件</span>':'')+'</td>'
+        + '<td class="列表单元格">'+_总览徽(base.实名人||'—','plain')+'</td>'
+        + '<td class="列表单元格">'+_总览徽(base.企微状态,'qiwei')+'</td>'
+        + '<td class="列表单元格">'+_总览徽(g.企微主体,'plain')+'</td>'
+        + '<td class="列表单元格">'+_总览徽(g.企微对外昵称||'—','plain')+'</td>'
+        + '<td class="列表单元格" style="font-family:monospace;font-size:11.5px;">'+_总览徽(g.userid||'—','plain')+'</td>'
+        + '<td class="列表单元格">'+(g.作用及业务||'')+'</td>'
+        + '<td class="列表单元格">'+(g.服务业务||'')+'</td>'
+        + '<td class="列表单元格">'+_总览徽(use,'use')+'</td>'
+        + '<td class="列表单元格">'+verdict+'</td>'
+        + '<td class="列表单元格 操作列"><button class="详情按钮" onclick="切换页面(\'3.1\');打开挂载明细(\''+acct+'\')">编辑挂载</button></td>'
+        + '</tr>';
+    });
+  });
+  tbody.innerHTML = html || '<tr><td colspan="11" class="列表单元格" style="text-align:center;color:#94a3b8;padding:24px;">没有符合条件的挂载组</td></tr>';
+  var stat = document.getElementById('挂载总览统计');
+  if (stat) {
+    var cards = [
+      ['挂载组总数', cnt.总, '#eff6ff', '#1d4ed8'],
+      ['在用', cnt.在用, '#eff6ff', '#1d4ed8'],
+      ['备用', cnt.备用, '#fff7ed', '#c2410c'],
+      ['✅ 可要（正常+备用）', cnt.可要, '#dcfce7', '#15803d']
+    ];
+    stat.innerHTML = cards.map(function(c){
+      return '<div style="flex:1;min-width:150px;background:'+c[2]+';border-radius:8px;padding:10px 14px;text-align:center;">'
+        +'<div style="font-size:11.5px;color:'+c[3]+';opacity:.85;">'+c[0]+'</div>'
+        +'<div style="font-size:22px;font-weight:700;color:'+c[3]+';">'+c[1]+'</div></div>';
+    }).join('');
+  }
+  var foot = document.getElementById('挂载总览脚注');
+  if (foot) foot.textContent = '共 '+cnt.显+' 组（总 '+cnt.总+' 组：在用 '+cnt.在用+' / 备用 '+cnt.备用+'；其中可要 '+cnt.可要+' 组）';
+}
+</script>
 <script id="js-接口字段标注">
 (function(){
   // 红星两类：① 接口直接返回字段 ② 通过关联/映射自动推导（非接口返回字段，但有稳定依据）
