@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -400,9 +400,9 @@
   }
 
   .fc-grpset {
-    margin: 11px 0 4px;
+    margin: 8px 0;
     padding: 9px 8px 5px;
-    border: 1px dashed var(--wb-line-2);
+    border: 1px dashed #E7E7E7;
     border-radius: 10px;
     background-color: #FFFFFF;
   }
@@ -412,9 +412,9 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 10px;
+    font-size: 10.5px;
     letter-spacing: 0.08em;
-    color: var(--wb-ink-2);
+    color: #6B6B6B;
     font-weight: 700;
   }
 
@@ -480,7 +480,7 @@
   .arrow {
     margin: 0 0 0 18px;
     height: 11px;
-    border-left: 1px dashed #DCDCE0;
+    border-left: 1px dashed #E7E7E7;
   }
 
   .change-tag {
@@ -663,8 +663,8 @@
   .changelog-body {
     flex: 1;
     overflow-y: auto;
-    padding: 13px 15px 18px;
-    font-size: 11.5px;
+    padding: 14px 16px 20px;
+    font-size: 13px;
     line-height: 1.65;
     color: var(--wb-ink-2);
   }
@@ -753,11 +753,11 @@
   }
 
   .cl-logic-h, .cl-sec-h {
-    font-size: 9.5px;
-    letter-spacing: 0.14em;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
     color: var(--wb-ink-3);
     font-weight: 700;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
   }
 
   .cl-rel {
@@ -782,18 +782,18 @@
 
   .cl-logic-row {
     display: flex;
-    gap: 7px;
+    gap: 8px;
     align-items: flex-start;
-    font-size: 11px;
-    line-height: 1.55;
+    font-size: 12.5px;
+    line-height: 1.6;
     color: var(--wb-ink-2);
-    margin-top: 4px;
+    margin-top: 5px;
   }
 
   .cl-logic-row i {
     font-family: var(--mono);
     font-style: normal;
-    font-size: 9.5px;
+    font-size: 11px;
     color: var(--wb-ink-3);
     flex-shrink: 0;
     margin-top: 2px;
@@ -827,42 +827,139 @@
   .cl-item .tag.note { background-color: #EFEFF2; color: var(--wb-ink-2); }
 
   .field-item {
-    background-color: #FFFFFF;
+    background-color: #FAFAFA;
     border: 1px solid var(--wb-line);
     border-radius: 8px;
-    padding: 7px 9px;
+    padding: 10px 12px;
     margin-bottom: 6px;
+  }
+
+  .field-item-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 7px;
+    margin-bottom: 7px;
+    border-bottom: 1px dashed var(--wb-line-2);
   }
 
   .field-item code {
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 10.5px;
     color: var(--wb-ink-3);
+    flex-shrink: 0;
   }
 
   .field-item b {
     display: block;
-    font-size: 11px;
+    font-size: 13px;
     color: var(--wb-ink);
-    margin-top: 2px;
+    line-height: 1.4;
   }
 
   .field-item span {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     color: var(--wb-ink-2);
     margin-top: 2px;
-    line-height: 1.45;
+    line-height: 1.55;
+  }
+
+  .field-kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-kv {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 6px;
+    align-items: start;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .field-kv-k {
+    color: var(--wb-ink-3);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .field-kv-v {
+    color: var(--wb-ink-2);
+    word-break: break-word;
+  }
+
+  .field-kv-v.is-sample {
+    font-family: var(--mono);
+    color: var(--wb-ink);
+    font-weight: 600;
+  }
+
+  .cl-modules-zone {
+    margin-top: 4px;
+  }
+
+  .cl-module-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--wb-line-2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .cl-module-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--wb-line);
+  }
+
+  .cl-module-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--wb-ink);
+  }
+
+  .cl-module-rule {
+    font-size: 11px;
+    color: var(--wb-ink-2);
+    background-color: #F4F4F5;
+    padding: 2px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
   }
 
   .field-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
+  }
+
+  .field-grid:has(> .field-item:only-child) {
+    grid-template-columns: 1fr;
   }
 
   .field-grid .field-item {
     margin-bottom: 0;
+  }
+
+  .cl-module-note {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--wb-ink-2);
+    background-color: #F4F4F5;
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+
+  .field-grid + .cl-module-note {
+    margin-top: 9px;
   }
 
   @media (max-width: 1080px) {
@@ -2918,14 +3015,14 @@
             { key: "sheet-coupons",        name: "神券中心",       chg: "modified" },
             { key: "sheet-rule",           name: "预计已省怎么算", chg: "modified" },
             { key: "sheet-date-meals",     name: "日历单日明细",   chg: "modified" },
-            { key: "sheet-history-orders", name: "历史订单 · 更多", chg: "new" },
-            { key: "sheet-digest-0",       name: "小报 · 0单未解锁", chg: "modified" },
-            { key: "sheet-digest-low",     name: "小报 · 1–2单轻享", chg: "modified" },
-            { key: "sheet-digest-mid",     name: "小报 · 3–5单进阶", chg: "modified" },
-            { key: "sheet-digest-full",    name: "小报 · 6+单完整",  chg: "modified" },
+            { key: "sheet-history-orders", name: "历史订单（更多）", chg: "new" },
+            { key: "sheet-digest-0",       name: "小报（0单未解锁）", chg: "modified" },
+            { key: "sheet-digest-low",     name: "小报（1–2单轻享）", chg: "modified" },
+            { key: "sheet-digest-mid",     name: "小报（3–5单进阶）", chg: "modified" },
+            { key: "sheet-digest-full",    name: "小报（6+单完整）",  chg: "modified" },
             { key: "sheet-share-digest",   name: "小报分享卡片与海报", chg: "modified" },
-            { key: "sheet-receipt-empty",  name: "小票 · 0单空态", chg: "unchanged" },
-            { key: "sheet-receipt-ready",  name: "小票 · 热敏出纸", chg: "modified" },
+            { key: "sheet-receipt-empty",  name: "小票（0单空态）", chg: "unchanged" },
+            { key: "sheet-receipt-ready",  name: "小票（热敏出纸）", chg: "modified" },
             { key: "sheet-share-wx",       name: "微信分享卡片与文案", chg: "new" },
             { key: "sheet-copy-kw",        name: "搜索词已复制",   chg: "modified" },
             { key: "sheet-wx-jump",        name: "微信跳转确认弹窗", chg: "modified" }
@@ -2953,8 +3050,8 @@
             { key: "ledger-empty",  name: "0单空态",        kind: "ledger", filter: "empty",  chg: "unchanged" }
           ],
           sheets: [
-            { key: "sheet-order-detail",   name: "订单详情 · 正常",   chg: "modified" },
-            { key: "sheet-order-refunded", name: "订单详情 · 已退款", chg: "new" }
+            { key: "sheet-order-detail",   name: "订单详情（正常）",   chg: "modified" },
+            { key: "sheet-order-refunded", name: "订单详情（已退款）", chg: "new" }
           ]
         },
         {
@@ -3020,19 +3117,18 @@
       g: "主流程 · 核心闭环",
       items: [
         {
-          id: "F01", n: "新客首单转化", sub: "0单领券 → 回流直弹小报", start: "0单首页 → 神券中心 → 微信跳转 → 外部下单 → 空白回流帧 → 1单首页 → 吃喝小报(自动弹窗)",
+          id: "F01", n: "新客首单转化", sub: "0单领券 → 回流直弹小报", start: "神券中心弹窗 → 0单首页 → 微信跳转 → 外部下单 → 空白回流帧 → 1单首页 → 吃喝小报(自动弹窗)",
           lanes: [
             { g: "领券跳出（0单冷启动）", steps: [
-              { t: "01 0单新客首页",         s: "展示「首单预计可省 约 ¥3–8」与去领外卖神券",   k: "home-0", tier: 0 },
-              { t: "02 预计已省怎么算",       s: "明确仅点击领券不计金额，按实付 3/5/8 分档",     k: "home-0", tier: 0, autoSheet: "sheet-rule" },
-              { t: "03 神券中心",             s: "点 6 个神券坑位任一直接触发跳转，无底部按钮",   k: "home-0", tier: 0, autoSheet: "sheet-coupons" },
-              { t: "04 微信原生跳转确认",     s: "跳过口令复制，直接弹出微信原生居中确认弹窗",    k: "home-0", tier: 0, autoSheet: "sheet-wx-jump" },
-              { t: "05 外部平台下单",         s: "外部小程序占位：完成下单准备切回本小程序",      k: "ext-order", ext: true }
+              { t: "01 神券中心（冷启动弹窗）", s: "0单用户打开小程序直接弹神券中心弹窗",   k: "home-0", tier: 0, autoSheet: "sheet-coupons" },
+              { t: "02 0单新客首页",         s: "展示「首单预计可省 约 ¥3–8」与去领外卖神券",   k: "home-0", tier: 0 },
+              { t: "03 微信原生跳转确认",     s: "跳过口令复制，直接弹出微信原生居中确认弹窗",    k: "home-0", tier: 0, autoSheet: "sheet-wx-jump" },
+              { t: "04 外部平台下单",         s: "外部小程序占位：完成下单准备切回本小程序",      k: "ext-order", ext: true }
             ]},
             { g: "回流入库与小报弹窗（0→1 闭环）", steps: [
-              { t: "06 用户回到小程序",       s: "极简空白过渡帧：提示外部下单后切回本小程序",     k: "ext-return", ext: true },
-              { t: "07 首单入账 · 1单首页",   s: "首单实时入库，Hero 重算并点亮今日吃喝日历",     k: "home-has-order", tier: 1 },
-              { t: "08 吃喝小报 · 自动弹窗",  s: "回流自动弹 1 单小报：顶部提示入账，底部单按钮「去分享」", k: "home-has-order", tier: 1, autoSheet: "sheet-digest-low", digestTrigger: "auto" }
+              { t: "05 用户回到小程序",       s: "极简空白过渡帧：提示外部下单后切回本小程序",     k: "ext-return", ext: true },
+              { t: "06 首单入账（1单首页）",   s: "首单实时入库，Hero 重算并点亮今日吃喝日历",     k: "home-has-order", tier: 1 },
+              { t: "07 吃喝小报（自动弹窗）",  s: "回流自动弹 1 单小报：顶部提示入账，底部单按钮「去分享」", k: "home-has-order", tier: 1, autoSheet: "sheet-digest-low", digestTrigger: "auto" }
             ]}
           ]
         },
@@ -3041,7 +3137,7 @@
           lanes: [
             { g: "复购直达链路", steps: [
               { t: "01 有单首页（外露4单）", s: "Bento 下方展示按同平台同菜品去重的最近 4 单", k: "home-has-order", tier: 18 },
-              { t: "02 历史订单 · 更多",     s: "点击右上角「更多 ›」展开全量去重历史订单",    k: "home-has-order", tier: 18, autoSheet: "sheet-history-orders" },
+              { t: "02 历史订单（更多）",     s: "点击右上角「更多 ›」展开全量去重历史订单",    k: "home-has-order", tier: 18, autoSheet: "sheet-history-orders" },
               { t: "03 搜索词已复制",        s: "点击订单复制菜品搜索词，仅留原平台下单按钮",  k: "home-has-order", tier: 18, autoSheet: "sheet-copy-kw" },
               { t: "04 微信原生跳转确认",    s: "弹出微信原生白底居中弹窗（取消 / 允许）",     k: "home-has-order", tier: 18, autoSheet: "sheet-wx-jump" },
               { t: "05 外部平台下单",        s: "点击允许后唤起美团或饿了么外卖小程序",        k: "ext-order", ext: true }
@@ -3071,8 +3167,8 @@
             { g: "双周期核账与口径", steps: [
               { t: "01 有单首页（4单含跨月）", s: "近30天实付 ¥88 / 估省 ¥25 vs 本月预估已省 ¥18", k: "home-has-order", tier: 4 },
               { t: "02 吃喝日历单日明细",      s: "点选点亮日期，查看当日有效外卖与预估省",       k: "home-has-order", tier: 4, autoSheet: "sheet-date-meals", pickedDate: "2026-12-07" },
-              { t: "03 本月账本 · 全部订单",   s: "只列 12 月订单，按日期倒序分组，不与近30天串数", k: "ledger-all", tier: 18 },
-              { t: "04 本月账本 · 仅看优惠订单", s: "过滤普通归因 0 省钱订单，仅保留有效优惠单",     k: "ledger-saving", tier: 18 },
+              { t: "03 本月账本（全部订单）",   s: "只列 12 月订单，按日期倒序分组，不与近30天串数", k: "ledger-all", tier: 18 },
+              { t: "04 本月账本（仅看优惠订单）", s: "过滤普通归因 0 省钱订单，仅保留有效优惠单",     k: "ledger-saving", tier: 18 },
               { t: "05 外卖订单详情",          s: "展示实付、预估省 ¥X、估算方式与店铺兜底",     k: "ledger-all", tier: 18, autoSheet: "sheet-order-detail", detailId: 1802 }
             ]}
           ]
@@ -3082,9 +3178,9 @@
           lanes: [
             { g: "衍生内容与留存", steps: [
               { t: "01 有单首页",          s: "进入账单小票与吃喝相册衍生功能",             k: "home-has-order", tier: 18 },
-              { t: "02 账单小票 · 热敏出纸", s: "近30天明细 + 切换印章 + 导出预估口径长图",    k: "home-has-order", tier: 18, autoSheet: "sheet-receipt-ready" },
-              { t: "03 吃喝相册 · 低单留位", s: "2张实拍 + 4个美味留位相框，美团用图库补位",   k: "album-low", tier: 2 },
-              { t: "04 吃喝相册 · 满血照片墙", s: "按自然月分组展示全部吃喝回忆与预估省标签",    k: "album-full", tier: 18 },
+              { t: "02 账单小票（热敏出纸）", s: "近30天明细 + 切换印章 + 导出预估口径长图",    k: "home-has-order", tier: 18, autoSheet: "sheet-receipt-ready" },
+              { t: "03 吃喝相册（低单留位）", s: "2张实拍 + 4个美味留位相框，美团用图库补位",   k: "album-low", tier: 2 },
+              { t: "04 吃喝相册（满血照片墙）", s: "按自然月分组展示全部吃喝回忆与预估省标签",    k: "album-full", tier: 18 },
               { t: "05 微信转发卡片与文案",   s: "小票/相册/神券/首页全场景5:4分享卡片与转发文案", k: "home-has-order", tier: 18, autoSheet: "sheet-share-wx", shareScene: "receipt" }
             ]}
           ]
@@ -3094,20 +3190,29 @@
           lanes: [
             { g: "异常与空态规范", steps: [
               { t: "01 已退款订单详情",   s: "提示原预估省已从汇总中扣除，无 -¥X 误导",     k: "ledger-all", tier: 2, autoSheet: "sheet-order-refunded" },
-              { t: "02 吃喝小报 · 0单未解锁", s: "0/3 单样板预览，仅留「领神券点第一单」按钮",  k: "home-0", tier: 0, autoSheet: "sheet-digest-0" },
-              { t: "03 账单小票 · 0单空态", s: "0 单时不显示 0 分类，引导去领券点第一单",      k: "home-0", tier: 0, autoSheet: "sheet-receipt-empty" },
-              { t: "04 吃喝相册 · 0单全留位", s: "6 个虚线美味留位相框，点击直达神券中心",     k: "album-empty", tier: 0 },
-              { t: "05 本月账本 · 0单空态", s: "本月暂无订单时引导去领外卖神券",              k: "ledger-empty", tier: 0 }
+              { t: "02 吃喝小报（0单未解锁）", s: "0/3 单样板预览，仅留「领神券点第一单」按钮",  k: "home-0", tier: 0, autoSheet: "sheet-digest-0" },
+              { t: "03 账单小票（0单空态）", s: "0 单时不显示 0 分类，引导去领券点第一单",      k: "home-0", tier: 0, autoSheet: "sheet-receipt-empty" },
+              { t: "04 吃喝相册（0单全留位）", s: "6 个虚线美味留位相框，点击直达神券中心",     k: "album-empty", tier: 0 },
+              { t: "05 本月账本（0单空态）", s: "本月暂无订单时引导去领外卖神券",              k: "ledger-empty", tier: 0 }
             ]}
           ]
         },
         {
-          id: "F07", n: "底部三Tab架构", sub: "神券 — 首页 — 我的", start: "首页·省钱图鉴(默认C位) → 左Tab·神券(红包+大牌券) → 右Tab·我的(累计资产与答疑)",
+          id: "F07", n: "底部三Tab架构", sub: "神券 — 首页 — 我的", start: "首页（省钱图鉴默认C位） → 左Tab（神券红包+大牌券） → 右Tab（我的累计资产与答疑）",
           lanes: [
             { g: "一级底部 Tab 切换", steps: [
-              { t: "01 首页 · 省钱图鉴（C位）", s: "默认首屏落点，承载消费后记账、小报与快捷复购", k: "home-has-order", tier: 2 },
-              { t: "02 左Tab · 神券",          s: "平铺天天外卖红包与美团大牌爆品团券，一点即跳", k: "deals-home", tier: 2 },
-              { t: "03 右Tab · 我的",          s: "累计省钱名片、记录总入口、口径常见答疑与客服", k: "mine-home", tier: 2 }
+              { t: "01 首页（省钱图鉴C位）", s: "默认首屏落点，承载消费后记账、小报与快捷复购", k: "home-has-order", tier: 2 },
+              { t: "02 左Tab（神券）",          s: "平铺天天外卖红包与美团大牌爆品团券，一点即跳", k: "deals-home", tier: 2 },
+              { t: "03 右Tab（我的）",          s: "累计省钱名片、记录总入口、口径常见答疑与客服", k: "mine-home", tier: 2 }
+            ]}
+          ]
+        },
+        {
+          id: "F08", n: "预计已省口径说明", sub: "怎么省钱查看口径", start: "首页 Hero 疑问 → 怎么算弹窗",
+          lanes: [
+            { g: "口径查看入口", steps: [
+              { t: "01 首页 Hero 疑问", s: "点击 Hero 区「预计已省怎么算」小问号图标", k: "home-0", tier: 0 },
+              { t: "02 怎么算弹窗", s: "明确仅点击领券不计金额，按实付 3/5/8 分档计算", k: "home-0", tier: 0, autoSheet: "sheet-rule" }
             ]}
           ]
         }
@@ -3124,9 +3229,85 @@
       items: [
         { t: "new", x: "新增底部左 Tab「神券」，平铺 4 大核心外卖红包与可按品类轻筛的大牌爆品团券列表" }
       ],
-      fields: [
-        { id: "FD-DL-01", name: "天天领外卖红包", desc: "2×2 双列直达红包卡，点击直接弹出对应平台微信跳转确认" },
-        { id: "FD-DL-02", name: "大牌超值团券", desc: "展示原价与售价真实价差（券省 ¥X），支持精选/茶饮/主食轻量切换" }
+      modules: [
+        {
+          name: "模块 1 · 顶部导航栏",
+          rule: "常驻",
+          fields: [
+            {
+              id: "FD-DL-NAV1",
+              name: "品牌字标与胶囊",
+              sample: "饭小喵 神券  |  •••  ◎",
+              source: "前端固定文案 + 微信原生胶囊",
+              display: "左侧「饭小喵 神券」，右侧转发与互动胶囊，单行居中对齐",
+              fallback: "固定展示，无缺省态",
+              action: "点「•••」打开神券中心 5:4 微信分享卡片；点「◎」或字标触发小猫气泡"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 天天领外卖红包（2×2 宫格）",
+          rule: "运营配置 4 大直跳红包",
+          fields: [
+            {
+              id: "FD-DL-01-H",
+              name: "红包卡平台与面额标签",
+              sample: "饿了么 · 最高领18元",
+              source: "运营活动配置 platform + officialText",
+              display: "左平台胶囊（美团黄 / 饿了么蓝），右鼠尾草绿面额标签，单行不折行",
+              fallback: "未配置面额时隐藏右侧标签，保留平台名称",
+              action: "随整张红包卡响应点击"
+            },
+            {
+              id: "FD-DL-01-B",
+              name: "红包标题、估省与领券状态",
+              sample: "10–18元红包 · 常见订单估省 ¥5 · 去饿了么领券 ›",
+              source: "配置名称 name + commonSave + 本地点击记录 clickedOfferIds",
+              display: "居中食品贴纸 + 标题（1 行）+ 估省说明 + 底部状态行动语",
+              fallback: "估省为空时隐藏估省行；未点击显示「去XX领券 ›」，已点击显示「已去领取 · 再去看看 ›」",
+              action: "点击直接弹出对应平台微信原生跳转确认弹窗，不经过口令复制"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 大牌超值团券",
+          rule: "对齐美团 query_coupon 接口",
+          fields: [
+            {
+              id: "FD-DL-02-F",
+              name: "品类轻筛选栏",
+              sample: "今日必推（高亮） | 茶饮咖啡 | 快餐主食",
+              source: "前端固定 3 档品类筛选枚举",
+              display: "横向胶囊切换栏，当前选中项深黑高亮，单行排列",
+              fallback: "默认选中「今日必推」（展示全量）",
+              action: "点击实时过滤下方团券列表，不重置页面滚动条"
+            },
+            {
+              id: "FD-DL-02-C",
+              name: "团券商品卡片",
+              sample: "蜜雪冰城 · 柠檬水2杯兑换券  ¥6.9  ¥10  券省 ¥3.1",
+              source: "美团 query_coupon：brand、title、sellPrice、origPrice、头图",
+              display: "左 62px 方形圆角头图，右品牌+商品名（最多 1 行超长 ... 省略）+ 现价/划线原价/「券省 ¥X」+ 黑色「去抢券」",
+              fallback: "头图失败用默认食品图；原价≤现价时不展示「券省 ¥X」标签",
+              action: "点击整卡记录商品名并直接弹出美团微信跳转确认弹窗"
+            }
+          ]
+        },
+        {
+          name: "模块 4 · 底部主导航（三 Tab）",
+          rule: "一级页面常驻",
+          fields: [
+            {
+              id: "FD-DL-TAB",
+              name: "神券 — 首页 — 我的",
+              sample: "神券（高亮） |  首页  |  我的",
+              source: "前端固定三级 Tab 架构配置",
+              display: "左 Tab「神券」图标与文字深黑高亮",
+              fallback: "固定展示，无缺省态",
+              action: "点击「首页」回省钱图鉴（按当前单量落 0 单或有单帧），点「我的」进个人中心"
+            }
+          ]
+        }
       ]
     },
     "mine-home": {
@@ -3137,9 +3318,76 @@
         { t: "new", x: "新增底部右 Tab「我的」，动态汇总累计记录笔数、累计实付与累计预估已省（随单量样本实时重算）" },
         { t: "new", x: "内嵌极简静态常见答疑（入账时效与退款扣减规则），减少用户疑惑与客服压力" }
       ],
-      fields: [
-        { id: "FD-MN-01", name: "个人省钱名片", desc: "累计记录笔数 / 累计实付 / 累计预估已省，与首页近 30 天口径互补" },
-        { id: "FD-MN-02", name: "口径与常见说明", desc: "直达「预计已省怎么算？」抽屉 + 2 条静态高频 FAQ" }
+      modules: [
+        {
+          name: "模块 1 · 个人省钱名片",
+          rule: "全历史累计口径（含跨月）",
+          fields: [
+            {
+              id: "FD-MN-01-H",
+              name: "用户标识与同步状态",
+              sample: "饭小喵食客 · 领券下单自动记账 · 自动同步中",
+              source: "默认本地昵称头像 + 订单同步状态",
+              display: "48px 圆形猫咪头像 + 标题副标 + 右侧绿色「自动同步中」胶囊",
+              fallback: "头像失败用默认底色圆占位；接口缓存态仍保留正常名片结构",
+              action: "纯展示，无独立点击动作"
+            },
+            {
+              id: "FD-MN-01-S",
+              name: "累计三项资产指标",
+              sample: "累计记录 2笔 | 累计实付 ¥33.00 | 累计预估已省 ¥8.00",
+              source: "全量有效订单（排除已全额退款）笔数、netPaid 之和、save 之和",
+              display: "灰底三等分统计条，金额保留 2 位小数等宽数字，「累计预估已省」用鼠尾草绿加粗",
+              fallback: "0 单时展示「0笔 / ¥0.00 / ¥0.00」",
+              action: "随顶部样本切换或模拟入账/退款实时重算"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 记录快捷入口列表",
+          rule: "复用既有二级页与抽屉",
+          fields: [
+            {
+              id: "FD-MN-ENT",
+              name: "本月账本 / 吃喝相册 / 近30天小票",
+              sample: "本月外卖账本 (本月 2 笔 ›) / 吃喝相册 (共 2 张 ›) / 小票 (查看 / 导出 ›)",
+              source: "当月有效订单数、全量有效单数、近 30 天有效单数",
+              display: "白底圆角列表卡片，左标题右状态提示与「›」，单行不折行",
+              fallback: "0 单时分别展示「暂无账单」「待点亮」「待生成」，点击均自动进入对应 0 单空态",
+              action: "分别跳转至「本月账本」「吃喝相册」或弹出「账单小票」抽屉"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 口径与常见说明",
+          rule: "常驻规则兜底",
+          fields: [
+            {
+              id: "FD-MN-02",
+              name: "预计已省怎么算 + 2 条高频 FAQ",
+              sample: "预计已省怎么算？ 分档与计算口径 › · 下单后怎么入账？ / 退款后怎么处理？",
+              source: "前端固定静态说明文案",
+              display: "上方可点击规则入口行，下方灰底圆角框内嵌 2 条加粗问句+说明",
+              fallback: "固定展示，无缺省态",
+              action: "点击「预计已省怎么算？」弹出计算口径抽屉；下方 FAQ 为纯阅读展示"
+            }
+          ]
+        },
+        {
+          name: "模块 4 · 分享与客服",
+          rule: "常驻",
+          fields: [
+            {
+              id: "FD-MN-SRV",
+              name: "推荐给饭搭子 & 联系客服与反馈",
+              sample: "推荐给饭搭子 (转发小程序 ›) / 联系客服与反馈 (在线解答 ›)",
+              source: "前端固定静态入口",
+              display: "白底圆角列表行，左右两端对齐",
+              fallback: "固定展示，无缺省态",
+              action: "点「推荐给饭搭子」弹出首页 5:4 微信分享卡片；点客服弹出官方客服会话 Toast"
+            }
+          ]
+        }
       ]
     },
     "home-0": {
@@ -3153,9 +3401,277 @@
         { t: "mod", x: "首页外壳与卡片按 Cafeor 冷中性灰与克制层级重构" },
         { t: "new", x: "右上角胶囊「•••」触发首页微信 5:4 分享卡片与 0 单首单文案" }
       ],
-      fields: [
-        { id: "FD-H0-01", name: "首单Hero区间", desc: "固定文案「首单预计可省」「约 ¥3–8」+ 主按钮「去领外卖神券」" },
-        { id: "FD-H0-02", name: "本月账本摘要", desc: "0 单态展示「领券下单后自动入账」" }
+      modules: [
+        {
+          name: "模块 1 · 顶部导航栏",
+          rule: "常驻",
+          fields: [
+            {
+              id: "FD-H0-NAV",
+              name: "品牌字标与微信胶囊",
+              sample: "饭小喵 省钱图鉴  |  •••  ◎",
+              source: "前端固定文案 + 微信原生胶囊",
+              display: "左侧双色字标，右侧转发与互动胶囊",
+              fallback: "固定展示，无缺省态",
+              action: "点「•••」打开 0 单态首页 5:4 分享卡片（文案带「首单预计可省约 ¥3–8」）"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 顶部省钱卡片（0 单引导 Hero）",
+          rule: "近30天有效订单 = 0 展示",
+          fields: [
+            {
+              id: "FD-H0-01",
+              name: "首单预计可省区间",
+              sample: "首单预计可省 ?  /  约 ¥3–8",
+              source: "前端固定区间（对应实付 3/5/8 三档估算规则）",
+              display: "标题旁带「?」圆形图标，主大字固定「约 ¥3–8」，副标「领券点首单，开启省钱图鉴」",
+              fallback: "固定展示，禁止展示「已领券 N 张」或虚假省钱金额",
+              action: "点击「?」弹出「预计已省怎么算？」说明抽屉"
+            },
+            {
+              id: "FD-H0-CTA",
+              name: "去领外卖神券主按钮",
+              sample: "去领外卖神券 ›",
+              source: "前端固定引导按钮",
+              display: "圆角胶囊实心按钮，位于 Hero 文案区底部",
+              fallback: "固定展示，无缺省态",
+              action: "点击弹出「神券中心」抽屉（6 宫格直跳领券）"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 衍生功能入口区（0 单样板状态）",
+          rule: "0 单态均引导至空态预览",
+          fields: [
+            {
+              id: "FD-H0-BN",
+              name: "吃喝小报 / 账单小票 / 吃喝相册",
+              sample: "吃喝小报 (近30天 · 未解锁) | 小票 (近30天明细) | 相册 (按月回忆墙)",
+              source: "近 30 天有效订单数 = 0 + 默认 3 张占位小图",
+              display: "保持与有单态一致的 Bento 三格骨架，小报底部显示「近30天 · 未解锁」",
+              fallback: "0 单时头像栈用 3 张默认食品图填充",
+              action: "点击分别进入「小报 0 单未解锁」「小票 0 单空态」「相册 0 单全留位」"
+            }
+          ]
+        },
+        {
+          name: "模块 4 · 本月账本横幅 & 吃喝日历（0 单态）",
+          rule: "0 单态隐藏「历史订单」模块",
+          fields: [
+            {
+              id: "FD-H0-02",
+              name: "本月账本摘要（0 单）",
+              sample: "本月账本 · 领券下单后自动入账   [查看]",
+              source: "当月有效订单数 = 0",
+              display: "白色横幅卡片，摘要固定「领券下单后自动入账」",
+              fallback: "固定兜底文案，不显示「共 0 笔 · 已省 ¥0」",
+              action: "点击进入「本月账本（0单空态）」"
+            },
+            {
+              id: "FD-H0-CAL",
+              name: "吃喝日历（0 单未点亮）",
+              sample: "2026年12月（全灰点） · 领券下单后自动点亮贴纸  去领券 ›",
+              source: "当前自然月日历网格（无贴纸数据）",
+              display: "全部日期格显示灰色圆点，底部引导条显示「领券下单后自动点亮贴纸 + 去领券 ›」",
+              fallback: "点击任意空日期格弹出当日空态明细并引导领券",
+              action: "点「省钱明细 ›」进账本，点「去领券 ›」弹神券中心"
+            }
+          ]
+        }
+      ]
+    },
+    "sheet-history-orders": {
+      sections: [
+        { h: "页面入口", rows: ["点击首页历史订单右上角「更多 ›」"] },
+        { h: "去重与复购", rows: ["按「同平台 + 同菜品名」去重并排除已退款单，仅保留最近一笔", "点击任意行直接复制搜索词并进入「搜索词已复制」单平台锁定弹窗"] }
+      ],
+      items: [
+        { t: "new", x: "新增「历史订单 · 更多」抽屉，承接首页外露4单之外的全量去重历史订单" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 统计摘要条",
+          rule: "按同平台 + 同菜品去重",
+          fields: [
+            {
+              id: "FD-SHO-SUM",
+              name: "去重笔数提示",
+              sample: "最近常点（已去重）          12 笔",
+              source: "排除已全额退款单后，按 source|name 去重后的数组长度",
+              display: "白底圆角条，左提示文案，右等宽数字笔数",
+              fallback: "若当前样本无单，抽屉内自动回退展示演示历史样本",
+              action: "纯展示，无点击动作"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 历史订单全量列表",
+          rule: "倒序排列，点击直达单平台复购",
+          fields: [
+            {
+              id: "FD-SHO-01",
+              name: "去重历史订单行",
+              sample: "生椰拿铁 · 美团 美团外卖 · 12月7日  |  ¥15.50  再来一单 ›",
+              source: "订单 name、sticker 缩略图、source、shop、dateLabel、netPaid",
+              display: "左 44px 餐食图；中菜品名（单行超长 ... 省略）+ 平台/店铺/日期（单行省略）；右实付金额 + 焦糖棕「再来一单 ›」",
+              fallback: "店铺名为空降级为「美团外卖/饿了么外卖」；菜品图缺失用默认餐食图",
+              action: "点击整行复制菜品搜索词并打开「搜索词已复制」抽屉（仅锁定该原平台）"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 底部操作区",
+          rule: "常驻",
+          fields: [
+            {
+              id: "FD-SHO-BTN",
+              name: "知道了按钮",
+              sample: "知道了",
+              source: "前端固定主按钮",
+              display: "通栏圆角主按钮",
+              fallback: "固定展示，无缺省态",
+              action: "点击关闭抽屉，返回宿主页"
+            }
+          ]
+        }
+      ]
+    },
+    "sheet-coupons": {
+      sections: [
+        { h: "页面入口", rel: "或", rows: ["点击 0 单 Hero 主按钮「去领外卖神券」", "点击小报 / 小票 / 日历中的领券下单引导"] },
+        { h: "直达交互与口径", warn: true, rows: ["用户点击 6 个坑位任意一个直接进入微信跳转确认，底部不留任何操作按钮", "无外部平台真实领取回执时，禁止展示「已领」；点击不增加预估已省金额"] }
+      ],
+      items: [
+        { t: "del", x: "移除底部主按钮与「转发神券给好友 / 预计已省怎么算」共 3 个冗余按钮，取消先选中再确认的二次点击" },
+        { t: "mod", x: "点击 6 个券卡坑位任一直接触发对应平台微信跳转确认；已点坑位显示「已去领取 · 再去看看 ›」" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 6 宫格直达券卡（单卡字段）",
+          rule: "2×3 网格，点击任一卡直接跳微信确认",
+          fields: [
+            {
+              id: "FD-SC-01",
+              name: "平台标签",
+              sample: "饿了么 / 美团",
+              source: "后台返回平台字段（platform）",
+              display: "左上角胶囊标签：美团（浅黄底深棕字） / 饿了么（浅蓝底深蓝字），单行不折行",
+              fallback: "平台字段异常缺失时默认隐藏胶囊，保留卡片可点击",
+              action: "决定点击整卡后唤起的微信目标小程序"
+            },
+            {
+              id: "FD-SC-02",
+              name: "官方利益角标",
+              sample: "最高领18元",
+              source: "后台配置字段（officialText）",
+              display: "右上角鼠尾草绿加粗小字，单行右对齐，最多 8 字，超出 ... 省略",
+              fallback: "后台未配置时该位置留空隐藏，不影响主标题展示",
+              action: "纯展示，随整卡响应点击"
+            },
+            {
+              id: "FD-SC-03",
+              name: "红包主标题",
+              sample: "10–18元红包",
+              source: "后台配置字段（name）",
+              display: "居中加粗主标题，最多 1 行（约 10 字），超出卡片宽度尾部 ... 省略",
+              fallback: "配置为空时兜底展示「外卖大额红包」",
+              action: "纯展示，随整卡响应点击"
+            },
+            {
+              id: "FD-SC-04",
+              name: "常见订单估省",
+              sample: "常见订单预计省约 ¥5",
+              source: "后台配置字段（commonSave）",
+              display: "主标题下方浅灰小字，固定格式「常见订单预计省约 ¥X」，等宽数字",
+              fallback: "未配置或为 0 时隐藏该行，不展示「约 ¥0」",
+              action: "纯展示，点击不增加用户已省金额"
+            },
+            {
+              id: "FD-SC-05",
+              name: "底部引导行动语",
+              sample: "去饿了么领券 › / 已去领取 · 再去看看 ›",
+              source: "前端读取后台 platform 字段 + 本地点击状态 clickedOfferIds 拼接",
+              display: "未点击为鼠尾草绿「去{平台}领券 ›」；已点击为焦糖棕「已去领取 · 再去看看 ›」（禁止写「已领」）",
+              fallback: "platform 缺失时兜底展示「去领券 ›」",
+              action: "点击整卡记录 clickedOfferIds，并直接弹出对应平台微信原生跳转确认弹窗"
+            }
+          ],
+          note: "写死结构：中间食品贴纸按券卡类型映射本地静态素材；抽屉底部不放任何操作按钮，关闭仅点右上角 × 或遮罩。"
+        }
+      ]
+    },
+    "sheet-rule": {
+      sections: [
+        { h: "页面入口", rows: ["点击 Hero「预估已省」旁的 [?] 按钮"] }
+      ],
+      items: [
+        { t: "mod", x: "标题统一为「预计已省怎么算？」，首句声明非平台真实优惠" },
+        { t: "new", x: "明确三层估算优先级：商品券价差 → 活动面额 → 实付 3/5/8 分档" },
+        { t: "del", x: "彻底删除旧文案「叠加下单返积分折现」，明确返积分属另一项权益" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 三档实付估算表与口径约束",
+          rule: "纯前端写死",
+          note: "展示「按订单实付估算，仅供参考（非平台实际优惠）」+ 3 列分档卡片（实付 <¥15 预计省 ¥3 / ¥15–29.99 预计省 ¥5 / 实付 ≥¥30 预计省 ¥8）+ 两条约束文案（下单后入账仅领券不计入、取消或退款后自动扣除不含返积分）。全模块为前端写死文案，无后台配置或接口字段。"
+        },
+        {
+          name: "模块 2 · 底部操作按钮组",
+          rule: "固定交互",
+          note: "主按钮「我知道了」点击关闭抽屉；次文字按钮「去领外卖神券 ›」点击切换打开「神券中心」抽屉。"
+        }
+      ]
+    },
+    "sheet-date-meals": {
+      sections: [
+        { h: "页面入口", rows: ["点击吃喝日历中的任意日期格"] }
+      ],
+      items: [
+        { t: "mod", x: "单笔省钱展示由「省¥X」统一为「预估省 ¥X」" },
+        { t: "mod", x: "空日期提示领券点亮，不提供虚假模拟下单入口" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 当日汇总 / 空态卡片",
+          rule: "按选中日期过滤有效单（排除全额退款）",
+          fields: [
+            {
+              id: "FD-SDM-01",
+              name: "当日汇总条或空日期提示",
+              sample: "当日 1 笔有效外卖  |  当日预估省 ¥5.00（空日期：12月4日 还没有点外卖）",
+              source: "selectedDate 匹配的未退款订单数与 save 求和",
+              display: "有单时为鼠尾草绿汇总条；无单时居中展示猫咪插画与引导文案",
+              fallback: "该日订单全额退款后按 0 笔处理，自动展示空日期提示",
+              action: "纯展示"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 当日订单列表 & 底部引导",
+          rule: "有单时展示列表，0 单隐藏列表",
+          fields: [
+            {
+              id: "FD-SDM-02",
+              name: "当日订单行",
+              sample: "鸡杂刀削面 · 美团 美团外卖  |  ¥22.60  预估省 ¥5",
+              source: "当日有效订单 name、source、shop、netPaid、save",
+              display: "左贴纸图标，中菜名+平台店铺，右实付金额+「预估省 ¥X」（save=0 不显示省钱标）",
+              fallback: "店铺空降级「平台+外卖」；当日无单时隐藏本列表模块",
+              action: "点击任意订单行打开「外卖订单详情」抽屉"
+            },
+            {
+              id: "FD-SDM-CTA",
+              name: "底部领券按钮",
+              sample: "去领外卖神券",
+              source: "前端固定主按钮",
+              display: "通栏实心主按钮，有单/空日期均固定展示",
+              fallback: "固定展示，无缺省态",
+              action: "点击切换至「神券中心」抽屉"
+            }
+          ]
+        }
       ]
     },
     "home-has-order": {
@@ -3169,59 +3685,193 @@
         { t: "del", x: "删除吃喝小报/小票/相册装饰英文水印，功能入口不堆计数" },
         { t: "new", x: "右上角胶囊「•••」触发首页有单态微信 5:4 分享卡片，动态带出近30天预估已省金额" }
       ],
-      fields: [
-        { id: "FD-HO-01", name: "近30天已消费（主大字）", desc: "由近30天有效订单净实付 netPaid 实时求和，点击进入本月账本" },
-        { id: "FD-HO-02", name: "预估已省（次级小字）", desc: "展示「优惠订单 N 笔 · 预估已省 ¥XX.XX ?」，点击弹出计算口径说明" },
-        { id: "FD-HO-03", name: "本月账本摘要", desc: "仅统计当前自然月（12月），格式「共 N 笔外卖 · 本月预估已省 ¥X」" },
-        { id: "FD-HO-04", name: "吃喝日历（本月）", desc: "同日多单展示主贴纸 +N，异常退款全扣时自动熄灭" },
-        { id: "FD-HO-05", name: "历史订单（去重4单）", desc: "位于本月账本上方，按同平台+同菜品去重展示最近4单；0单态隐藏" }
-      ]
-    },
-    "sheet-history-orders": {
-      sections: [
-        { h: "页面入口", rows: ["点击首页历史订单右上角「更多 ›」"] },
-        { h: "去重与复购", rows: ["按「同平台 + 同菜品名」去重并排除已退款单，仅保留最近一笔", "点击任意行直接复制搜索词并进入「搜索词已复制」单平台锁定弹窗"] }
-      ],
-      items: [
-        { t: "new", x: "新增「历史订单 · 更多」抽屉，承接首页外露4单之外的全量去重历史订单" }
-      ],
-      fields: [
-        { id: "FD-SHO-01", name: "去重历史订单行", desc: "展示菜品图、菜品名、平台标签、店铺/下单日期、实付金额与「再来一单 ›」" }
-      ]
-    },
-    "sheet-coupons": {
-      sections: [
-        { h: "页面入口", rel: "或", rows: ["点击 0 单 Hero 主按钮「去领外卖神券」", "点击小报 / 小票 / 日历中的领券下单引导"] },
-        { h: "直达交互与口径", warn: true, rows: ["用户点击 6 个坑位任意一个直接进入微信跳转确认，底部不留任何操作按钮", "无外部平台真实领取回执时，禁止展示「已领」；点击不增加预估已省金额"] }
-      ],
-      items: [
-        { t: "del", x: "移除底部主按钮与「转发神券给好友 / 预计已省怎么算」共 3 个冗余按钮，取消先选中再确认的二次点击" },
-        { t: "mod", x: "点击 6 个券卡坑位任一直接触发对应平台微信跳转确认；已点坑位显示「已去领取 · 再去看看 ›」" }
-      ],
-      fields: [
-        { id: "FD-SC-01", name: "6宫格直达券卡", desc: "未点击：去美团/饿了么领券 ›；已点击：已去领取 · 再去看看 ›" }
-      ]
-    },
-    "sheet-rule": {
-      sections: [
-        { h: "页面入口", rows: ["点击 Hero「预估已省」旁的 [?] 按钮"] }
-      ],
-      items: [
-        { t: "mod", x: "标题统一为「预计已省怎么算？」，首句声明非平台真实优惠" },
-        { t: "new", x: "明确三层估算优先级：商品券价差 → 活动面额 → 实付 3/5/8 分档" },
-        { t: "del", x: "彻底删除旧文案「叠加下单返积分折现」，明确返积分属另一项权益" }
-      ],
-      fields: [
-        { id: "FD-SR-01", name: "规则按钮组", desc: "主按钮「我知道了」，次按钮「去领外卖神券」" }
-      ]
-    },
-    "sheet-date-meals": {
-      sections: [
-        { h: "页面入口", rows: ["点击吃喝日历中的任意日期格"] }
-      ],
-      items: [
-        { t: "mod", x: "单笔省钱展示由「省¥X」统一为「预估省 ¥X」" },
-        { t: "mod", x: "空日期提示领券点亮，不提供虚假模拟下单入口" }
+      modules: [
+        {
+          name: "模块 1 · 顶部导航栏",
+          rule: "常驻",
+          fields: [
+            {
+              id: "FD-HO-NAV1",
+              name: "品牌字标",
+              sample: "饭小喵 省钱图鉴",
+              source: "前端固定静态文案",
+              display: "左侧主标「饭小喵」（深黑）+「省钱图鉴」（焦糖棕），单行不折行",
+              fallback: "固定展示，无缺省态",
+              action: "点击触发小猫随机气泡提示语"
+            },
+            {
+              id: "FD-HO-NAV2",
+              name: "右上角微信胶囊",
+              sample: "•••  |  ◎",
+              source: "微信小程序原生胶囊规范",
+              display: "右侧固定胶囊按钮，左侧「•••」转发，右侧「◎」互动",
+              fallback: "固定展示，无缺省态",
+              action: "点「•••」打开首页 5:4 微信分享卡片与文案抽屉；点「◎」触发小猫气泡"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 顶部省钱卡片（Hero）",
+          rule: "近30天有效订单 ≥ 1 展示",
+          fields: [
+            {
+              id: "FD-HO-01",
+              name: "近30天已消费（主大字）",
+              sample: "¥33.00（4单样本 ¥88.00）",
+              source: "近 30 天有效归因订单净实付 netPaid 实时求和（排除已全额退款单）",
+              display: "标题「近30天已消费 ›」+ 金额「¥XX.XX」，保留 2 位小数，等宽数字（tabular-nums）",
+              fallback: "单笔 netPaid 缺失按 0 处理；近 30 天归 0 时整卡切换为 0 单首单态",
+              action: "点击整行标题进入「本月账本（全部订单）」"
+            },
+            {
+              id: "FD-HO-02",
+              name: "预估已省（次级小字）",
+              sample: "优惠订单 2 笔 · 预估已省 ¥8.00 ?",
+              source: "近 30 天内 save > 0 的有效订单笔数与预估省金额实时求和",
+              display: "固定句式「优惠订单 N 笔 · 预估已省 ¥XX.XX ?」，金额保留 2 位小数并加粗强调",
+              fallback: "优惠笔数为 0 时仍展示「优惠订单 0 笔 · 预估已省 ¥0.00 ?」",
+              action: "点击弹出「预计已省怎么算？」口径说明抽屉"
+            },
+            {
+              id: "FD-HO-03",
+              name: "小橘猫插画与互动气泡",
+              sample: "“美团与饿了么有效外卖都能入账”",
+              source: "本地静态插画资源 + 3 条轮播提示文案池",
+              display: "卡片右侧小橘猫视觉贴纸，点击后上方弹出黑底圆角短气泡，2 秒后自动淡出",
+              fallback: "插画加载失败时保留空白占位，不影响左侧金额文案",
+              action: "点击小猫区域随机切换一条短气泡提示"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 衍生功能入口区（Bento 宫格）",
+          rule: "常驻三入口",
+          fields: [
+            {
+              id: "FD-HO-BN1",
+              name: "吃喝小报（左主卡）",
+              sample: "轻享版 · 2/3单（18单：完整版已解锁）",
+              source: "近 30 天有效订单数 n30 + 最近 3 张餐食缩略图",
+              display: "标题「吃喝小报」+「GO ›」，底部 3 枚圆形叠放图 + 分档进度文案",
+              fallback: "不足 3 单时用默认图库补齐 3 枚头像；0 单展示「近30天 · 未解锁」",
+              action: "点击按单量自动打开对应小报抽屉（1-2轻享 / 3-5进阶 / 6+完整）"
+            },
+            {
+              id: "FD-HO-BN2",
+              name: "账单小票（右上副卡）",
+              sample: "账单小票 · 近30天明细",
+              source: "前端固定文案 + 近 30 天有效订单状态",
+              display: "黄油暖底卡片，展示「账单小票」胶囊标题 + 副标「近30天明细」",
+              fallback: "固定文案无缺省；订单归 0 时点击自动进入小票空态",
+              action: "点击弹出「账单小票（热敏出纸）」抽屉"
+            },
+            {
+              id: "FD-HO-BN3",
+              name: "吃喝相册（右下副卡）",
+              sample: "吃喝相册 · 按月回忆墙",
+              source: "前端固定文案 + 近 30 天有效订单数",
+              display: "浅粉底卡片，展示「吃喝相册」胶囊标题 + 副标「按月回忆墙」",
+              fallback: "固定文案无缺省；订单归 0 时点击进入全留位空态",
+              action: "点击跳转二级页「吃喝相册」（<6 单低单留位，≥6 单满血墙）"
+            }
+          ]
+        },
+        {
+          name: "模块 4 · 历史订单（去重 4 单）",
+          rule: "有有效历史单展示，0 单整块隐藏",
+          fields: [
+            {
+              id: "FD-HO-05-H",
+              name: "模块标题与更多入口",
+              sample: "历史订单        更多 ›",
+              source: "全部有效（未全额退款）订单按「同平台 + 同菜品」去重",
+              display: "左对齐「历史订单」，右对齐「更多 ›」，最多外露最近 4 单（2×2 网格）",
+              fallback: "有效去重订单为 0 时整个模块隐藏；不足 4 单按实际数量排布",
+              action: "点击「更多 ›」打开「历史订单（更多）」全量去重抽屉"
+            },
+            {
+              id: "FD-HO-05-C",
+              name: "订单菜品小卡（×4）",
+              sample: "三拼霸霸奶茶 · 美团 ¥18.20",
+              source: "订单清洗菜品名 name、缩略图、平台 source、净实付 netPaid",
+              display: "左图右文：菜品名最多 1 行，超长尾部省略（...）；下方平台胶囊 + ¥XX.XX",
+              fallback: "菜品图缺失用默认餐食图；菜品名空兜底「外卖订单」；金额空显示 --",
+              action: "点击任意小卡复制菜品搜索词，并弹出「搜索词已复制」单平台下单抽屉"
+            }
+          ]
+        },
+        {
+          name: "模块 5 · 本月账本横幅",
+          rule: "仅统计当前自然月",
+          fields: [
+            {
+              id: "FD-HO-03",
+              name: "本月账本摘要",
+              sample: "共 2 笔外卖 · 本月预估已省 ¥8",
+              source: "当前自然月（12月）有效订单笔数与预估已省求和（不混入上月）",
+              display: "标题「本月账本」+ 摘要「共 N 笔外卖 · 本月预估已省 ¥X」，整元去小数尾零",
+              fallback: "本月无有效单时展示兜底引导「领券下单后自动入账」",
+              action: "点击整条横幅进入二级页「本月账本（全部订单）」"
+            },
+            {
+              id: "FD-HO-LB",
+              name: "查看按钮",
+              sample: "查看",
+              source: "前端固定静态文案",
+              display: "右侧深黑圆角胶囊按钮「查看」，固定单行不换行",
+              fallback: "固定展示，无缺省态",
+              action: "跟随整条横幅点击进入「本月账本（全部订单）」"
+            }
+          ]
+        },
+        {
+          name: "模块 6 · 吃喝日历（本月）",
+          rule: "严格绑定当前自然月",
+          fields: [
+            {
+              id: "FD-HO-04-H",
+              name: "日历标题与省钱明细入口",
+              sample: "吃喝日历  2026年12月  |  省钱明细 ›",
+              source: "系统当前自然年月 + 前端固定文案",
+              display: "主标「吃喝日历」+ 年月胶囊「2026年12月」；次行右侧「省钱明细 ›」",
+              fallback: "固定展示，无缺省态",
+              action: "点击「省钱明细 ›」直达「本月账本（仅看优惠订单）」"
+            },
+            {
+              id: "FD-HO-04-G",
+              name: "日期贴纸格（含 +N 角标）",
+              sample: "7日(今) 茶饮贴纸 +1",
+              source: "当前自然月按日分组的有效订单（排除已全额退款单）",
+              display: "有单日亮起首单餐食贴纸，同日 ≥2 单右上角标「+N」；今日文字显示「今」",
+              fallback: "无有效单或异常全额退款扣除后，自动熄灭恢复灰色圆点占位",
+              action: "点击任意日期格弹出「日历单日明细」抽屉查看当日订单"
+            },
+            {
+              id: "FD-HO-04-N",
+              name: "低单量底部引导条",
+              sample: "已点亮 2 天，再点一单继续点亮   去领券 ›",
+              source: "本月已点亮天数（当月有效订单 ≤ 2 笔时展示）",
+              display: "左侧点亮天数引导文案 + 右侧焦糖棕「去领券 ›」链接",
+              fallback: "当月有效订单 = 0 时展示「领券下单后自动点亮贴纸」；>2 笔时整条隐藏",
+              action: "点击「去领券 ›」弹出「神券中心」抽屉"
+            }
+          ]
+        },
+        {
+          name: "模块 7 · 底部主导航（三 Tab）",
+          rule: "一级页面常驻",
+          fields: [
+            {
+              id: "FD-HO-TAB",
+              name: "神券 — 首页 — 我的",
+              sample: "神券  |  首页（高亮）  |  我的",
+              source: "前端固定三级 Tab 架构配置",
+              display: "三等分底部导航栏，当前所在 Tab 图标与文字高亮为深黑加粗",
+              fallback: "固定展示，无缺省态",
+              action: "点击分别切换至「外卖神券（左Tab）」「省钱图鉴（首页）」「我的（右Tab）」"
+            }
+          ]
+        }
       ]
     },
     "sheet-digest-0": {
@@ -3231,6 +3881,38 @@
       items: [
         { t: "del", x: "按 C-002 删除「模拟记一单体验」，仅保留主按钮「领神券点第一单」" },
         { t: "mod", x: "标题标明「近30天吃喝小报」，0 单不生成人格或健康判断" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 顶部进度与样板模糊预览",
+          rule: "近30天有效订单 = 0 展示",
+          fields: [
+            {
+              id: "FD-DG0-01",
+              name: "解锁进度条与样板提示",
+              sample: "近30天 · 样板预览  |  当前解锁进度 0 / 3 单",
+              source: "近 30 天有效订单数 = 0 + 模糊样板背景",
+              display: "顶部状态栏显示「0 / 3 单」，下方半透明遮罩覆盖样板卡，展示猫咪与「满 1 单解锁单餐点评 · 满 3 单解锁干饭人格」",
+              fallback: "0 单态固定展示样板，不生成真实人格或健康判断",
+              action: "纯展示"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 底部引导按钮",
+          rule: "仅留单一转化按钮",
+          fields: [
+            {
+              id: "FD-DG0-CTA",
+              name: "领神券点第一单",
+              sample: "领神券点第一单",
+              source: "前端固定主按钮",
+              display: "通栏实心主按钮",
+              fallback: "固定展示，无缺省态",
+              action: "点击切换至「神券中心」抽屉"
+            }
+          ]
+        }
       ]
     },
     "sheet-digest-low": {
@@ -3242,6 +3924,86 @@
         { t: "new", x: "承接新客首单及任意新单回流直弹，合入库反馈与趣味奖励为一体，砍掉独立订单检测弹窗" },
         { t: "new", x: "开放 1–2 单轻享版分享链路，支持自动单按钮「去分享」与手动双按钮「去分享 + 领券下单」" },
         { t: "mod", x: "单餐点评与角标全部统一为「预估省 ¥X」，保留 Canvas 高光刮刮卡与 n/3 解锁进度条" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 入账反馈横幅 & 阶段标签",
+          rule: "入账条仅回流自动弹窗时显示",
+          fields: [
+            {
+              id: "FD-DGL-BAR",
+              name: "新单入账提示条",
+              sample: "✓ 已记录新订单「鸡杂刀削面」   预估省 ¥5",
+              source: "digestTrigger === 'auto' 且最新一笔订单 name 与 save",
+              display: "鼠尾草绿浅底横幅，左侧菜名超长单行 ... 省略，右侧显示「预估省 ¥X」（save=0 显示「实付 ¥XX」）",
+              fallback: "手动点击打开时整条隐藏",
+              action: "纯提示反馈"
+            },
+            {
+              id: "FD-DGL-META",
+              name: "小报周期与单量栏",
+              sample: "近30天 · 轻享版         共 2 单",
+              source: "近 30 天有效订单数（1–2 单）",
+              display: "左「近30天 · 轻享版」，右等宽数字「共 N 单」",
+              fallback: "固定展示",
+              action: "纯展示"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 单餐锐评主卡",
+          rule: "取近30天最新一笔有效订单",
+          fields: [
+            {
+              id: "FD-DGL-MEAL",
+              name: "单餐点评与菜品卡",
+              sample: "三拼霸霸奶茶 · 美团外卖 · 实付 ¥18.20 · 预估省 ¥5",
+              source: "最新订单 name、shop、source、netPaid、save、sticker",
+              display: "62px 圆角图 + 菜名（单行 ... 省略）+ 店铺与实付 + 绿色「预估省 ¥X」角标 + 底部锐评句",
+              fallback: "店铺空降级「平台+外卖」；save=0 时隐藏省钱角标，锐评改写「已记录进你的省钱图鉴」",
+              action: "纯展示"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 人格解锁进度 & 高光刮刮卡",
+          rule: "n < 3 时引导解锁表里人格",
+          fields: [
+            {
+              id: "FD-DGL-PROG",
+              name: "3 单解锁进度条",
+              sample: "解锁干饭人格  2 / 3 单 · 再点 1 单解锁表里人格与饮食结构",
+              source: "近 30 天有效订单数 n（1 或 2）",
+              display: "横向进度条 + 2 个锁定预告小胶囊（表里人格卡 / 饮食结构盘）",
+              fallback: "n ≥ 3 时切换为进阶版，不再显示本模块",
+              action: "纯展示"
+            },
+            {
+              id: "FD-DGL-SCR",
+              name: "近期高光单品刮刮卡",
+              sample: "三拼霸霸奶茶 · 实付 ¥18.20 · 预估省 ¥5 ›",
+              source: "近 30 天实付最高的一笔有效订单",
+              display: "Canvas 涂层覆盖「轻刮揭晓高光单品」，刮开或轻点后显露菜品与实付/预估省",
+              fallback: "无省钱金额时展示实付金额",
+              action: "刮开后点击「实付 … ›」可打开该笔订单详情抽屉"
+            }
+          ]
+        },
+        {
+          name: "模块 4 · 底部操作按钮区",
+          rule: "按触发场景区分单/双按钮",
+          fields: [
+            {
+              id: "FD-DGL-CTA",
+              name: "去分享 / 领券下单按钮组",
+              sample: "自动弹窗：[去分享]  |  手动打开：[去分享] + [领券下单]",
+              source: "digestTrigger（auto/manual）+ digestCtaPrimary（order/share）",
+              display: "自动弹窗仅留单主按钮；手动打开展示双等宽按钮（可切左右主次）",
+              fallback: "默认主推领券（左分享 · 右领券）",
+              action: "点「去分享」打开小报分享卡片抽屉；点「领券下单」切换至神券中心抽屉"
+            }
+          ]
+        }
       ]
     },
     "sheet-digest-mid": {
@@ -3251,6 +4013,62 @@
       items: [
         { t: "mod", x: "底部操作对齐自动弹窗（单去分享）与手动打开（去分享 + 领券下单）统一规范" },
         { t: "mod", x: "依据列表内单笔优惠金额统一改写为「预估省 ¥X」" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 干饭人格双面翻转卡",
+          rule: "近30天有效订单 3–5 笔解锁",
+          fields: [
+            {
+              id: "FD-DGM-PER",
+              name: "表象人格与深层洞察（3D 翻转）",
+              sample: "正面：「稳健干饭打工人」 | 背面：「订单稳步积累中」· 预估省 ¥25",
+              source: "近 30 天订单品类占比（主食/甜饮/轻食/炸物）与 save 求和",
+              display: "正面展示 3 枚餐食贴纸与人格称号；背面展示订单总数、预估已省与品类占比；右下角带「查看 N 笔依据 ›」",
+              fallback: "固定根据订单池动态计算，无空值",
+              action: "点击卡片翻转正反面；点击「查看依据 ›」展开/收起订单明细行并可跳转订单详情"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 饮食结构分布 & 6 单解锁条",
+          rule: "3–5 笔展示 4/6 解锁进度",
+          fields: [
+            {
+              id: "FD-DGM-HLT",
+              name: "饮食结构 4 宫格",
+              sample: "主食 (3) 75% | 甜饮 (1) 25% | 轻食 (0) 0% | 炸物 (0) 0%",
+              source: "按 sticker 映射四大类的笔数与百分比",
+              display: "4 列网格按钮，选中项焦糖棕边框高亮",
+              fallback: "某类 0 笔时显示 0% (0)",
+              action: "点击任意分类格切换并展开该分类下的依据订单列表"
+            },
+            {
+              id: "FD-DGM-PR6",
+              name: "完整版解锁进度条",
+              sample: "解锁完整版  4 / 6 单 · 再点 2 单，解锁干饭时段与周末对比",
+              source: "近 30 天有效订单数 n（3–5）",
+              display: "横向进度条 + 差值提示文案",
+              fallback: "n ≥ 6 时隐藏进度条，替换为时段与周末模块",
+              action: "纯展示"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 口味配方药水瓶 & 本命/高光菜",
+          rule: "常驻",
+          fields: [
+            {
+              id: "FD-DGM-POT",
+              name: "药水瓶配方 + 刮刮卡 + 底部按钮",
+              sample: "75% 秩序 · 25% 偏爱 · 15% 随性  |  肉酱滑蛋饭 预估省 ¥5",
+              source: "主食占比 / 复购最高菜占比 + 底部触发模式（auto/manual）",
+              display: "左药水瓶三色比例胶囊，右高光菜刮刮卡；底部同轻享版单/双按钮规则",
+              fallback: "无复购菜时标题显示「高光菜」并取实付最高单",
+              action: "点药水瓶切换高亮维度，点依据或刮刮卡可查看对应订单详情"
+            }
+          ]
+        }
       ]
     },
     "sheet-digest-full": {
@@ -3260,6 +4078,68 @@
       items: [
         { t: "mod", x: "完整展示 5 模块（人格卡 + 结构盘 + 近30天干饭时段分布 + 工作日/周末花销 + 药水瓶与刮刮卡）" },
         { t: "mod", x: "底部操作对齐自动弹窗（单去分享）与手动打开（去分享 + 领券下单）统一规范" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 表里人格卡 & 饮食结构盘",
+          rule: "同进阶版，基于 ≥6 单全量计算",
+          fields: [
+            {
+              id: "FD-DGF-BASE",
+              name: "表里人格卡 + 结构 4 宫格",
+              sample: "「稳健干饭打工人」 · 主食 50% / 甜饮 33% / 轻食 17%",
+              source: "近 30 天 ≥6 笔有效订单实时聚合",
+              display: "同进阶版翻转人格卡与 4 宫格结构分布，支持展开依据明细",
+              fallback: "某分类 0 笔时显示 0%",
+              action: "点击翻转人格、点击分类格展开对应订单依据"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 近30天干饭时段分布",
+          rule: "满 6 单解锁",
+          fields: [
+            {
+              id: "FD-DGF-SLOT",
+              name: "五时段分布条形图",
+              sample: "下午茶最常点 · 占 33%（6笔）  |  早餐/午餐/下午茶/晚餐/夜宵",
+              source: "按订单 meal 归类 5 大时段统计笔数与占比",
+              display: "顶部焦糖棕高亮最常点时段，下方 5 行横向进度条+笔数百分比",
+              fallback: "某时段 0 笔时整行置灰（opacity:0.45）且禁用点击",
+              action: "点击有单时段行高亮并展开该时段全部订单依据"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 工作日 vs 周末花销对比",
+          rule: "满 6 单解锁",
+          fields: [
+            {
+              id: "FD-DGF-WKD",
+              name: "工作日 / 周末客单均价双卡",
+              sample: "工作日 (14笔) 均 ¥21.2  |  周末 (4笔) 均 ¥20.6",
+              source: "按订单 date 判断周一~周五 vs 周六~周日，计算笔数与均价",
+              display: "左绿底工作日卡，右焦糖浅底周末卡，选中态带边框高亮",
+              fallback: "某侧 0 笔时显示「(0笔) 均 ¥0.0」",
+              action: "点击左/右卡切换并展开对应周期的订单依据列表"
+            }
+          ]
+        },
+        {
+          name: "模块 4 · 口味配方药水瓶 & 底部按钮",
+          rule: "同进阶版",
+          fields: [
+            {
+              id: "FD-DGF-POT",
+              name: "药水瓶 + 本命菜刮刮卡 + 底部操作",
+              sample: "生椰拿铁（复购 3 次） · 预估省 ¥5",
+              source: "复购次数最多菜品 + digestTrigger 底部按钮规则",
+              display: "药水瓶比例 + 本命菜刮刮卡 + 依据抽屉；底部对齐自动单按钮 / 手动双按钮",
+              fallback: "无多次复购时取最高实付菜品",
+              action: "点击「去分享」打开小报分享卡片，点击「领券下单」进神券中心"
+            }
+          ]
+        }
       ]
     },
     "sheet-share-digest": {
@@ -3270,6 +4150,38 @@
       items: [
         { t: "new", x: "补齐 1–2 单轻享版单餐省钱分享卡片与海报（不出现未解锁的干饭人格），3+ 单自动展示干饭人格态" },
         { t: "mod", x: "支持切换「微信转发卡片 / 保存相册海报」，转发文案控制在 2 行内完整显示" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 分享形式切换栏",
+          rule: "默认选中微信转发卡片",
+          fields: [
+            {
+              id: "FD-SD-TAB",
+              name: "微信转发卡片 / 保存相册海报 Tab",
+              sample: "微信转发卡片（高亮）  |  保存相册海报",
+              source: "state.digestShareTab（wxcard / poster）",
+              display: "灰底两等分分段控制器，选中项白底加粗",
+              fallback: "默认高亮「微信转发卡片」",
+              action: "点击切换下方预览区域（微信聊天窗气泡 vs 长图海报）"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 分享卡片 / 海报预览区",
+          rule: "按 1–2 单 vs ≥3 单自动适配文案",
+          fields: [
+            {
+              id: "FD-SD-01",
+              name: "5:4 微信卡片 & 转发文案 / 海报",
+              sample: "刚领券点外卖「鸡杂刀削面」预估省了 ¥5…（3+单展示人格称号）",
+              source: "近 30 天有效订单数、最新菜名或人格称号、estSave30d",
+              display: "微信态展示 5:4 封面图 + 2 行内不截断转发文案 + 「复制文案」；海报态展示 9:16 桃粉海报 + 底部口径脚注",
+              fallback: "1–2 单绝不出现未解锁的人格称号，自动降级为单餐省钱打卡表达",
+              action: "点「发送给微信好友」唤起分享 Toast；点「保存海报到相册 ›」触发保存提示"
+            }
+          ]
+        }
       ]
     },
     "sheet-receipt-empty": {
@@ -3278,6 +4190,23 @@
       ],
       items: [
         { t: "note", x: "沿用空态结构，主按钮引导「去领券点第一单」" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 空态引导卡 & 底部按钮",
+          rule: "近30天有效订单 = 0 展示",
+          fields: [
+            {
+              id: "FD-RE-01",
+              name: "空态插画文案与领券按钮",
+              sample: "还没有可打印的小票 · 领券点首单后自动生成  |  [去领券点第一单]",
+              source: "近 30 天有效订单数 = 0",
+              display: "白底居中卡片展示笔记本猫咪插画 + 2 行提示文案，底部通栏主按钮",
+              fallback: "0 单时不展示 0 笔分类统计",
+              action: "点击「去领券点第一单」切换至「神券中心」抽屉"
+            }
+          ]
+        }
       ]
     },
     "sheet-receipt-ready": {
@@ -3288,6 +4217,62 @@
         { t: "mod", x: "单笔行与汇总区改为「预估省 ¥X」与「近30天预估已省」" },
         { t: "new", x: "小票底部新增口径脚注，导出 PNG 文件名改为「饭小喵小票_近30天预估省XX元.png」" },
         { t: "new", x: "底部操作区新增「转发给好友」，支持一键查看小票 5:4 微信分享卡片与文案" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 热敏出纸机头 & 分类汇总",
+          rule: "仅统计近30天有效订单（排除全额退款）",
+          fields: [
+            {
+              id: "FD-RR-CAT",
+              name: "品类统计栏",
+              sample: "饮品 ×1  |  主食 ×1（0 笔品类自动隐藏）",
+              source: "近 30 天有效单按饮品/轻食/主食分类计数",
+              display: "只渲染 cnt > 0 的分类列，等宽排列在灰底圆角框内",
+              fallback: "某品类为 0 时不占位不显示「×0」",
+              action: "纯展示"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 小票明细行与双汇总卡",
+          rule: "最多展示前 7 笔，超出折叠提示",
+          fields: [
+            {
+              id: "FD-RR-LIST",
+              name: "单笔明细与折叠提示",
+              sample: "三拼霸霸奶茶  ¥18.20 预估省 ¥5（其余 11 笔已折叠）",
+              source: "valid.slice(0, 7) 的 name、netPaid、save",
+              display: "左贴纸图标，中菜品名（单行超长 ... 省略），右实付+「预估省 ¥X」",
+              fallback: "save=0 不显示预估省；≤7 笔时不显示折叠行",
+              action: "纯展示"
+            },
+            {
+              id: "FD-RR-SUM",
+              name: "近30天实付 & 预估已省卡 + 印章",
+              sample: "近30天实付合计 ¥33.00 | 近30天预估已省 ¥8.00 | [省钱达人章]",
+              source: "近 30 天 valid 订单 netPaid 与 save 求和 + state.stampIdx",
+              display: "双列汇总卡 + 底部口径脚注「* 预估已省仅供参考」+ 右侧旋转印章与 4 枚印章切换胶囊",
+              fallback: "默认选中第 1 枚「省钱达人」印章",
+              action: "点印章或底部胶囊实时切换印章样式"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 底部双操作按钮",
+          rule: "常驻",
+          fields: [
+            {
+              id: "FD-RR-CTA",
+              name: "转发给好友 / 保存小票长图 / 去领券",
+              sample: "[转发给好友]  [保存小票长图]  ·  去领券点下一单 ›",
+              source: "当前汇总金额 estSave30d",
+              display: "双等宽圆角按钮 + 底部居中文字次按钮",
+              fallback: "固定展示",
+              action: "点「转发给好友」打开小票 5:4 分享卡片；点「保存小票长图」前端 Canvas 导出 PNG"
+            }
+          ]
+        }
       ]
     },
     "sheet-share-wx": {
@@ -3306,9 +4291,46 @@
         { t: "new", x: "新增「微信分享卡片与文案」总览抽屉，对齐微信聊天窗气泡与 5:4 卡片视觉规范" },
         { t: "mod", x: "移除手机端抽屉内「卡片规格」「落地路径」技术字段，保持 C 端界面清爽" }
       ],
-      fields: [
-        { id: "FD-SWX-01", name: "转发文案（title）", desc: "控制在 2 行内完整展示不截断，支持点击「复制文案」" },
-        { id: "FD-SWX-02", name: "分享封图（imageUrl）", desc: "微信 5:4 比例（500×400px），含各场景专属主题信息" }
+      modules: [
+        {
+          name: "模块 1 · 分享场景切换条",
+          rule: "覆盖 6 大核心分享场景",
+          fields: [
+            {
+              id: "FD-SWX-TAB",
+              name: "场景胶囊组",
+              sample: "神券中心 | 首页转发 | 吃喝小报 | 账单小票 | 吃喝相册 | 本月账本",
+              source: "state.shareScene（默认随触发入口自动定位）",
+              display: "横向可换行胶囊组，当前选中场景深黑高亮",
+              fallback: "未指定时默认选中「神券中心」",
+              action: "点击实时切换下方微信气泡卡片与转发文案"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 微信聊天窗 5:4 卡片与文案",
+          rule: "严格禁用「真实必省」表述",
+          fields: [
+            {
+              id: "FD-SWX-01",
+              name: "转发文案（title）",
+              sample: "我近30天点外卖预估已省 ¥8，快来看看你的省钱图鉴！",
+              source: "当前场景动态拼接（含实付/预估省/0单兜底文案）",
+              display: "气泡内最多 2 行展示，底部白卡完整展示文案 + 右侧「复制文案」链接",
+              fallback: "0 单态自动切换为首单预计可省引导文案",
+              action: "点击「复制文案」复制到剪贴板并弹出 Toast 提示"
+            },
+            {
+              id: "FD-SWX-02",
+              name: "分享封图（imageUrl · 5:4）",
+              sample: "500×400px 场景专属视觉封面图",
+              source: "按场景渲染对应封面（神券红包 / 省钱金额 / 小报人格 / 小票 / 相册 / 账本）",
+              display: "微信气泡内 5:4 比例封图，底部固定小程序角标",
+              fallback: "各场景均内置 0 单态与有单态双版本封面",
+              action: "点击底部「发送给微信好友」唤起分享确认 Toast"
+            }
+          ]
+        }
       ]
     },
     "sheet-copy-kw": {
@@ -3319,6 +4341,38 @@
       items: [
         { t: "mod", x: "弹窗标题统一为「搜索词已复制」，单平台锁定按钮改为「去美团下单 / 去饿了么下单」" },
         { t: "new", x: "支持在右侧「跳转失败」异常态下展示可长按复制搜索词兜底卡" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 搜索词提示与复制兜底卡",
+          rule: "仅历史订单复购路径进入",
+          fields: [
+            {
+              id: "FD-CKW-01",
+              name: "复制状态标题与搜索词块",
+              sample: "搜索词已复制 · 去美团粘贴搜索即可下单  |  [三拼霸霸奶茶]",
+              source: "state.copiedKw + state.wxPlat + state.exception",
+              display: "猫咪插画 + 标题 + 副标 + 焦糖浅底可全选搜索词胶囊",
+              fallback: "跳转失败异常态时标题变为「请长按下方搜索词复制」",
+              action: "进入抽屉时已自动调用剪贴板写入，用户可长按词条手动补复制"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 单平台锁定按钮",
+          rule: "不做跨平台双按钮选择",
+          fields: [
+            {
+              id: "FD-CKW-CTA",
+              name: "去原平台下单 / 暂不下单",
+              sample: "主按钮：去美团下单（或 去饿了么下单）  |  次动作：暂不下单",
+              source: "原订单来源 platform（美团 / 饿了么）",
+              display: "单主按钮锁定原订单平台 + 底部文字关闭按钮",
+              fallback: "平台未知时默认兜底「美团」",
+              action: "点主按钮弹出对应平台的微信原生跳转确认弹窗；点「暂不下单」关闭抽屉"
+            }
+          ]
+        }
       ]
     },
     "sheet-wx-jump": {
@@ -3328,6 +4382,32 @@
       items: [
         { t: "mod", x: "对齐微信原生居中确认弹窗样式：白底圆角卡片 + 居中提示文案 + 底部等宽「取消 / 允许」双按钮" },
         { t: "note", x: "美团文案固定为「即将打开“美团丨外卖团购特价美食酒店电影”小程序」" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 微信原生居中确认弹窗",
+          rule: "小程序跳转半屏/居中系统级弹窗",
+          fields: [
+            {
+              id: "FD-WXJ-01",
+              name: "目标小程序提示文案",
+              sample: "即将打开“美团丨外卖团购特价美食酒店电影”小程序",
+              source: "state.wxPlat（美团 / 饿了么）+ state.exception",
+              display: "白底圆角居中弹窗，居中加粗提示文案",
+              fallback: "跳转失败异常态时下方增加红色提示「唤起失败，请点击「允许」重新尝试打开」",
+              action: "纯提示"
+            },
+            {
+              id: "FD-WXJ-BTN",
+              name: "取消 / 允许双按钮",
+              sample: "取消    |    允许",
+              source: "微信原生弹窗固定交互",
+              display: "底部等宽分割线双按钮，左侧黑色「取消」，右侧微信蓝/深色加粗「允许」",
+              fallback: "固定展示",
+              action: "点「取消」关闭弹窗留在原页；点「允许」跳转外部平台下单占位页"
+            }
+          ]
+        }
       ]
     },
     "ledger-all": {
@@ -3339,6 +4419,62 @@
         { t: "mod", x: "顶部汇总明确「本月订单 / 优惠订单 / 本月预估已省」三指标" },
         { t: "mod", x: "美团缺失店铺名时自然降级为「美团外卖」，不出现 null" },
         { t: "new", x: "右上角胶囊「•••」及筛选栏右侧「转发账本 ›」支持弹出本月账本 5:4 分享卡片与文案" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 顶部导航与本月汇总卡",
+          rule: "仅统计当前自然月（12月），不与近30天串数",
+          fields: [
+            {
+              id: "FD-LG-SUM",
+              name: "本月三项汇总指标",
+              sample: "本月订单 2笔 | 优惠订单 2笔 | 本月预估已省 ¥8",
+              source: "当月有效单数（排除全额退款）、save>0 笔数、当月 save 求和",
+              display: "鼠尾草绿浅底三等分卡片，金额整元去尾零，等宽数字显示",
+              fallback: "本月 0 单时显示「0笔 / 0笔 / ¥0」",
+              action: "顶部返回按钮回来源 Tab，右上角「•••」弹出本月账本 5:4 分享卡片"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 筛选切换栏",
+          rule: "当月有订单时展示",
+          fields: [
+            {
+              id: "FD-LG-FLT",
+              name: "全部 / 优惠单 Tab 与转发入口",
+              sample: "全部 (2)  |  优惠单 (2)        转发账本 ›",
+              source: "当月订单总数、当月优惠订单数",
+              display: "左两枚胶囊按钮（当前态深黑），右焦糖棕「转发账本 ›」",
+              fallback: "当月 0 单时整行隐藏",
+              action: "点「全部/优惠单」切换账本帧；点「转发账本 ›」打开本月账本 5:4 分享卡片"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 按日倒序账单列表",
+          rule: "同一自然月内按日倒序分组",
+          fields: [
+            {
+              id: "FD-LG-GRP",
+              name: "日分组头（日期 · 笔数 · 日汇总）",
+              sample: "12月7日 · 1笔        实付 ¥18.20 · 预估省 ¥5",
+              source: "当日非全额退款单 netPaid 之和与 save 之和",
+              display: "白底卡片头部，左日期+笔数，右鼠尾草绿实付与预估省",
+              fallback: "当日日省为 0 时仅显示「实付 ¥XX.XX」",
+              action: "纯分组头"
+            },
+            {
+              id: "FD-LG-ROW",
+              name: "单笔订单行",
+              sample: "三拼霸霸奶茶 · 美团 美团外卖 · 15:24  |  ¥18.20  预估省 ¥5",
+              source: "订单 name、source、shop、time、netPaid、save、orderStatus",
+              display: "菜名（单行超长 ... 省略）+ 平台/店铺/时间（单行省略）；右实付 + 预估省/已退款/未匹配优惠",
+              fallback: "店铺空降级「平台+外卖」；已退款标红「已退款」；save=0 标灰「未匹配优惠」",
+              action: "点击任意订单行弹出「外卖订单详情」抽屉"
+            }
+          ]
+        }
       ]
     },
     "ledger-saving": {
@@ -3347,6 +4483,23 @@
       ],
       items: [
         { t: "mod", x: "过滤掉未匹配优惠（save=0）与已退款订单，只留有效优惠单" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 优惠单筛选视图",
+          rule: "与「全部订单」共用顶部汇总与列表结构",
+          fields: [
+            {
+              id: "FD-LGS-01",
+              name: "优惠单过滤规则",
+              sample: "优惠单 (7) · 自动过滤「未匹配优惠」及「已退款」单",
+              source: "当月 rowsMonthValid 中 save > 0 的订单子集",
+              display: "筛选栏「优惠单 (N)」高亮，下方仅按日分组渲染有效优惠单",
+              fallback: "若无有效优惠单则展示空态引导去领券",
+              action: "点击「全部 (N)」切回全量本月账本；点击订单行进详情"
+            }
+          ]
+        }
       ]
     },
     "ledger-empty": {
@@ -3355,6 +4508,23 @@
       ],
       items: [
         { t: "note", x: "空态文案「本月还没有外卖账单」，主按钮引导「去领外卖神券」" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 顶部 0 值汇总 & 空态引导卡",
+          rule: "当月订单 = 0 展示",
+          fields: [
+            {
+              id: "FD-LGE-01",
+              name: "本月暂无账单空态卡",
+              sample: "本月暂无账单 · 领券下单后自动记录  |  [去领外卖神券]",
+              source: "当月订单数 = 0",
+              display: "白底居中卡片，猫咪插画 + 标题副标 + 居中主按钮",
+              fallback: "隐藏筛选栏",
+              action: "点击「去领外卖神券」弹出「神券中心」抽屉"
+            }
+          ]
+        }
       ]
     },
     "sheet-order-detail": {
@@ -3365,6 +4535,62 @@
         { t: "new", x: "新增「订单状态」与「估算方式 / 估算依据」字段展示" },
         { t: "mod", x: "单笔省钱展示「预估省 ¥X」，绝不用单独 -¥X 暗示平台真实抵扣" },
         { t: "mod", x: "底部次级入口按 C-004 统一文案为「查看本月账本」" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 菜品头图与基础信息",
+          rule: "居中展示单笔订单身份信息",
+          fields: [
+            {
+              id: "FD-OD-HEAD",
+              name: "菜品名、时间与店铺",
+              sample: "三拼霸霸奶茶  ·  12月7日 15:24 · 美团外卖",
+              source: "订单 sticker、name、dateLabel、time、shopDisplay()",
+              display: "72px 圆角实拍图 + 加粗菜名 + 日期时间与店铺副标",
+              fallback: "菜品图缺失用默认食品图；无店铺名自然降级为「美团外卖 / 饿了么外卖」",
+              action: "纯展示"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 金额与估算依据明细表",
+          rule: "部分退款时新增「退款后实付」行",
+          fields: [
+            {
+              id: "FD-OD-META",
+              name: "下单平台 / 订单状态 / 实付金额",
+              sample: "下单平台：美团 | 订单状态：已入账 | 实付金额：¥18.20",
+              source: "订单 source、orderStatus、paidAmount、netPaid",
+              display: "白底圆角卡片，左右两端对齐，等宽数字",
+              fallback: "部分退款时额外展示「退款后实付 ¥XX.XX」",
+              action: "纯展示"
+            },
+            {
+              id: "FD-OD-SAVE",
+              name: "预估已省 & 预估说明",
+              sample: "预估已省：预估省 ¥5.00 | 预估说明：按实付满 ¥15 估算",
+              source: "订单 save + estimateBasis（或 METHOD_LABEL）",
+              display: "有省钱时鼠尾草绿「预估省 ¥XX.XX」，右侧右对齐估算依据",
+              fallback: "未匹配优惠单显示「¥0.00」与「未匹配优惠」",
+              action: "纯展示"
+            }
+          ]
+        },
+        {
+          name: "模块 3 · 底部操作按钮",
+          rule: "常驻",
+          fields: [
+            {
+              id: "FD-OD-CTA",
+              name: "领同款外卖神券 / 查看本月账本",
+              sample: "主按钮：领同款外卖神券  |  次动作：查看本月账本 ›",
+              source: "当前订单 name 与 source",
+              display: "实心主按钮 + 底部居中文字链接",
+              fallback: "固定展示",
+              action: "点主按钮复制菜品搜索词并进入「搜索词已复制」单平台复购弹窗；点次动作跳本月账本"
+            }
+          ]
+        }
       ]
     },
     "sheet-order-refunded": {
@@ -3373,6 +4599,32 @@
       ],
       items: [
         { t: "new", x: "新增退款扣除提示：「订单已退款 · 原预估省 ¥X 已从汇总中扣除」" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 退款扣除警示条 & 归零明细",
+          rule: "orderStatus === 'refunded' 时展示",
+          fields: [
+            {
+              id: "FD-ODR-WARN",
+              name: "退款扣除提示横幅",
+              sample: "已退款，原预估省 ¥8 已扣除",
+              source: "原订单 originalSave",
+              display: "红色浅底圆角警示条，禁止用单独 -¥X 造成扣款误解",
+              fallback: "非全额退款单不展示此条",
+              action: "纯提示"
+            },
+            {
+              id: "FD-ODR-VAL",
+              name: "退款后实付与归零预估省",
+              sample: "订单状态：已退款 | 退款后实付：¥0.00 | 预估已省：¥0.00",
+              source: "netPaid = 0、save = 0、orderStatus = 'refunded'",
+              display: "状态胶囊变红「已退款」，实付与预估已省归零显示 ¥0.00",
+              fallback: "固定归零展示",
+              action: "底部仍支持点「领同款外卖神券」重新下单"
+            }
+          ]
+        }
       ]
     },
     "album-low": {
@@ -3381,6 +4633,47 @@
       ],
       items: [
         { t: "mod", x: "按自然月分组展示；角标由 -¥X 改为「预估省 ¥X」；不足 6 格补足美味留位相框" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 顶部统计与转发栏",
+          rule: "有效订单 ≥ 1 时展示",
+          fields: [
+            {
+              id: "FD-AL-HEAD",
+              name: "已记录美味数 & 转发相册",
+              sample: "共记录 2 道美味          转发相册给好友 ›",
+              source: "当前有效记录总数 recs.length",
+              display: "白底圆角条，左等宽数字统计，右焦糖棕转发链接",
+              fallback: "0 单时替换为「点留位相框领券，下单后自动入墙」",
+              action: "点「转发相册给好友 ›」打开吃喝相册 5:4 微信分享卡片"
+            }
+          ]
+        },
+        {
+          name: "模块 2 · 月份拍立得照片墙 + 留位相框",
+          rule: "不足 6 格自动用虚线留位相框补齐 6 格",
+          fields: [
+            {
+              id: "FD-AL-CELL",
+              name: "已点亮拍立得格",
+              sample: "三拼霸霸奶茶 · 美团 · 预估省 ¥5 · 12.07",
+              source: "订单图、source、save、name、date",
+              display: "3 列拍立得网格，左上白标平台，右下绿标「预估省 ¥X」，底部单行菜名（超长 ... 省略）+ MM.DD",
+              fallback: "图片缺失用默认图库补位；save=0 或已退款隐藏右下角省钱标",
+              action: "点击弹出该笔订单详情抽屉"
+            },
+            {
+              id: "FD-AL-SLOT",
+              name: "美味留位相框（补位）",
+              sample: "+ 美味留位 · 待点亮 #3",
+              source: "6 - recs.length 补位索引",
+              display: "虚线框浅灰底占位格，居中「+」号与编号",
+              fallback: "订单 ≥ 6 笔时不展示留位格",
+              action: "点击直达「神券中心」抽屉引导下单点亮"
+            }
+          ]
+        }
       ]
     },
     "album-full": {
@@ -3390,6 +4683,23 @@
       items: [
         { t: "new", x: "按 2026年12月 与 2026年11月 自然月分组呈现" },
         { t: "new", x: "右上角胶囊「•••」及顶部「转发相册给好友 ›」支持弹出吃喝相册 5:4 分享卡片与文案" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 多自然月分组照片墙",
+          rule: "订单 ≥ 6 笔不展示留位相框",
+          fields: [
+            {
+              id: "FD-AF-GRP",
+              name: "自然月分组标题与照片网格",
+              sample: "2026年12月（7张） / 2026年11月（11张）",
+              source: "全部订单按 YYYY年M月 倒序分组",
+              display: "每组顶部显示年月与张数，下方 3 列拍立得照片格",
+              fallback: "同低单量拍立得兜底规则",
+              action: "点击任意拍立得格打开对应「外卖订单详情」抽屉"
+            }
+          ]
+        }
       ]
     },
     "album-empty": {
@@ -3398,6 +4708,23 @@
       ],
       items: [
         { t: "new", x: "展示 6 个美味留位相框，点击任一留位相框直达神券中心" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 6 格全留位引导墙",
+          rule: "订单 = 0 展示",
+          fields: [
+            {
+              id: "FD-AE-01",
+              name: "顶部引导条 & 6 个虚线留位相框",
+              sample: "点留位相框领券，下单后自动入墙  |  美味留位 待点亮 #1 ~ #6",
+              source: "订单数 = 0，固定生成 6 个留位相框",
+              display: "顶部白底提示条 + 3×2 虚线留位网格",
+              fallback: "固定展示 6 格",
+              action: "点击任意留位相框弹出「神券中心」抽屉"
+            }
+          ]
+        }
       ]
     },
     "ext-order": {
@@ -3406,6 +4733,23 @@
       ],
       items: [
         { t: "mod", x: "外部页面占位帧：点击下一步进入「用户回到小程序」空白过渡帧，补全回流断点" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 外部平台下单占位卡",
+          rule: "外部小程序流程演示占位",
+          fields: [
+            {
+              id: "FD-EO-01",
+              name: "平台占位状态与携带口令",
+              sample: "饿了么外卖下单中（占位） · 当前已携带口令：饿了么 10–18元红包",
+              source: "state.wxPlat + state.copiedKw",
+              display: "白底居中卡片，展示当前平台名、口令条与底部下一步按钮",
+              fallback: "无搜索词时展示默认平台红包名称",
+              action: "点击「模拟完成首单 · 下一步（回流说明） ›」进入空白回流过渡帧"
+            }
+          ]
+        }
       ]
     },
     "ext-return": {
@@ -3415,8 +4759,22 @@
       items: [
         { t: "new", x: "新增极简白底空白过渡帧，明确提示用户切回小程序后直接自动弹出吃喝小报" }
       ],
-      fields: [
-        { id: "FD-ER-01", name: "切回触发动作", desc: "点击「模拟切回本小程序 ›」落地 1 单首页并直接自动弹出「吃喝小报」" }
+      modules: [
+        {
+          name: "模块 1 · 极简回流过渡说明",
+          rule: "补齐外部小程序切回断点",
+          fields: [
+            {
+              id: "FD-ER-01",
+              name: "回流说明与切回触发按钮",
+              sample: "用户回到本小程序 · [模拟切回本小程序 ›]",
+              source: "前端固定流程过渡帧",
+              display: "极简白底居中排版：图标 + 标题 + 两行回流机制说明 + 深黑胶囊按钮",
+              fallback: "固定展示",
+              action: "点击「模拟切回本小程序 ›」落地 1 单首页并直接自动弹出「吃喝小报（自动弹窗单去分享态）」"
+            }
+          ]
+        }
       ]
     }
   };
@@ -5457,12 +6815,11 @@
 
     if (state.railMode === "flow") {
       const f = findFlowById(state.activeFlowId);
-      title.textContent = `${f.id} · ${f.n}`;
+      title.textContent = `${f.id}（${f.n}）`;
       sub.textContent = `${f.sub ? `${f.sub}｜` : ""}${f.start}`;
       let flatIdx = 0;
-      body.innerHTML = f.lanes.map(lane => `
-        <div class="fc-lane">${lane.g}</div>
-        ${lane.steps.map(s => {
+      body.innerHTML = f.lanes.map(lane => {
+        let stepsHTML = lane.steps.map(s => {
           const i = flatIdx++;
           const active = i === state.activeStep;
           const chg = CHANGELOG[s.autoSheet || s.k]?.items?.some(x => x.t === "new") ? "new" : "modified";
@@ -5476,8 +6833,9 @@
               </span>
             </button>
           `;
-        }).join("")}
-      `).join("");
+        }).join("");
+        return `<div class="fc-grpset"><div class="fc-grp">${lane.g}</div>${stepsHTML}</div>`;
+      }).join("");
       return;
     }
 
@@ -5487,7 +6845,7 @@
       if (found) pg = found;
     }
     pg = pg || PAGE_TREE[0].items[0];
-    title.textContent = `${pg.tag} · ${pg.n}`;
+    title.textContent = `${pg.tag}（${pg.n}）`;
     sub.textContent = pg.desc;
 
     const frameHTML = pg.frames.map((k, idx) => {
@@ -5537,7 +6895,7 @@
       `;
     }
 
-    body.innerHTML = `<div class="fc-lane">页面状态帧</div>${frameHTML}${sheetsHTML}`;
+    body.innerHTML = `<div class="fc-grpset"><div class="fc-grp">页面状态帧</div>${frameHTML}</div>${sheetsHTML}`;
   }
 
   function renderFrameSel() {
@@ -5552,7 +6910,7 @@
     const activeKey = state.sheet || state.current;
     const info = CHANGELOG[activeKey];
     const r = ROUTES[state.current] || ROUTES["home-has-order"];
-    const activeLabel = state.sheet ? `${r.pageTag} ${r.pageName} · ${SHEET_DEFS[state.sheet]?.name}` : `${r.pageTag} ${r.pageName} · ${r.n.split("·").pop().trim()}`;
+    const activeLabel = state.sheet ? `${r.pageTag} ${r.pageName}（${SHEET_DEFS[state.sheet]?.name}）` : `${r.pageTag} ${r.pageName}（${r.n.split("（").pop().trim()}）`;
 
     $("#annotLabel").textContent = activeLabel;
     $("#clTitle").textContent = state.sheet ? SHEET_DEFS[state.sheet]?.name : r.n;
@@ -5655,17 +7013,39 @@
       </div>
     ` : "";
 
-    const itemsHTML = info?.items?.length ? `
-      <div class="cl-logic">
-        <div class="cl-sec-h">本帧改动点</div>
-        ${info.items.map(it => {
-          const lbl = it.t === "new" ? "新增" : it.t === "mod" ? "修改" : it.t === "del" ? "删除" : "说明";
-          return `<div class="cl-item"><span class="tag ${it.t}">${lbl}</span><span>${it.x}</span></div>`;
-        }).join("")}
+    const modulesHTML = info?.modules?.length ? `
+      <div class="cl-modules-zone">
+        <div class="cl-sec-h" style="margin-top:4px;">页面模块与字段说明</div>
+        ${info.modules.map(mod => `
+          <div class="cl-module-card">
+            <div class="cl-module-head">
+              <span class="cl-module-title">${mod.name}</span>
+              ${mod.rule ? `<span class="cl-module-rule">${mod.rule}</span>` : ""}
+            </div>
+            ${mod.fields?.length ? `
+              <div class="field-grid">
+                ${mod.fields.map(f => `
+                  <div class="field-item">
+                    <div class="field-item-head">
+                      <b>${f.name}</b>
+                      <code>${f.id}</code>
+                    </div>
+                    <div class="field-kv-list">
+                      <div class="field-kv"><span class="field-kv-k">示例数据</span><span class="field-kv-v is-sample">${f.sample}</span></div>
+                      <div class="field-kv"><span class="field-kv-k">数据源</span><span class="field-kv-v">${f.source}</span></div>
+                      <div class="field-kv"><span class="field-kv-k">展示显示</span><span class="field-kv-v">${f.display}</span></div>
+                      <div class="field-kv"><span class="field-kv-k">字段缺省</span><span class="field-kv-v">${f.fallback}</span></div>
+                      <div class="field-kv"><span class="field-kv-k">交互与状态</span><span class="field-kv-v">${f.action}</span></div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+            ${mod.note ? `<div class="cl-module-note">${mod.note}</div>` : ""}
+          </div>
+        `).join("")}
       </div>
-    ` : "";
-
-    const fieldsHTML = info?.fields?.length ? `
+    ` : (info?.fields?.length ? `
       <div class="cl-sec-h" style="margin-top:4px;">关键 UI 字段</div>
       <div class="field-grid">
         ${info.fields.map(f => `
@@ -5676,9 +7056,9 @@
           </div>
         `).join("")}
       </div>
-    ` : "";
+    ` : "");
 
-    $("#clBody").innerHTML = `${exBox}${secHTML}${itemsHTML}${fieldsHTML}`;
+    $("#clBody").innerHTML = `${exBox}${secHTML}${modulesHTML}`;
   }
 
   function renderAll() {
