@@ -1363,13 +1363,23 @@
   .hero-v5-cat {
     position: absolute;
     right: 4px;
-    bottom: 4px;
-    width: 146px;
-    height: 146px;
+    bottom: 2px;
+    width: 142px;
+    height: 142px;
     object-fit: contain;
     z-index: 3;
     filter: drop-shadow(0 10px 14px rgba(180, 120, 75, 0.14));
     pointer-events: none;
+    transform-origin: 50% 88%;
+    animation: catHeadBob 2.4s ease-in-out infinite;
+  }
+
+  @keyframes catHeadBob {
+    0%, 100% { transform: rotate(0deg) skewX(0deg); }
+    20% { transform: rotate(-8deg) skewX(-2deg); }
+    45% { transform: rotate(8deg) skewX(2deg); }
+    70% { transform: rotate(-6deg) skewX(-1.5deg); }
+    85% { transform: rotate(5deg) skewX(1deg); }
   }
 
   .hero-cat-hitbox {
@@ -1381,52 +1391,269 @@
     z-index: 7;
   }
 
-  .cat-mini-bubble {
+  /* 咪常驻上下轮播气泡（底部倒三角指向小猫） */
+  .cat-bubble-wrap {
     position: absolute;
     right: 14px;
-    top: 10px;
+    top: 20px;
     z-index: 8;
-    background-color: #FFFFFF;
-    border: 1px solid var(--pg-border);
-    border-radius: 12px 12px 3px 12px;
-    padding: 5px 10px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--accent-dark);
-    box-shadow: 0 4px 12px rgba(28, 28, 30, 0.12);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(4px);
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    width: 178px;
+    filter: drop-shadow(0 5px 12px rgba(28, 28, 30, 0.09));
+    cursor: pointer;
   }
 
-  .cat-mini-bubble.show {
-    opacity: 1;
-    transform: translateY(0);
+  .cat-bubble-wrap::after {
+    content: "";
+    position: absolute;
+    right: 26px;
+    bottom: -7px;
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 8px solid #FFFFFF;
+    z-index: 9;
+  }
+
+  .cat-bubble-wrap::before {
+    content: "";
+    position: absolute;
+    right: 25px;
+    bottom: -8.5px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 9px solid rgba(201, 122, 66, 0.30);
+    z-index: 8;
+  }
+
+  .cat-bubble-carousel {
+    width: 100%;
+    height: 38px;
+    background-color: #FFFFFF;
+    border: 1px solid rgba(201, 122, 66, 0.28);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .cat-bubble-track {
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cat-bubble-item {
+    height: 38px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .cat-bubble-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .cat-bubble-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   /* 首页 Bento 三宫格 */
   .bento-grid {
     display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    grid-template-rows: 94px 94px;
-    gap: 11px 10px;
+    grid-template-columns: 1.10fr 0.90fr;
+    grid-template-rows: 102px 102px;
+    gap: 10px 9px;
     margin-bottom: 16px;
   }
 
   .bento-main {
     grid-row: 1 / 3;
-    background-color: var(--tint-peach);
-    border: 1px solid var(--pg-border);
+    background: linear-gradient(160deg, #FFFDF9 0%, #FFF3E4 100%);
+    border: 1.5px solid rgba(201, 122, 66, 0.28);
     border-radius: var(--r-xl);
-    padding: 14px 13px 12px;
-    box-shadow: var(--pg-shadow);
+    padding: 11px 11px 10px;
+    box-shadow: 0 6px 18px rgba(201, 122, 66, 0.10);
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     text-align: left;
-    overflow: visible;
+    overflow: hidden;
+  }
+
+  .paper-stamp {
+    position: absolute;
+    right: -18px;
+    top: 26px;
+    transform: rotate(22deg);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    padding: 2px 22px;
+    background: rgba(200, 90, 75, 0.10);
+    color: var(--warn);
+    border-top: 1px dashed rgba(200, 90, 75, 0.35);
+    border-bottom: 1px dashed rgba(200, 90, 75, 0.35);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .paper-masthead {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .paper-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .paper-name {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  .paper-tag {
+    font-size: 9px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: var(--warn);
+    color: #FFFFFF;
+  }
+
+  .paper-tag.warm { background-color: var(--accent); }
+  .paper-tag.dark { background-color: var(--ink); }
+
+  .paper-body {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 4px 0;
+  }
+
+  .headline-lead {
+    font-size: 14.5px;
+    font-weight: 900;
+    line-height: 1.24;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  .headline-lead em {
+    font-style: normal;
+    color: var(--accent-dark);
+    background: linear-gradient(transparent 62%, rgba(201, 122, 66, 0.24) 62%);
+  }
+
+  .redact-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    background-color: var(--ink);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    box-shadow: 0 3px 8px rgba(28, 28, 30, 0.14);
+  }
+
+  .redact-bar.scratch {
+    background: repeating-linear-gradient(
+      -45deg,
+      #E4E4E9,
+      #E4E4E9 6px,
+      #D4D4DC 6px,
+      #D4D4DC 12px
+    );
+    color: var(--ink);
+    border: 1px dashed rgba(0, 0, 0, 0.22);
+    box-shadow: none;
+  }
+
+  .redact-bar.mystery {
+    background-color: #FFFFFF;
+    color: var(--ink);
+    border: 1.5px dashed rgba(201, 122, 66, 0.55);
+    box-shadow: none;
+  }
+
+  .redact-mask {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.22);
+    color: transparent;
+    border-radius: 4px;
+    padding: 0 5px;
+    user-select: none;
+  }
+
+  .redact-mask::after {
+    content: "██████";
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 9px;
+    letter-spacing: -1px;
+  }
+
+  .redact-bar.mystery .redact-mask {
+    background: rgba(28, 28, 30, 0.10);
+  }
+
+  .redact-bar.mystery .redact-mask::after {
+    color: rgba(28, 28, 30, 0.65);
+  }
+
+  .redact-arrow {
+    font-size: 10px;
+    font-weight: 800;
+    color: #FFD59E;
+    white-space: nowrap;
+  }
+
+  .redact-bar.scratch .redact-arrow { color: var(--accent-dark); }
+  .redact-bar.mystery .redact-arrow { color: var(--warn); }
+
+  .paper-foot {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 5px;
+    border-top: 1px dashed rgba(0, 0, 0, 0.12);
+  }
+
+  .paper-foot-note {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent-dark);
+    white-space: nowrap;
   }
 
   .white-title-pill {
@@ -3438,18 +3665,42 @@
         { t: "mod", x: "Hero 从「本月已消费」改为「首单预计可省 约 ¥3–8」" },
         { t: "del", x: "删除 Hero 下方重复快讯条（C-005）与档位圆点（C-006）" },
         { t: "mod", x: "首页外壳与卡片按 Cafeor 冷中性灰与克制层级重构" },
-        { t: "new", x: "右上角胶囊「•••」触发首页微信 5:4 分享卡片与 0 单首单文案" }
+        { t: "new", x: "右上角胶囊「•••」触发首页微信 5:4 分享卡片与 0 单首单文案" },
+        { t: "new", x: "Hero 小橘猫增加摇头晃脑动效与常驻 5 句「咪 & 老大」上下轮播气泡（底部倒三角指向小猫）" },
+        { t: "mod", x: "吃喝小报主卡改为报刊头条+虚线盲盒悬念条（测测你的干饭人格 / 背地里居然 ███ 看样板），去掉右上角按钮，底部改用「3,280人已测出人格」" }
       ],
       modules: [
         {
           name: "模块 1 · 顶部导航与 0 单引导 Hero",
           rule: "近30天有效订单 = 0（纯前端写死）",
-          note: "顶部品牌字标与微信胶囊（「•••」触发 0 单首页 5:4 分享卡片）；Hero 区固定展示「首单预计可省 ? / 约 ¥3–8 / 领券点首单，开启省钱图鉴」及主按钮「去领外卖神券 ›」（禁止展示已领券数量）。点「?」弹口径说明，点主按钮弹「神券中心」。"
+          fields: [
+            {
+              id: "FD-H0-CAT",
+              name: "咪气泡轮播（0单态）",
+              sample: "老大饿了吗？先领张神券再点单喵~（共 5 句循环）",
+              source: "0 单专属「咪 & 老大」人设静态文案池（5 句）",
+              display: "常驻小猫头顶，底部倒三角指向猫咪，每 2.8s 上下轮播，支持点击切换",
+              fallback: "0 单态严禁出现任何已消费金额、省钱额或个人口味猜测",
+              action: "点击气泡或小猫手动切换下一句"
+            }
+          ],
+          note: "顶部品牌字标与微信胶囊（「•••」触发 0 单首页 5:4 分享卡片）；Hero 区固定展示「首单预计可省 ? / 约 ¥3–8 / 领券点首单，开启省钱图鉴」及主按钮「去领外卖神券 ›」（禁止展示已领券数量）。小橘猫配左右摇头晃脑待机微动效。"
         },
         {
           name: "模块 2 · 衍生功能入口区（0 单样板态）",
           rule: "纯前端写死兜底",
-          note: "保持 Bento 三格骨架，吃喝小报显示「近30天 · 未解锁」及 3 张默认占位图，账单小票与吃喝相册分别展示固定副标。点击分别进入「小报 0 单未解锁」「小票 0 单空态」「相册 0 单全留位」。"
+          fields: [
+            {
+              id: "FD-H0-BN1",
+              name: "吃喝小报报刊悬念卡（0单）",
+              sample: "测测你的干饭人格 / 背地里居然 ██████ 看样板 ›",
+              source: "0 单未解锁样板静态配置 + 3 枚默认餐食头像",
+              display: "暖纸报刊风主卡：报头「吃喝小报 · 样板」+ 头条大字 + 虚线盲盒条 + 底部「3,280人已测出人格」",
+              fallback: "明确标为「样板 / 待拆」，不编造个人消费结论",
+              action: "点击整张小报卡弹出「小报 · 0 单未解锁」样板预览抽屉"
+            }
+          ],
+          note: "写死结构：账单小票与吃喝相册分别展示固定副标，点击分别进入「小票 0 单空态」「相册 0 单全留位」。"
         },
         {
           name: "模块 3 · 本月账本横幅 & 吃喝日历（0 单态）",
@@ -3711,13 +3962,15 @@
         { t: "mod", x: "Hero 主大字改为「近30天已消费 ¥XX.XX」（点击进账本），次级小字改为「优惠订单 N 笔 · 预估已省 ¥XX.XX ?」（点击开口径说明）" },
         { t: "mod", x: "首页状态帧收敛为「0单新客 / 有单用户」2 帧，单量样本在右侧评审区切换" },
         { t: "del", x: "删除吃喝小报/小票/相册装饰英文水印，功能入口不堆计数" },
-        { t: "new", x: "右上角胶囊「•••」触发首页有单态微信 5:4 分享卡片，动态带出近30天预估已省金额" }
+        { t: "new", x: "右上角胶囊「•••」触发首页有单态微信 5:4 分享卡片，动态带出近30天预估已省金额" },
+        { t: "new", x: "Hero 小橘猫增加摇头晃脑动效与常驻 5 句「咪 & 老大」上下轮播气泡（按 1 / 2 / 3–5 / 6+ 单量动态带入真实实付、预估省与复购）" },
+        { t: "mod", x: "吃喝小报主卡重构为报刊头条+刮刮/打码悬念卡（去掉右上角按钮，底部改用「X人和你类似」同类背书）" }
       ],
       modules: [
         {
           name: "模块 1 · 顶部导航栏",
           rule: "纯前端写死",
-          note: "固定展示「饭小喵 省钱图鉴」与右上角微信胶囊；点「•••」打开有单态首页 5:4 微信分享卡片（动态带出近 30 天预估已省金额），点「◎」或字标触发小猫随机气泡。"
+          note: "固定展示「饭小喵 省钱图鉴」与右上角微信胶囊；点「•••」打开有单态首页 5:4 微信分享卡片（动态带出近 30 天预估已省金额），点「◎」或字标触发小猫气泡切换。"
         },
         {
           name: "模块 2 · 顶部省钱卡片（Hero）",
@@ -3749,31 +4002,40 @@
               display: "次级胶囊右侧「预估已省 ¥XX.XX ?」，金额保留 2 位小数并加粗强调",
               fallback: "预估已省为 0 时显示「预估已省 ¥0.00 ?」",
               action: "点击弹出「预计已省怎么算？」口径说明抽屉"
+            },
+            {
+              id: "FD-HO-CAT",
+              name: "咪气泡轮播（有单态）",
+              sample: "老大近 2 顿一共 29.4 元，咪一笔没漏喵（每档 5 句）",
+              source: "按近 30 天有效单量分档（1 / 2 / 3–5 / 6+ 单），拼装真实实付、预估省、菜名、品类与复购数",
+              display: "常驻小猫头顶，底部倒三角指向猫咪，每 2.8s 上下轮播 1 句，最多 2 行截断",
+              fallback: "save = 0 时不播报省钱额；3–5 单不提前剧透 6+ 单模块；严禁猜金额或评判消费",
+              action: "点击气泡、小猫或右侧「第1~5句」按钮可手动切换"
             }
           ],
-          note: "写死结构：卡片右侧小橘猫静态插画点击后随机弹出一条静态短气泡提示语（2 秒淡出）。"
+          note: "写死结构：右侧小橘猫配左右摇头晃脑待机微动效（catHeadBob）。"
         },
         {
           name: "模块 3 · 衍生功能入口区（Bento 宫格）",
-          rule: "常驻三入口",
+          rule: "常驻三入口（吃喝小报随单量分层外露）",
           fields: [
             {
               id: "FD-HO-BN1",
-              name: "吃喝小报叠放头像",
-              sample: "最近 3 笔订单餐食缩略图",
-              source: "近 30 天有效订单前 3 笔的餐食图（PHOTO_THUMBS）",
-              display: "3 枚 20px 圆形头像横向负边距叠放",
-              fallback: "不足 3 单时用默认食品图库补齐 3 枚头像",
-              action: "随吃喝小报卡片响应点击"
+              name: "吃喝小报报刊头条与悬念条",
+              sample: "1单：菜名+刮开锐评 ｜ 2单：差1单+67% ｜ 3–5单：正面人格+背面打码 ｜ 6+单：复购头条+反差打码",
+              source: "近 30 天有效订单数 n30 分档 + 真实菜名/人格称号/复购/夜宵特征计算",
+              display: "暖纸报刊风主卡：报头「吃喝小报」+角标（无右上角黑胶囊）+ 高亮头条 + 刮刮条/机密打码条（██████）",
+              fallback: "6+ 单无复购≥2 降级为实付最高单品；无夜宵降级为「背面隐藏 ██████」；全额退款降档时同步回退",
+              action: "点击整张小报卡按当前单量打开对应版本吃喝小报抽屉"
             },
             {
               id: "FD-HO-BN2",
-              name: "吃喝小报解锁进度文案",
-              sample: "轻享版 · 2/3单（或 进阶版 · 4/6单 / 完整版已解锁）",
-              source: "近 30 天有效订单数 n30 分档计算",
-              display: "头像栈右侧加粗等宽文案，单行不折行",
-              fallback: "0 单时显示「近30天 · 未解锁」",
-              action: "点击整张小报卡按当前单量打开对应版本吃喝小报抽屉"
+              name: "吃喝小报底部同类背书",
+              sample: "842人首单也点了它 / 1,240人也是这搭配 / 1,560人和你类似",
+              source: "近 30 天同菜品/同搭配/同人格脱敏人数统计 + 最近 3 笔餐食头像（PHOTO_THUMBS）",
+              display: "左侧 3 枚 19px 圆形头像负边距叠放 + 右侧「X人和你类似」等宽文案",
+              fallback: "冷启动细分人数 < 50 人时兜底展示「3,000+人已生成小报」；头像不足 3 枚用默认图补齐",
+              action: "随整张吃喝小报卡片响应点击"
             }
           ],
           note: "写死结构：右上「账单小票 · 近30天明细」点击弹出账单小票抽屉；右下「吃喝相册 · 按月回忆墙」点击跳转吃喝相册二级页。"
@@ -4795,6 +5057,7 @@
     digestShareTab: "wxcard",
     digestTrigger: "manual",   // "manual" (双按钮) | "auto" (回流自动弹窗：单按钮去分享+入账条)
     digestCtaPrimary: "order", // "order" (左分享·右领券为主) | "share" (左领券·右分享为主)
+    catBubbleIdx: 0,           // 咪气泡当前轮播索引 (0..4)
     dealCat: "all",            // "all" | "drink" | "meal"
     lastTabRoute: "home-has-order",
     exception: "normal"        // normal | refund_deduct | partial_refund | jump_fail | api_cache
@@ -5149,11 +5412,137 @@
     `;
   }
 
+  function getHomeCatAndDigestSpec(sum) {
+    const rows = sum.rows30d;
+    const n = rows.length;
+    const paidStr = shortFmt(sum.netPaid30d);
+    const saveStr = shortFmt(sum.estSave30d);
+    const saveCnt = sum.savingRows30d.length;
+
+    if (n === 0) {
+      return {
+        catBubbles: [
+          "老大饿了吗？先领张神券再点单喵~",
+          "还没有外卖记录呢，咪先帮老大看着钱包",
+          "老大先去领个红包，第一单咪马上记",
+          "点满 3 单，咪就给老大画吃喝小报哦",
+          "钱是花掉的，日子是过出来的喵，老大慢慢挑"
+        ],
+        paperStamp: "待拆",
+        paperTag: "样板",
+        paperTagCls: "warm",
+        headline: "测测你的<em>干饭人格</em>",
+        redactHTML: `<div class="redact-bar mystery"><span>背地里居然 <span class="redact-mask"></span></span><span class="redact-arrow">看样板 ›</span></div>`,
+        footNote: "3,280人已测出人格"
+      };
+    }
+
+    if (n === 1) {
+      const r = rows[0];
+      const mealPaid = shortFmt(r.netPaid);
+      const mealSave = shortFmt(r.save);
+      return {
+        catBubbles: [
+          `记上了喵，老大这顿${r.name} ${mealPaid} 元`,
+          r.save > 0
+            ? `这顿预估省了 ${mealSave} 块，老大自己看一眼就好`
+            : "这顿已记入账本，老大自己看一眼就好",
+          "老大去小报刮一下，咪写好本单点评啦",
+          "第一笔账咪收好啦，老大放心干饭",
+          "再攒 2 顿，咪就能算出老大的吃喝偏好啦"
+        ],
+        paperStamp: "号外",
+        paperTag: "可刮",
+        paperTagCls: "",
+        headline: `<em>${r.name}</em>`,
+        redactHTML: `<div class="redact-bar scratch"><span>刮开本喵锐评</span><span class="redact-arrow">›</span></div>`,
+        footNote: "842人首单也点了它"
+      };
+    }
+
+    if (n === 2) {
+      const catNames = [...new Set(rows.map(r => ["coffee", "tea", "dessert"].includes(r.sticker) ? "甜饮" : "主食"))];
+      const pairDesc = catNames.length >= 2 ? `${catNames[0]}加${catNames[1]}` : `2顿${catNames[0]}`;
+      return {
+        catBubbles: [
+          `老大近 2 顿一共 ${paidStr} 元，咪一笔没漏喵`,
+          `${pairDesc}一共 2 单，老大就差 1 单出人格`,
+          "老大点进小报看看，这 2 顿都帮你记着呢",
+          sum.estSave30d > 0
+            ? `2 顿一共预估省了 ${saveStr} 块，老大这波不亏喵`
+            : "2 顿明细都算清了，老大来对对账喵",
+          "再点 1 单，咪就把老大的干饭档案补齐！"
+        ],
+        paperStamp: "差1单",
+        paperTag: "2/3",
+        paperTagCls: "warm",
+        headline: "只差 <em>1 单</em> 出人格！",
+        redactHTML: `<div class="redact-bar"><span>已生成 <span class="redact-mask"></span></span><span class="redact-arrow">67% ›</span></div>`,
+        footNote: "1,240人也是这搭配"
+      };
+    }
+
+    const personaName = calcDigestPersonaTitle(rows);
+    const byName = {};
+    rows.forEach(r => (byName[r.name] = (byName[r.name] || 0) + 1));
+    const topEntry = Object.entries(byName).sort((a, b) => b[1] - a[1])[0];
+    const hasRepeat = topEntry && topEntry[1] >= 2;
+    const mainCnt = rows.filter(r => !["coffee", "tea", "dessert", "salad", "yogurt", "burger", "fries"].includes(r.sticker)).length;
+    const sweetCnt = rows.filter(r => ["coffee", "tea", "dessert"].includes(r.sticker)).length;
+    const topCatLabel = mainCnt >= sweetCnt ? "主食" : "甜饮";
+    const topCatCnt = Math.max(mainCnt, sweetCnt);
+
+    if (n < 6) {
+      return {
+        catBubbles: [
+          `老大这 ${n} 单一共 ${paidStr} 元，${topCatLabel}占了 ${topCatCnt} 顿喵`,
+          `老大是「${personaName}」，背面咪写好啦`,
+          `${n} 单一共预估省 ${saveStr} 块，老大自己看一眼就好`,
+          "钱是花掉的，日子是过出来的喵，老大真稳",
+          `再攒 ${6 - n} 单，咪给老大解锁完整 5 大模块！`
+        ],
+        paperStamp: "已出刊",
+        paperTag: "新",
+        paperTagCls: "",
+        headline: `<em>「${personaName}」</em>`,
+        redactHTML: `<div class="redact-bar"><span>背面隐藏 <span class="redact-mask"></span></span><span class="redact-arrow">翻面 ›</span></div>`,
+        footNote: "1,560人和你类似"
+      };
+    }
+
+    const hasLate = rows.some(r => Number((r.time || "12:00").slice(0, 2)) >= 21 || Number((r.time || "12:00").slice(0, 2)) < 5);
+    const highMeal = rows.slice().sort((a, b) => b.netPaid - a.netPaid)[0];
+    return {
+      catBubbles: [
+        hasRepeat
+          ? `老大，${topEntry[0]}已经第 ${topEntry[1]} 次了，咪记着呢喵`
+          : `老大这30天点了 ${n} 单，咪都一笔笔帮着记呢喵`,
+        `30 天一共 ${paidStr} 元，小报全给老大算清了`,
+        hasLate
+          ? "半夜也有点单记录呀，老大自己翻小报看一眼"
+          : "这 30 天吃得挺丰富，老大自己翻小报看一眼",
+        `${saveCnt} 笔优惠单预估省 ${saveStr} 块，老大会过日子喵`,
+        "完整版吃喝小报出炉啦，老大快点进去瞧瞧"
+      ],
+      paperStamp: "头条",
+      paperTag: "满血",
+      paperTagCls: "dark",
+      headline: hasRepeat
+        ? `<em>${topEntry[0]}</em> 连点 ${topEntry[1]} 次`
+        : `最贵一顿 <em>${highMeal.name}</em>`,
+      redactHTML: hasLate
+        ? `<div class="redact-bar"><span>半夜居然 <span class="redact-mask"></span></span><span class="redact-arrow">看全报 ›</span></div>`
+        : `<div class="redact-bar"><span>背面隐藏 <span class="redact-mask"></span></span><span class="redact-arrow">看全报 ›</span></div>`,
+      footNote: "386人和你类似"
+    };
+  }
+
   function renderHomeHero(sum) {
     const isZero = sum.rows30d.length === 0;
+    const spec = getHomeCatAndDigestSpec(sum);
+    const idx = ((state.catBubbleIdx % spec.catBubbles.length) + spec.catBubbles.length) % spec.catBubbles.length;
     return `
       <div class="hero-banner-card" id="heroBannerCard">
-        <div class="cat-mini-bubble" id="catBubble"></div>
         <span class="hero-bracket hero-bracket-left" aria-hidden="true"></span>
         <span class="hero-bracket hero-bracket-right" aria-hidden="true"></span>
 
@@ -5179,6 +5568,18 @@
           `}
         </div>
 
+        <div class="cat-bubble-wrap" data-cat-bubble-next title="点击切换咪的下一句">
+          <div class="cat-bubble-carousel">
+            <div class="cat-bubble-track" id="catBubbleTrack" style="transform: translateY(-${idx * 38}px);">
+              ${spec.catBubbles.map(txt => `
+                <div class="cat-bubble-item">
+                  <span class="cat-bubble-dot"></span>
+                  <span class="cat-bubble-text">${txt}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
         <img class="hero-v5-cat" src="./assets/hero_cat_receipt_v1.png" alt="">
         <button type="button" class="hero-cat-hitbox" data-poke-cat aria-label="点点小橘猫"></button>
       </div>
@@ -5252,13 +5653,7 @@
 
   function renderHomeView(sum) {
     const n30 = sum.rows30d.length;
-    const digestTierText = n30 === 0
-      ? "近30天 · 未解锁"
-      : n30 <= 2
-        ? `轻享版 · ${n30}/3单`
-        : n30 < 6
-          ? `进阶版 · ${n30}/6单`
-          : "完整版已解锁";
+    const digestSpec = getHomeCatAndDigestSpec(sum);
 
     const digestSheet = n30 === 0 ? "sheet-digest-0" : n30 <= 2 ? "sheet-digest-low" : n30 < 6 ? "sheet-digest-mid" : "sheet-digest-full";
     const receiptSheet = n30 === 0 ? "sheet-receipt-empty" : "sheet-receipt-ready";
@@ -5306,16 +5701,22 @@
 
         <section class="bento-grid">
           <button type="button" class="bento-main" data-go="${digestSheet}" data-digest-trigger="manual">
-            <div>
-              <div class="white-title-pill">吃喝小报</div>
-              <div><span class="go-black-pill">GO ›</span></div>
+            <span class="paper-stamp">${digestSpec.paperStamp}</span>
+            <div class="paper-masthead">
+              <span class="paper-title-wrap">
+                <span class="paper-name">吃喝小报</span>
+                <span class="paper-tag ${digestSpec.paperTagCls}">${digestSpec.paperTag}</span>
+              </span>
             </div>
-            <img class="bento-main-clay" src="./assets/clay_cheering_cat.png" alt="">
-            <div class="bento-main-foot">
+            <div class="paper-body">
+              <div class="headline-lead">${digestSpec.headline}</div>
+              ${digestSpec.redactHTML}
+            </div>
+            <div class="paper-foot">
               <span class="photo-avatar-stack">
                 ${thumbStack.map(src => `<img class="photo-av" src="${src}" alt="">`).join("")}
               </span>
-              <span class="nums" style="font-size:11px;font-weight:700;color:var(--ink);">${digestTierText}</span>
+              <span class="paper-foot-note nums">${digestSpec.footNote}</span>
             </div>
           </button>
 
@@ -6913,17 +7314,18 @@
         <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start;">
           <div>
             <div class="ex-demo-head">
-              <span>评审单量样本（有单态）</span>
+              <span>评审单量样本（0~18单全覆盖）</span>
               <em>不新增帧</em>
             </div>
             <div class="ex-pills">
               ${[
+                [0,  "0单新客"],
                 [1,  "1单首单"],
                 [2,  "2单低频"],
                 [4,  "4单进阶(含跨月)"],
                 [18, "18单满血"]
               ].map(([tVal, lbl]) => `
-                <button type="button" class="ex-pill ${state.tier === tVal && state.current !== "home-0" ? "on" : ""}" data-tier-set="${tVal}">${lbl}</button>
+                <button type="button" class="ex-pill ${(tVal === 0 && state.current === "home-0") || (tVal > 0 && state.tier === tVal && state.current !== "home-0") ? "on" : ""}" data-tier-set="${tVal}">${lbl}</button>
               `).join("")}
             </div>
           </div>
@@ -6973,6 +7375,17 @@
                 <button type="button" class="ex-pill ${state.digestCtaPrimary === pKey && state.digestTrigger === "manual" ? "on" : ""}" data-digest-cta="${pKey}">${lbl}</button>
               `).join("")}
             </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--wb-line-2);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div class="ex-demo-head" style="margin-bottom:0;">
+            <span>咪气泡轮播（自动 2.8s）</span>
+            <em>5 句切换</em>
+          </div>
+          <div class="ex-pills">
+            ${[0, 1, 2, 3, 4].map(bIdx => `
+              <button type="button" class="ex-pill ${state.catBubbleIdx % 5 === bIdx ? "on" : ""}" data-cat-bubble-set="${bIdx}">第${bIdx + 1}句</button>
+            `).join("")}
           </div>
         </div>
         <div class="ex-tool-row">
@@ -7075,14 +7488,17 @@
     toastTimer = setTimeout(() => el.remove(), 2200);
   }
 
-  let bubbleTimer = null;
+  function advanceCatBubble(nextIdx = null) {
+    state.catBubbleIdx = typeof nextIdx === "number" ? (nextIdx % 5) : ((state.catBubbleIdx + 1) % 5);
+    const track = $("#catBubbleTrack");
+    if (track) track.style.transform = `translateY(-${state.catBubbleIdx * 38}px)`;
+    document.querySelectorAll("[data-cat-bubble-set]").forEach(b => {
+      b.classList.toggle("on", Number(b.dataset.catBubbleSet) === state.catBubbleIdx);
+    });
+  }
+
   function pokeCat() {
-    const bub = $("#catBubble");
-    if (!bub) return;
-    bub.textContent = CAT_SHORT_BUBBLES[Math.floor(Math.random() * CAT_SHORT_BUBBLES.length)];
-    bub.classList.add("show");
-    clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => bub.classList.remove("show"), 2000);
+    advanceCatBubble();
   }
 
   function exportReceiptPNG(estTotal) {
@@ -7258,11 +7674,26 @@
       return;
     }
 
+    if (t.closest("[data-cat-bubble-next]")) {
+      advanceCatBubble();
+      return;
+    }
+
+    const bubbleSetBtn = t.closest("[data-cat-bubble-set]");
+    if (bubbleSetBtn) {
+      advanceCatBubble(Number(bubbleSetBtn.dataset.catBubbleSet));
+      return;
+    }
+
     const tierBtn = t.closest("[data-tier-set]");
     if (tierBtn) {
       const num = Number(tierBtn.dataset.tierSet);
       setTier(num);
-      if (state.current === "home-0" || state.current === "ledger-empty" || state.current === "album-empty") {
+      state.catBubbleIdx = 0;
+      if (num === 0) {
+        state.current = "home-0";
+        state.activePageKey = "home";
+      } else if (state.current === "home-0" || state.current === "ledger-empty" || state.current === "album-empty") {
         state.current = state.current === "home-0" ? "home-has-order" : state.current === "ledger-empty" ? "ledger-all" : "album-low";
       }
       renderAll();
@@ -7507,6 +7938,11 @@
 
   runSelfAssertions();
   go("home-has-order");
+  setInterval(() => {
+    if (!state.sheet && (state.current === "home-0" || state.current === "home-has-order")) {
+      advanceCatBubble();
+    }
+  }, 2800);
 })();
 </script>
 </body>
