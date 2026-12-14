@@ -197,6 +197,54 @@ body{margin:auto;max-width:480px;height:100%;height:100dvh;display:flex;flex-dir
 @media(max-width:355px){#variants span{padding:0 7px}.switch button{font-size:13px}.hero img{max-width:143px}.homecat{font-size:11px}.head small{font-size:10px}.sheet .wide b{font-size:14px}}
 @media(max-height:620px){.story>.stage:has(.shots)~.tip{display:none}.shot small{font-size:10px}.bubble{line-height:1.55}}
 @media(max-width:355px){.cover strong{font-size:18px}.bento>*{padding:12px}.cover .paper{font-size:18px}.wide .stamp{bottom:-6px}}
+/* 首页小报，按单量呈现五种封面 */
+.bento{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
+.cover{padding:13px;gap:0;align-items:stretch;justify-content:space-between;height:206px;background:linear-gradient(122deg,#fffefa,#fff6e8);color:#31251e}
+.mast{display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;border-bottom:3px double #a78c6d}
+.mast>b{color:#c24d2e;font-size:12px;line-height:18px;border:1.5px solid;border-radius:4px;transform:rotate(9deg);padding:0 4px}
+.cover .paper{font-size:clamp(16px,4.8cqw,20px);gap:4px}
+.cover strong{align-self:flex-start;font-size:clamp(16px,4.92cqw,21px);font-weight:850;letter-spacing:-.35px}
+.read-link{height:33px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650;color:#a34622;background:#f8e8d7;gap:3px}
+.issue0{background:linear-gradient(148deg,#fffcf5,#ffe5cd)}
+.issue0 .read-link{background:#c95125;color:#fff}
+.voucher-art{background:#fffdf7;color:#b5421a;display:flex;align-items:center;justify-content:space-around;font-size:11px;padding:0 6px;height:50px;border-radius:7px;box-shadow:0 3px 0 #edbb94;transform:rotate(-3deg);border:1px solid #efbd98;margin:0 2px 4px}
+.voucher-art b{font:bold 25px Arial}.voucher-art i{font-style:normal;font-weight:bold;border-left:1px dashed #e0a37e;padding:6px 0 6px 7px}
+.single-art,.lead-art,.issue-art,.duel-art{display:flex;align-items:center;gap:10px;color:#735e50;font-size:12px}
+.single-art img,.duel-art img{width:53px;height:53px;object-fit:cover;padding:3px;background:#fff;box-shadow:0 1px 5px #54301c31;transform:rotate(-6deg);border-radius:4px}
+.single-art b{display:block;color:#2b2622;font-size:14px;margin-top:3px}
+.issue1 .read-link{background:repeating-linear-gradient(125deg,#e7e6e4 0 4px,#f0f0ef 4px 8px);color:#474544}
+.duel-art{justify-content:center;gap:0}.duel-art>span{position:relative;transform:rotate(-6deg)}.duel-art>span:last-child{transform:rotate(6deg)}.duel-art img{transform:none}
+.duel-art i{position:absolute;bottom:3px;left:3px;right:3px;text-align:center;color:white;background:#21180fde;font:600 11px/15px Arial}
+.duel-art b{z-index:1;border-radius:50%;background:#ffda78;color:#452812;margin:0 -6px;font:italic 900 13px/27px Arial;width:27px;text-align:center}
+.progress-art{height:5px;background:linear-gradient(to right,#df7744 66.67%,#ebdfd3 66.67%);border-radius:5px;mask:repeating-linear-gradient(to right,#000 0 calc(33.333% - 3px),transparent 0 33.333%)}
+.issue3 strong{background:linear-gradient(transparent 68%,#ffdf9b 68% 95%,transparent 95%)}
+.issue-art{justify-content:space-between;font-weight:bold}
+.issue-art img{width:clamp(34px,11cqw,47px);height:clamp(34px,11cqw,47px);margin-left:-10px}
+.issue4{background:linear-gradient(150deg,#fffdf5,#f9ecd6);border-color:#debc88}
+.lead-art{justify-content:space-around;gap:0}.lead-art b{font:bold 30px Arial;color:#b2421e}
+.lead-art img{width:52px;height:52px;margin-left:-17px}.lead-art img:first-child{margin-left:-7px}
+.issue4 .read-link{background:#352b23;color:#ffedcc}
+.scored-order{border-bottom:1px solid #eee}
+.scored-order .listrow{gap:9px;border:none;display:grid;grid-template-columns:auto 1fr auto auto;line-height:1.35}
+.scored-order .listrow img{width:46px;height:46px}
+.scored-order .listrow small{font-size:11px;margin-top:2px}
+.scored-order .amount{text-align:right}
+.rate{font-size:12px;font-weight:600;min-height:44px;width:71px;display:grid;align-items:center}
+.rate span{color:#ac471f;border-radius:18px;background:#fff3e9;padding:7px 0}
+.rate.done span{background:#f5f4f1;color:#655951;font-size:11px}
+.rate svg{margin-left:2px}
+.scored-order .ratings{padding-bottom:12px}.scored-order .ratings button{min-height:58px}
+.rate[aria-expanded=true] span{background:#bd5026;color:white}
+.money .detail-link{font-weight:600;color:#ae4d23;gap:0}
+@container(max-width:370px){
+ .history{padding:13px}.bento .sideitem{padding:9px;font-size:13px;gap:0}
+ .cover{padding:10px}.cover .paper i{width:17px;height:17px}.mast>b{font-size:10px;padding:0 2px}.cover .paper{gap:2px}
+ .single-art{gap:7px;font-size:11px}.single-art img{width:44px;height:44px}
+ .lead-art img{width:41px;height:41px}.voucher-art b{font-size:21px}
+ .scored-order .listrow{gap:6px}.scored-order .listrow img{width:38px;height:38px}
+ .scored-order .listrow b{font-size:13px}.rate{width:63px}.rate.done svg{width:10px}
+ .money:has(.detail-link){gap:2px;font-size:11px}.money:has(.detail-link) b{font-size:13px}
+}
 </style></head>
 <body>
 <header class="controls" aria-label="切换体验样本">
@@ -344,7 +392,7 @@ function report(share=false){
  const order=share||n<6?['rank','plate','clock']:['clock','rank','plate'];
  let num=order.length;
  function chapter(id,hint,label,chart,note,subset=all){
- const proof=share?'':'<details class="proof" id="proof-'+id+'"><summary>查看 '+subset.length+' 单依据 '+icon('right',13)+'</summary>'+orderList([...subset].sort((a,b)=>b.date.localeCompare(a.date)))+'</details>';
+ const proof=share?'':'<details class="proof" id="proof-'+id+'"><summary>查看 '+subset.length+' 单依据 '+icon('right',13)+'</summary>'+orderList([...subset].sort((a,b)=>b.date.localeCompare(a.date)),false)+'</details>';
  return '<section class="chapter" data-field-id="report-'+id+'"><h2><i>'+String(order.includes(id)?order.indexOf(id)+1:++num).padStart(2,'0')+'</i>'+hint+'<small>'+label+'</small></h2>'+chart+(note?say(note):'')+proof+'</section>'
  }
  let html=coverReport(a);
@@ -438,7 +486,7 @@ function visual(sharing=false){
  return '<div class="stage">'+html+(sharing?'':catline())+'</div>';
 }
 function money(){
- return button('detail','<span>'+rows().length+' 单实付 <b>'+fmt(total())+'</b></span><span>预估省 <b class="save">¥'+save()+'</b>'+icon('right',14)+'</span>','money','aria-label="查看订单明细"')
+ return button('detail','<span>'+rows().length+' 单实付 <b>'+fmt(total())+'</b></span><span>预估省 <b class="save">¥'+save()+'</b></span><span class="detail-link">明细与打分'+icon('right',14)+'</span>','money','aria-label="查看订单明细与打分"')
 }
 const coupons=[
  ['美团','大额膨胀神券包',18,'先看看红包能膨胀多少'],
@@ -452,13 +500,14 @@ function ticket(i,preview=false){
  const copy='<span class="face">最高<strong><i>¥</i>'+limit+'</strong></span><span class="ticketname"><span class="platform">'+platform+'</span><br><b>'+name+'</b><small>'+note+'</small></span>';
  return preview?'<div class="'+style+'">'+copy+'</div>':button('coupon'+i,copy+'<span class="get">去领取</span>',style,'aria-label="去'+platform+'领取'+name+'"')
 }
+const couponIds=()=>s.v===1?[0,2]:s.v===2?[1,3]:[0,1];
 function couponStory(){
- const list=(s.v===1?[0,2]:s.v===2?[1,3]:[0,1]).map(i=>ticket(i)).join('');
+ const list=couponIds().map(i=>ticket(i)).join('');
  return ['<section class="coupons"><div class="edition">领券特刊</div><h1 class="title">'+title()+'</h1><div class="stage">'+catline()+'</div>'+list+'</section>','<p class="couponNote">示例券 · 实际面额和使用门槛以平台页面为准</p>'];
 }
 function story(){
  if(!s.t)return couponStory();
- if(isReport())return [report(),cta('detail','订单明细')+cta('share','分享小报',true,'share')];
+ if(isReport())return [report(),cta('detail','明细与打分')+cta('share','分享小报',true,'share')];
  let content='<div class="edition">'+(s.t===1?'单餐号外':'头版争夺战')+'</div><h1 class="title">'+title()+'</h1>'+visual();
  let foot='';
  if(s.t)content+=money();
@@ -471,14 +520,45 @@ function story(){
  }
  return [content,foot];
 }
+function frontPage(){
+ const list=dataset(),n=list.length;
+ let seal,headline,art,link;
+ if(!n){
+  seal='待拆';headline='今天的外卖券';
+  const ids=couponIds(),limit=Math.max(...ids.map(i=>coupons[i][2]));
+  art='<span class="voucher-art"><span>最高 <b>¥'+limit+'</b></span><i>'+['双平台','美团','饿了么'][s.v]+'</i></span>';
+  link='拆开看两张券';
+ }else if(n===1){
+  const r=list[0],score=scoreFor(r);
+  seal='号外';headline=r.name;
+  art='<span class="single-art">'+img(r.key)+'<span>'+r.slot+' · '+r.time+'<b>'+(score===null?'合口味吗？':ratings[score])+'</b></span></span>';
+  link=score===null?'给这顿盖章':'看我的餐评';
+ }else if(n===2){
+  seal='差1单';headline='干饭人格 2/3';
+  const side=r=>'<span>'+img(r.key)+(s.v===1?'<i>'+r.date+'</i>':'')+'</span>';
+  art='<span class="duel-art">'+side(list[0])+'<b>VS</b>'+side(list[1])+'</span><span class="progress-art"></span>';
+  link=ready()?'看本期头版':'选谁上头版？';
+ }else{
+  const {persona,lead,popular,dishes}=analyze();
+  if(n<6){
+   seal='已出刊';headline=persona;
+   art='<span class="issue-art"><span class="photo-row">'+list.slice(0,3).map(r=>img(r.key)).join('')+'</span>'+n+' 单</span>';
+   link=lead.count===1?'看看尝了哪些鲜':'谁是本期最爱？';
+  }else{
+   seal='头条';headline=popular.length>1?'并列第一！':lead.name;
+   art='<span class="lead-art"><span class="photo-row">'+popular.map(g=>img(g.items[0].key)).join('')+'</span><span>'+(popular.length>1?'各点':'点了')+' <b>'+lead.count+'</b> 次</span></span>';
+   link='看 '+n+' 单完整小报';
+  }
+ }
+ return button('open','<span class="mast">'+paper+'<b>'+seal+'</b></span><strong>'+headline+'</strong>'+art+'<span class="read-link">'+link+icon('right',15)+'</span>','cover issue'+s.t)
+}
 function renderHome(){
  const n=rows().length;
- let text=n>=3?'老大，这 '+n+' 单的小报出炉啦。':n===1?dataset()[0].name+'登报啦！来盖个章。':n===2?(s.v===1?'老大，拉面又来报到啦。':'老大，这两顿都想上头版。'):['老大，券在小报里喵。','老大，咪把美团的券挑好了。','老大，饿了么红包在小报里。'][s.v];
+ let text=n>=3?'老大，这 '+n+' 单的小报出炉啦。':n===1?dataset()[0].name+(scoreFor(dataset()[0])===null?'登报啦！来盖个章。':'的餐评，咪记好啦。'):n===2?(s.v===1?'老大，拉面又来报到啦。':'老大，这两顿都想上头版。'):['老大，券在小报里喵。','老大，咪把美团的券挑好了。','老大，饿了么红包在小报里。'][s.v];
  const msg=[text,n?'这 '+n+' 单预估省了 '+save()+' 元，咪算好啦。':'不着急喵，咪先帮老大看着钱包。','钱是花掉的，日子是过出来的喵。'];
- const thumbs=n?'<div class="photo-row">'+dataset().slice(0,3).map(r=>img(r.key)).join('')+'</div>':'<span class="btn-link">外卖红包 · 最高 ¥'+(s.v===1?18:20)+'</span>';
  $('home').innerHTML='<div class="appbar row"><div>饭小喵 <em>省钱图鉴</em></div><small>近 30 天</small></div>'+
  '<div class="hero">'+(n?'近30天已消费<b>'+fmt(total())+'</b><small>'+n+' 笔外卖　预估已省 ¥'+save()+'</small>':'首单预计可省<b>约 ¥3–8</b><small>领券点单，开启省钱图鉴</small>')+img('cat')+button('homeTalk',msg[s.homeTalk],'homecat')+'</div>'+
- '<div class="bento">'+button('open',paper+'<strong>'+title()+'</strong>'+thumbs+'<div class="btn-link">翻开小报 '+icon('right',14)+'</div>','cover')+button('receipt','账单小票'+img('book'),'sideitem')+button('album','吃喝相册'+img('bag'),'sideitem')+'</div><div class="history"><h3>近期订单</h3>'+(n?orderList():'<p>近 30 天还没有外卖订单</p>')+'</div>';
+ '<div class="bento">'+frontPage()+button('receipt','账单小票'+img('book'),'sideitem')+button('album','吃喝相册'+img('bag'),'sideitem')+'</div><div class="history"><h3>近期订单</h3>'+(n?orderList():'<p>近 30 天还没有外卖订单</p>')+'</div>';
 }
 function panel(){
  const old=$('variants').scrollLeft;
@@ -488,10 +568,57 @@ function panel(){
  row.scrollLeft=old;
  if(!s.v||active.offsetLeft<row.scrollLeft||active.offsetLeft+active.offsetWidth>row.scrollLeft+row.clientWidth)row.scrollLeft=active.offsetLeft-(row.clientWidth-active.offsetWidth)/2;
 }
-function orderList(list=rows()){
- return list.map(r=>'<div class="listrow">'+img(r.key)+'<div><b>'+r.name+'</b><small>'+r.date+'　'+r.time+' · '+r.platform+'</small></div><div><b>'+fmt(r.paid)+'</b><small>预估省 ¥'+r.save+'</small></div></div>').join('')
+// 演示样本之间隔离。同名订单按日期和时间分开保存。
+const scores=new Map();
+const scoreKey=r=>['food-paper-v1',s.t,s.v,r.date,r.time,r.key].join('/');
+function scoreFor(r){
+ const key=scoreKey(r);
+ if(!scores.has(key)){
+  let raw=null;
+  try{raw=localStorage.getItem(key)}catch{}
+  scores.set(key,/^[012]$/.test(raw)?Number(raw):null)
+ }
+ return scores.get(key)
 }
-const pageNames={detail:'订单明细',share:'分享预览',offer:'领券跳转预览',receipt:'账单小票',album:'吃喝相册'};
+function saveScore(r,value){
+ const key=scoreKey(r);
+ scores.set(key,value);
+ try{localStorage.setItem(key,String(value))}catch{}
+ if(s.t===1)s.picked=value
+}
+function rateButton(r,i){
+ const value=scoreFor(r),done=value!==null;
+ return button('rate-'+i,'<span>'+(done?ratings[value]+icon('edit',12):'去打分')+'</span>','rate'+(done?' done':''),'aria-expanded="false" aria-label="'+r.date+' '+r.name+(done?'，'+ratings[value]+'，修改打分':'，去打分')+'"')
+}
+function orderList(list=rows(),scorable=true){
+ return list.map((r,i)=>{
+  const info=scorable?r.date+' · '+r.time+'<br>'+r.platform:r.date+'　'+r.time+' · '+r.platform;
+  const row='<div class="listrow">'+img(r.key)+'<div><b>'+r.name+'</b><small>'+info+'</small></div><div class="amount"><b>'+fmt(r.paid)+'</b><small>预估省 ¥'+r.save+'</small></div>';
+  return scorable?'<div class="scored-order">'+row+rateButton(r,i)+'</div></div>':row+'</div>'
+ }).join('')
+}
+function rateOrder(a,b){
+ const [,index,value]=a.split('-'),r=rows()[index],unit=b.closest('.scored-order');
+ const active=unit.querySelector('.ratings');
+ unit.parentNode.querySelectorAll('.scored-order .ratings').forEach(group=>{
+  group.parentNode.querySelector('.rate').setAttribute('aria-expanded','false');
+  group.remove()
+ });
+ if(value!==undefined){
+  saveScore(r,+value);
+  unit.querySelector('.rate').outerHTML=rateButton(r,index);
+  if(s.page==='home'&&s.t===1)renderHome();
+  const root=s.page==='home'?$('home'):$('scroll');
+  root.querySelectorAll('.rate')[index].focus({preventScroll:true});
+  return
+ }
+ if(active)return;
+ b.setAttribute('aria-expanded','true');
+ const choices=ratings.map((x,i)=>button('rate-'+index+'-'+i,icon(['happy','flat','sad'][i],21)+x,'','aria-pressed="'+(scoreFor(r)===i)+'"')).join('');
+ unit.insertAdjacentHTML('beforeend','<div class="ratings" role="group" aria-label="给'+r.name+'打分">'+choices+'</div>');
+ unit.scrollIntoView({block:'nearest'})
+}
+const pageNames={detail:'明细与打分',share:'分享预览',offer:'领券跳转预览',receipt:'账单小票',album:'吃喝相册'};
 const sheet=$('sheet'),mask=$('mask');
 function draw(){
 
@@ -535,17 +662,20 @@ function switchTo(t,v){
  const shut=sheet.hidden||sheet.classList.contains('closing');
  clearTimeout(timer);
  Object.assign(s,{t,v,expanded:[],offset:0,picked:null,random:false,talk:0,homeTalk:0,coupon:0,page:shut?'home':'read'});
+ if(t===1){s.picked=scoreFor(dataset()[0]);if(!shut&&ready())s.page='result'}
  mask.className='mask';sheet.className='sheet';sheet.style.transform='';
  $('home').scrollTop=0;
  panel();renderHome();draw()
 }
-function action(a){
+function action(a,b){
+ if(a.startsWith('rate-'))return rateOrder(a,b);
  if(a.startsWith('tier'))return switchTo(+a.slice(4),0);
  if(a.startsWith('sample'))return switchTo(s.t,+a.slice(6));
  if(a==='close'||a==='returnHome')return closeSheet();
  if(sheet.classList.contains('closing'))return;
  if(a==='homeTalk'){s.homeTalk=(s.homeTalk+1)%3;return renderHome()}
- if(a==='open'||a==='back'){s.page=ready()?'result':'read';if(a==='open'){s.offset=0;s.expanded=[]}}
+ if(a==='open'){s.offset=0;s.expanded=[];if(s.t===1)s.picked=scoreFor(dataset()[0])}
+ if(a==='open'||a==='back')s.page=ready()?'result':'read';
  if(a==='receipt'||a==='album')s.page=a;
  if(a==='undo'){s.picked=null;s.talk=0;s.page='read';s.random=false}
  if(a.startsWith('coupon')){s.coupon=+a.slice(-1);s.page='offer';return draw()}
@@ -557,16 +687,18 @@ function action(a){
  if(a==='random'||a.startsWith('pick')){
  s.random=a==='random';s.talk=0;
  s.picked=s.random?Math.floor(Math.random()*2):+a.slice(-1);
+ if(s.t===1)saveScore(dataset()[0],s.picked);
  s.page='result'
  }
  draw()
 }
-document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&!b.disabled)action(b.dataset.act)});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&!b.disabled)action(b.dataset.act,b)});
 mask.onclick=()=>action('close');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)action('close')});
 let start=null;
 $('grip').onpointerdown=e=>{if(e.target.closest('button')||e.button!==0)return;start=e.clientY;$('grip').setPointerCapture(e.pointerId);sheet.classList.add('drag','dragging')};
 $('grip').onpointermove=e=>{if(start!==null)sheet.style.transform='translateY('+Math.max(0,e.clientY-start)+'px)'};
 $('grip').onlostpointercapture=e=>{if(start===null)return;const y=parseFloat(sheet.style.transform.split('(')[1])||0;start=null;sheet.classList.remove('dragging');sheet.style.transform='';if(y>60)action('close')};
+if(new URLSearchParams(location.search).get('view')==='home')s.page='home';
 panel();draw();
 </script></body></html>
