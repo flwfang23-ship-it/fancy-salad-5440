@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <title>吃喝小报 · 咪的编辑部｜抽屉交互稿</title>
 <!-- 省钱图鉴 · 吃喝小报独立评审分支
-  2026-12-14 / V1 R02 / 待评审 / 尚未同步主规格
+  2026-12-14 / V1 R03 / 待评审 / 尚未同步主规格
   D01 在省钱图鉴首页增加可拖动的底部抽屉，可切换五档样本。
-  D02 0 单按平台推荐外卖券，1 单给单餐盖章，2 单选头版。3–5 单和 6+ 单分别猜菜和时段。
+  D02 0 单按平台推荐外卖券，1 单给单餐盖章，2 单选头版。3 单起直接阅读个人报表。
   R02 根据评审意见，0 单改为外卖券推荐，按平台切换和预览领券跳转。
+  R03 按评审反馈撤下猜题，3 单起展示趣味统计和依据，6 单起增加平台与周末对比。
   D03 原型内的选择保留到切档或重置。分享和领券仅看预览，金额可点开对应订单。
 -->
 <style>
@@ -135,6 +136,65 @@ body{background:#f5f5f7}.bar,.notes-wrap,.rail h2,.rail button svg,.rail b,.stat
 }
 @media(max-width:660px) and (max-height:620px){.scroll .edition{display:none}.title{margin-top:10px}.story>.tip{margin-top:3px}.shot img{height:19cqw}.head{height:45px}.footer{padding-top:6px;padding-bottom:10px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition:none!important}}
+.examples{border-top:1px solid var(--hair);padding:15px 9px 7px;margin-top:10px}
+.examples h3{font-size:12px;color:#707075;margin-bottom:10px;font-weight:500}
+.examples>div{display:flex;gap:5px}
+.rail .examples button{min-height:34px;justify-content:center;background:#f5f5f6;font-size:12px;padding:5px 0;border-radius:8px}
+.rail .examples button[aria-pressed=true]{background:#2b2928;color:white}
+.sheet.report{height:86%}.sheet.report .scroll{scrollbar-width:none;flex:1}
+.sheet.report .footer{padding-top:11px;box-shadow:0 -6px 16px #30261608;border-top:1px solid #f1f1f1}
+.report-body{--gold:#d47234;--green:#679377;--pink:#cd7785;--mut:#716f72}
+.report-cover{position:relative;isolation:isolate;padding:17px 0 0}
+.report-cover .edition{padding:0;letter-spacing:3px}
+.report-cover h1{font-size:clamp(24px,7.5cqw,31px);margin:4px auto 12px;font-weight:900}
+.report-cover h1 span{background:linear-gradient(transparent 73%,#ffe5bf 73% 95%,transparent 95%);padding:0 3px}
+.report-cover .stage{padding:0 13px 0 7px}
+.report-cover .catline{margin:0;min-height:106px;padding:9px 0}
+.report-cover .cat{flex-basis:32%}.report-cover .cat img{width:130%;bottom:-34px;left:-18%}
+.report-cover .bubble{margin-left:8px;padding:10px 12px;font-weight:500;font-size:13px}
+.report-cover .bubble b{color:#aa4921}
+.quick{display:flex;align-items:center;justify-content:space-evenly;padding:15px 0 17px;text-align:center}
+.quick div{flex:1;position:relative}.quick div+div:before{content:"";height:27px;position:absolute;top:7px;left:0;border-left:1px solid var(--hair)}
+.quick small,.report-body figcaption{display:block;color:var(--mut);font-size:11px}
+.quick strong{display:block;font:700 19px/1.45 Arial}.quick div:last-child strong{color:#467458}
+.chapter{border-top:1px solid #e1dfdc;padding:19px 0 10px;margin:0}
+.chapter h2{display:flex;align-items:center;font-size:18px;gap:8px;line-height:1.25;margin-bottom:15px;letter-spacing:-.4px}
+.chapter h2 i{font:italic bold 18px Georgia;color:#bc5b29}
+.chapter h2 small{margin-left:auto;color:#858185;font-size:11px;font-weight:400}
+.say{margin:12px 0 0;display:flex;align-items:flex-start;color:#65442d;gap:7px;font-size:13px;line-height:1.65;background:#fdf6f0;border-radius:12px;padding:10px 12px}
+.say svg{margin-top:3px;color:#cb7135;transform:rotate(-14deg)}
+.podium{display:flex;align-items:end;gap:7px;justify-content:center;padding:13px 0 0}.place{position:relative;text-align:center;flex:1;max-width:39%;--fill:#eff2ee;--tone:#59785e}
+.place.lead{--fill:#fff0db;--tone:#a9511c}.place.third{--fill:#f7eeeb;--tone:#a3604e}
+.place img{aspect-ratio:1;width:17cqw;margin:auto auto -9px;object-fit:cover;border-radius:50%;padding:3px;background:#fff;box-shadow:0 2px 8px #3c2d181c;position:relative}
+.place.lead img{width:21cqw}.place>svg{position:absolute;top:-17px;left:50%;transform:translateX(-50%) rotate(-8deg);z-index:1}
+.place>div{background:var(--fill);border-radius:12px 12px 4px 4px;padding:14px 0 8px}.place.lead>div{padding-bottom:17px}
+.place b{font-size:13px;display:block;margin:1px 0}.place strong{font-size:12px;color:var(--tone)}.place small{font:700 11px Arial;color:var(--tone)}
+.place.third>div{padding-bottom:5px}
+.album-strip{display:flex;gap:5px;justify-content:space-between}.album-strip div{flex:1;text-align:center;font-size:11px}.album-strip img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;margin-bottom:7px}
+.plate-row{display:flex;align-items:center;gap:6%;padding:4px 0}
+.plate{width:39%;aspect-ratio:1;box-shadow:0 0 0 1px #0001,0 4px 14px #38201012;border-radius:50%;border:7px solid white;display:grid;place-items:center;margin-left:2%}
+.plate div{width:68%;aspect-ratio:1;background:white;display:grid;align-content:center;text-align:center;border-radius:50%}
+.plate strong{font:700 21px Arial}.plate small{color:#777;font-size:11px}
+.legend{flex:1}.legend p{display:flex;align-items:center;gap:6px;font-size:12px;padding:7px 0}.legend p b{margin-left:auto}.legend i{width:9px;height:9px;border-radius:3px}
+.stripe{display:flex;gap:3px;overflow:hidden;border-radius:9px;height:14px;margin-top:10px}.stripe i{flex:var(--num);background:var(--color)}
+.clockline{display:flex;align-items:end;gap:8px;justify-content:space-evenly;padding:8px 0 0}
+.clockline>div{flex:1;text-align:center}.clockline .dots{display:flex;align-items:end;justify-content:center;flex-wrap:wrap;gap:3px;margin:7px 0;background:#f6f5f5;border-radius:10px;padding:9px 4px}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--tone)}.clockline b{font-size:14px}.clockline span{font-size:12px;color:#666}.clockline small{font-size:11px;color:var(--mut)}
+.spending{display:grid;gap:10px}.spending div{display:grid;grid-template-columns:29px 61px 1fr 57px;align-items:center;gap:7px;font-size:12px}
+.spending img{width:29px;height:29px;border-radius:9px}.spending i{height:9px;border-radius:8px;background:#f1f1f3}.spending em{display:block;background:#e6bb9a;height:100%;border-radius:inherit}.spending div:first-child em{background:#cf7138}
+.spending b{text-align:right;font:700 13px Arial}
+.proof summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:3px;color:#817570;min-height:44px;font-size:12px}
+.proof summary::-webkit-details-marker{display:none}.proof[open] summary svg{transform:rotate(90deg)}
+.proof[open]{padding-bottom:8px}.proof .listrow{padding:9px 0}.proof .listrow img{width:36px;height:36px}.proof .listrow b{font-size:13px}
+.finalbill{border-radius:14px;background:#f5f6f5;padding:9px 15px 14px}.finalbill p{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px}.finalbill p:last-of-type{border-top:1px dashed #cfd4d0;margin-top:5px;padding-top:10px;color:#416d50;font-weight:700}.finalbill b{font:bold 16px Arial}.finalbill p:last-of-type b{font-size:22px}
+.finalbill small{font-size:11px;color:#6c7470}.versus{display:flex;justify-content:space-between;font-size:13px}.versus b{margin-left:4px}
+.report-share{padding:0 3px}.report-share .report-cover h1{font-size:23px}.report-share .chapter{margin-top:15px}.report-share .catline{margin:0}.report-share .bubble{font-size:12px}.report-share .place b{font-size:12px}.report-share .say{text-align:left}
+.sheet.report .footer .cta{font-size:14px}
+@media(max-width:660px){
+ .sheet.report{height:90%}.rail:has(.examples){height:95px;flex-wrap:wrap;align-content:center}.rail:has(.examples)>button{width:20%}
+ .rail .examples{margin:2px 0 0;border:0;width:100%;display:flex;justify-content:center;align-items:center;padding:0;gap:14px}.examples>div{width:60%}.examples h3{margin:0}
+}
+@media(max-width:370px){.report-cover .catline{min-height:90px}.report-cover .bubble{font-size:12px}.report-cover .cat img{bottom:-28px}.plate strong{font-size:17px}.quick strong{font-size:17px}.album-strip div{font-size:10px}.chapter h2{font-size:17px}.spending div{gap:4px}}
 </style></head>
 <body>
 <header class="bar"><div class="brand"><div class="logo" id="logo"></div>吃喝小报<small>咪的编辑部</small></div><div class="actions"><button id="reset"></button><button id="solo"></button></div></header>
@@ -149,7 +209,7 @@ body{background:#f5f5f7}.bar,.notes-wrap,.rail h2,.rail button svg,.rail b,.stat
 <div class="scroll" id="scroll"></div>
 <div class="footer" id="footer"></div>
 </section></div></div>
-<aside class="notes-wrap"><div class="notes"><div class="row"><h2>交互预览</h2><span id="progress"></span></div><div class="modes" id="modes"></div><div class="steps" id="steps"></div><div class="explain" id="explain"></div><div class="nav" id="nav"></div></div><div class="meta">V1 · R02　待评审　12.14　未同步</div></aside>
+<aside class="notes-wrap"><div class="notes"><div class="row"><h2>交互预览</h2><span id="progress"></span></div><div class="modes" id="modes"></div><div class="steps" id="steps"></div><div class="explain" id="explain"></div><div class="nav" id="nav"></div></div><div class="meta">V1 · R03　待评审　12.14　未同步</div></aside>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -183,20 +243,133 @@ const tiers=[
  ['0 单','今日推荐券',0,'领券特刊','老大，咪把两家的大红包都叼来了。今天在哪家点？','先挑券','默认各推荐一张平台券。切换美团或饿了么，可以看这家的两种券。'],
  ['1 单','给这顿盖章',1,'单餐号外','老大，汤底好不好喝，账单上可没写。你来盖个章？','给这顿盖章','点一枚印章，咪会根据评价接话。印章能重选，金额照旧。'],
  ['2 单','头版二选一',2,'头版争夺战','老大，拉面和蛋糕都想上头版。你偏心谁？','选个头版','点照片选头版，或者让咪抽签。选完能重选，也能预览分享卡。'],
- ['3–5 单','翻看线索',4,'本期发现','这 4 单里，有一道菜悄悄来过两次。老大猜猜是谁？','猜猜回头客','点菜名揭晓两笔订单。点下方金额可以核对全部 4 单。'],
- ['6+ 单','本期特刊',8,'本期特刊','老大，今天咪考你一道。哪一顿最常在小报里露脸？','猜猜哪个时段','从 8 笔示例订单里找出最常下单的时段，揭晓后可翻看全部明细。']
+ ['3–5 单','吃喝分析',4,'吃喝分析','','本期吃喝分析','向上滑动阅读。每张图下方都能展开订单依据。切到 5 单可看全不重样的样本。'],
+ ['6+ 单','吃喝特刊',8,'吃喝特刊','','本期吃喝特刊','根据样本增加平台分布和工作日、周末对比。切换样本，查看不同时段偏好与并列第一。']
 ];
-const s={t:0,coupon:0,mode:'flow',page:'read',picked:null,talk:0,auto:false,homeTalk:0};
-const tier=()=>tiers[s.t], rows=()=>orders.slice(0,tier()[2]).sort((a,b)=>b.date.localeCompare(a.date)), total=()=>rows().reduce((v,r)=>v+Math.round(r.paid*100),0)/100, save=()=>rows().reduce((v,r)=>v+r.save,0);
+const s={t:3,n:4,offset:0,expanded:[],coupon:0,mode:'flow',page:'read',picked:null,talk:0,auto:false,homeTalk:0};
+const tier=()=>tiers[s.t], rows=()=>(isReport()?sampleOrders(s.n):orders.slice(0,tier()[2])).sort((a,b)=>b.date.localeCompare(a.date)), total=()=>rows().reduce((v,r)=>v+Math.round(r.paid*100),0)/100, save=()=>rows().reduce((v,r)=>v+r.save,0);
 const fmt=v=>'¥'+v.toFixed(2);
 const ratings=['还想再吃','一般般','有点踩雷'],slots=['午餐','下午茶','晚餐'];
 const ready=()=>s.picked!==null;
 const button=(id,label,cls='',extra='')=>'<button class="'+cls+'" data-act="'+id+'" '+extra+'>'+label+'</button>';
 const cta=(id,label,strong=false,k='')=>button(id,(k?icon(k):'')+label,'cta'+(strong?' dark':''));
 const stamp=label=>'<span class="stamp">'+icon('paw',16)+label+'</span>';
+const isReport=()=>s.t>=3;
+const samples={3:[3,4,5],4:[6,8,10]};
+function sampleOrders(n){
+ const copy=(i,date,time,slot)=>({...orders[i],date,time,slot});
+ if(n===5)return [0,1,3,4,5].map(i=>orders[i]);
+ if(n===6)return [orders[3],orders[5],orders[1],copy(4,'12.07','18:41','晚餐'),copy(4,'12.11','18:19','晚餐'),copy(1,'11.25','15:55','下午茶')];
+ if(n===10)return orders.concat(copy(1,'12.10','15:10','下午茶'),copy(1,'12.12','14:50','下午茶'));
+ return orders.slice(0,n)
+}
+const moneyOf=list=>list.reduce((sum,r)=>sum+Math.round(r.paid*100),0);
+const percent=(k,n)=>Math.round(k/n*1000)/10+'%';
+const minutes=r=>Number(r.time.slice(0,2))*60+Number(r.time.slice(3));
+const category=r=>({dessert:'甜品',salad:'轻食',noodle:'正餐',rice:'正餐',burger:'正餐'})[r.key]||'其他';
+function groups(list,fn){
+ const by=new Map();
+ list.forEach(r=>{const k=fn(r);if(!by.has(k))by.set(k,[]);by.get(k).push(r)});
+ return Array.from(by,([name,items])=>({name,items,count:items.length,cents:moneyOf(items)})).sort((a,b)=>b.count-a.count)
+}
+function analyze(){
+ const all=rows(),n=all.length,dishes=groups(all,r=>r.name),lead=dishes[0];
+ const times=groups(all,r=>r.slot),peak=times[0];
+ const cats=groups(all,category),popular=dishes.filter(g=>g.count===lead.count);
+ let persona,quote,focus=all;
+ if(lead.count===1){
+ persona='尝鲜派美食家';quote='老大，咪翻了 <b>'+n+' 张小票</b>，菜名居然一个都没重样。';
+ }else if(peak.count/n>=.6&&n>=6){
+ persona=peak.name+'常驻选手';focus=peak.items;
+ const most=groups(focus,r=>r.name)[0];
+ quote='老大，'+n+' 单里有 <b>'+peak.count+' 单是'+peak.name+'</b>。'+(most.count>1?most.name+'就占了 '+most.count+' 单。':'这几单还都不重样。');
+ }else if(popular.length>1){
+ persona='双本命吃货';focus=popular.flatMap(g=>g.items);
+ quote='老大，'+popular.map(g=>g.name).join('和')+'各点了 <b>'+lead.count+' 次</b>，这期并列第一。';
+ }else{
+ persona='长情型干饭选手';focus=lead.items;
+ const gap=Math.round((Date.parse('2026-'+focus[0].date.replace('.','-'))-Date.parse('2026-'+focus.at(-1).date.replace('.','-')))/86400000);
+ quote='老大，这 '+n+' 单里，'+lead.name+'占了 '+lead.count+' 单。隔了 <b>'+gap+' 天</b> 又见面啦。';
+ }
+ return {all,n,dishes,lead,peak,times,cats,persona,quote,focus,popular}
+}
+function coverReport(a){
+ return '<header class="report-cover"><div class="edition">本期干饭人格</div><h1 class="title"><span>'+a.persona+'</span></h1><div class="stage"><div class="catline"><div class="cat">'+img('cat','咪')+'</div><div class="bubble">'+a.quote+'</div></div></div></header>'
+}
+const say=t=>'<p class="say">'+icon('paw',15)+'<span>'+t+'</span></p>';
+const crown='<svg viewBox="0 0 42 25" width="39" height="24" fill="#f2ae38" stroke="#fff" stroke-linejoin="round" stroke-width="2"><path d="M5 20 2 4l11 6L21 1l8 9 11-6-3 16z"/><path d="M6 23h30" stroke="#cb7830"/></svg>';
+function podium(a){
+ if(a.lead.count===1)return '<div class="album-strip">'+a.dishes.map(g=>'<div>'+img(g.items[0].key)+g.name+'</div>').join('')+'</div>';
+ let top=a.dishes.slice(0,3);
+ if(top.length===3&&a.popular.length===1)top=[top[1],top[0],top[2]];
+ return '<div class="podium">'+top.map(g=>{
+ const rank=1+a.dishes.filter(h=>h.count>g.count).length;
+ const tie=a.dishes.filter(h=>h.count===g.count).length>1;
+ return '<div class="place '+(rank===1?'lead':rank===3?'third':'')+'">'+img(g.items[0].key)+(rank===1?crown:'')+'<div><small>'+(tie?'并列 ':'')+'第 '+rank+' 名</small><b>'+g.name+'</b><strong>'+g.count+' 单</strong></div></div>'
+ }).join('')+'</div>'
+}
+const tones=['#db834c','#789981','#d17c86','#8a91ae'];
+function plate(a){
+ let acc=0;
+ const ring=a.cats.map((g,i)=>tones[i]+' '+(acc/a.n*100)+'% '+((acc+=g.count)/a.n*100)+'%').join(',');
+ return '<div class="plate-row"><div class="plate" style="background:conic-gradient('+ring+')"><div><strong>'+percent(a.cats[0].count,a.n)+'</strong><small>'+a.cats[0].name+'</small></div></div><div class="legend">'+a.cats.map((g,i)=>'<p><i style="background:'+tones[i]+'"></i>'+g.name+' '+g.count+' 单<b>'+percent(g.count,a.n)+'</b></p>').join('')+'</div></div>'
+}
+function report(share=false){
+ const a=analyze(),{all,n,lead,peak,dishes,cats}=a;
+ const amount=moneyOf(all),avg=Math.round(amount/n)/100;
+ const order=share||n<6?['rank','plate','clock']:['clock','rank','plate'];
+ let num=order.length;
+ function chapter(id,hint,label,chart,note,subset=all){
+ const proof=share?'':'<details class="proof" id="proof-'+id+'"><summary>查看 '+subset.length+' 单依据 '+icon('right',13)+'</summary>'+orderList([...subset].sort((a,b)=>b.date.localeCompare(a.date)))+'</details>';
+ return '<section class="chapter" data-field-id="report-'+id+'"><h2><i>'+String(order.includes(id)?order.indexOf(id)+1:++num).padStart(2,'0')+'</i>'+hint+'<small>'+label+'</small></h2>'+chart+(note?say(note):'')+proof+'</section>'
+ }
+ let html=coverReport(a);
+ if(!share)html+='<div class="quick"><div><small>点过的餐品</small><strong>'+dishes.length+' 种</strong></div><div><small>实付合计</small><strong>'+fmt(amount/100)+'</strong></div><div><small>预估已省</small><strong>¥'+save()+'</strong></div></div>';
+ const repeated=dishes.filter(g=>g.count>1);
+
+ const rankNote=lead.count===1?'从'+all.at(-1).name+'到'+all[0].name+'，每次翻小票都有新面孔。':a.popular.length>1?'两个并列第一。还好咪多带了一顶皇冠。':repeated.length>1?lead.name+'点了 '+lead.count+' 次，'+repeated[1].name+'点了 '+repeated[1].count+' 次。就差一票喵。':lead.items.length===2&&lead.items[0].paid===lead.items[1].paid?lead.name+'的两张小票，连实付都一样。咪对过日期，没记重喵。':lead.name+'这期来了 '+lead.count+' 次。';
+ const ranking=chapter('rank',lead.count===1?'一单一道新面孔':'本期真爱榜',dishes.length>3&&lead.count>1?'展示前三款':'按下单次数',podium(a),share?'':rankNote);
+ if(share)return '<div class="report-share">'+html+ranking+'</div>';
+ const sweet=cats.find(g=>g.name==='甜品'),greens=cats.find(g=>g.name==='轻食');
+ const dishesPlate=chapter('plate','我的胃被谁占领了','按订单数',plate(a),sweet?cats[0].count+' 单'+cats[0].name+'，'+(greens?greens.count+' 单轻食，':'')+sweet.count+' 单甜品。'+(sweet.count>1?'草莓蛋糕也有固定席位了。':'最后给草莓蛋糕留了一席。'):'这期出场最多的是'+cats[0].name+'，共 '+cats[0].count+' 单。');
+ const sun=['<circle cx="16" cy="16" r="7" fill="#ffbc59"/><path stroke="#ec9432" stroke-width="2.8" stroke-linecap="round" d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2"/>','<path fill="#81a891" d="M4 12h21v6a10.5 10.5 0 0 1-21 0z"/><path fill="none" stroke="#81a891" stroke-width="2.5" stroke-linecap="round" d="M24 14c9-2 7 9-1 8M9 8l-1-4m7 4-1-5m7 5-1-4"/>','<path fill="#7978a7" d="M19 2a14 14 0 1 0 11 18A14 14 0 0 1 19 2z"/><path fill="#f0b34d" d="m25 3 1.5 4L31 9l-4.5 1.5L25 15l-2-4.5L19 9l4-2z"/>'];
+ const clock='<div class="clockline">'+slots.map((slot,i)=>{
+ const list=all.filter(r=>r.slot===slot);
+ if(!list.length)return '';
+ return '<div style="--tone:'+tones[i]+'"><svg style="display:block;margin:0 auto 6px" width="29" height="29" viewBox="0 0 32 32">'+sun[i]+'</svg><b>'+list.length+' 单</b><div class="dots">'+'<i></i>'.repeat(list.length)+'</div><span>'+slot+'</span><br><small>'+percent(list.length,n)+'</small></div>'
+ }).join('')+'</div>';
+ const clockItems=[...peak.items].sort((a,b)=>minutes(a)-minutes(b));
+ const first=clockItems[0],last=clockItems.at(-1),span=minutes(last)-minutes(first);
+ const clockNote=peak.count>1?'这 '+peak.count+' 次'+peak.name+'下单，最早 '+first.time+'，最晚 '+last.time+'，前后只差 <b>'+span+' 分钟</b>。':'这几张小票，刚好散在不同饭点。';
+ const rhythm=chapter('clock','干饭生物钟','一颗圆点代表一单',clock,clockNote);
+ html+=n>=6?rhythm+ranking+dishesPlate:ranking+dishesPlate+rhythm;
+ const spending=[...dishes].sort((a,b)=>b.cents-a.cents);
+ const max=spending[0];
+ const bars='<div class="spending">'+spending.map(g=>'<div>'+img(g.items[0].key)+'<span>'+g.name+'</span><i><em style="width:'+g.cents/max.cents*100+'%"></em></i><b>'+fmt(g.cents/100)+'</b></div>').join('')+'</div>';
+ html+=chapter('spend','钱包花在哪儿了','同款合并实付',bars,max.name+'一共 '+fmt(max.cents/100)+'，占这期实付的 <b>'+percent(max.cents,amount)+'</b>。'+(max.cents/amount>.66?'这道菜自己就占了三分之二还多。':max.cents*2>amount?'刚过一半，咪算了两遍。':''));
+ if(n>=6){
+ const platform=groups(all,r=>r.platform);
+ if(platform.length===2){
+ const [left,right]=platform;
+ const comparison='<div class="versus">'+platform.map(g=>'<div>'+g.name+'<b>'+g.count+' 单</b></div>').join('')+'</div><div class="stripe">'+platform.map(g=>'<i style="--num:'+g.count+';--color:'+(g.name==='美团'?'#e8ae49':'#78a9ca')+'"></i>').join('')+'</div>';
+ html+=chapter('platform','外卖平台对对碰','按下单次数',comparison,left.count===right.count?'一边 '+left.count+' 单，咪这碗水端得可真平。':left.name+'比'+right.name+'多 '+(left.count-right.count)+' 单。'+left.name+'这边，'+groups(left.items,r=>r.name)[0].name+'出现了 '+groups(left.items,r=>r.name)[0].count+' 次。');
+ }
+ const week=groups(all,r=>[0,6].includes(new Date('2026-'+r.date.replace('.','-')+'T12:00:00Z').getUTCDay())?'周末':'工作日');
+ if(week.length===2&&week.every(g=>g.count>=2)){
+ const avgOf=g=>Math.round(g.cents/g.count);
+ const byAvg=week.sort((a,b)=>avgOf(b)-avgOf(a));
+ const diff=avgOf(byAvg[0])-avgOf(byAvg[1]);
+ html+=chapter('week','周末和工作日的饭钱','每单平均实付','<div class="quick">'+byAvg.map(g=>'<div><small>'+g.name+' · '+g.count+' 单</small><strong>'+fmt(avgOf(g)/100)+'</strong></div>').join('')+'</div>',diff?byAvg[0].name+'平均每单多 '+fmt(diff/100)+'。两边单数不同，咪按每单比。':'平日和周末每单平均实付一样。');
+ }
+ }
+ const bill='<div class="finalbill"><p>实付合计 · '+n+' 单<b>'+fmt(amount/100)+'</b></p><p>平均每单<b>'+fmt(avg)+'</b></p><p>预估已省<b>'+fmt(save())+'</b></p><small>预估金额仅供参考，实际优惠以平台订单为准。</small></div>';
+ html+=chapter('bill','咪的省钱成绩单','近 30 天',bill,'老大，'+n+' 张小票都齐了。钱是花掉的，日子是过出来的喵。');
+ return '<div class="report-body">'+html+'</div>'
+}
 function title(){
- if(!ready())return ['今天先领哪张券？','这碗拉面，值得再来吗？','这两顿，谁上头版？','谁悄悄返场了？','哪一顿最常上镜？'][s.t];
- return [(s.picked===1?'美团':'饿了么')+'的券在这儿',['下次还点这碗！','这碗，平平过关','这碗先不约了'][s.picked],['拉面拿下头版！','草莓蛋糕上头版！','今天，双主角！'][s.picked],'豚骨拉面，返场一次！','午餐拿下 5 席！'][s.t]
+ if(isReport())return analyze().persona;
+ if(!ready())return ['今天先领哪张券？','这碗拉面，值得再来吗？','这两顿，谁上头版？'][s.t];
+ return [(s.picked===1?'美团':'饿了么')+'的券在这儿',['下次还点这碗！','这碗，平平过关','这碗先不约了'][s.picked],['拉面拿下头版！','草莓蛋糕上头版！','今天，双主角！'][s.picked]][s.t]
 }
 function reply(){
  let line=tier()[4];
@@ -204,8 +377,6 @@ function reply(){
  if(!s.t)line=s.picked===1?'美团这两张，咪先把膨胀券放前面了。老大，看看能膨到多少？':'饿了么这两张，天天超级红包最高 20 元。能领多少，点开瞧瞧。';
  if(s.t===1)line=['好，盖上「还想再吃」。这碗有下一集了。','收到，普普通通的一碗，也算好好吃了顿饭。','好，咪收起推荐的小爪子。账照记，这碗不夸。'][s.picked];
  if(s.t===2)line=(s.random?'咪抽到的！':'')+['拉面上头版，蛋糕有点不服。咪给它留了个甜品专栏。','蛋糕赢了！拉面说它凉了，咪去哄哄。','懂了，老大不做选择。咪把报纸横过来，挤挤都能上。'][s.picked];
- if(s.t===3)line=(s.picked===0?'猜中了！':'是拉面喵。')+'12 月 2 日和 8 日，各一单。两张小票都在这儿。';
- if(s.t===4)line=(s.picked===0?'答对啦！':'是午餐喵。')+'8 单里有 5 单在午餐时段，光豚骨拉面就占了 3 单。';
  }
  return [line,s.t?'老大，这里只算近 30 天记到的 '+rows().length+' 单，别的咪可没偷看。':'老大，咪圈出来的是最高面额。看看满多少才能用喵。',s.t?'实付一共 '+total()+' 元，预估省 '+save()+' 元。小票就在下面。':'券先瞧瞧，不合适就回来。咪给你看着钱包。'][s.talk];
 }
@@ -223,10 +394,7 @@ function visual(sharing=false){
  if(s.t===1){
  let r=orders[0];
  html='<div class="wide">'+img(r.key)+'<div><small>'+(r.date+'　'+r.time)+'</small><b>'+r.name+'</b>'+(s.t&&!sharing?'<div class="price">'+fmt(r.paid)+'</div>':'')+(s.t&&ready()?stamp(ratings[s.picked]):'')+'</div></div>';
- }else if(s.t===2||s.t===3&&ready())html='<div class="shots">'+photo(s.t===2?orders[0]:orders[2],0,sharing)+photo(s.t===2?orders[1]:orders[0],1,sharing)+(s.t===2&&!ready()?'<i class="vs">VS</i>':'')+'</div>';
- else if(s.t===4&&ready()){
- html='<div class="breakdown" style="margin:0 0 10px">'+slots.map(x=>{const n=rows().filter(r=>r.slot===x).length;return '<div class="stat">'+x+'<i style="background:#fff"><em style="width:'+n*12.5+'%"></em></i>'+n+' 单</div>'}).join('')+'</div>';
- }else html='<div class="mosaic">'+[0,3,1].map(i=>img(orders[i].key,orders[i].name)).join('')+'</div>';
+ }else if(s.t===2)html='<div class="shots">'+photo(orders[0],0,sharing)+photo(orders[1],1,sharing)+(!ready()?'<i class="vs">VS</i>':'')+'</div>';
  return '<div class="stage">'+html+(sharing?'':catline())+'</div>';
 }
 function money(){
@@ -251,13 +419,14 @@ function couponStory(){
 }
 function story(){
  if(!s.t)return couponStory();
+ if(isReport())return [(s.auto?'<div class="arrival">✓　新订单已入账 · '+rows()[0].name+'　'+fmt(rows()[0].paid)+'</div>':'')+report(),cta('detail','订单明细')+cta('share','分享小报',true,'share')];
  let content=(s.auto?'<div class="arrival">✓　新订单已入账 · '+rows()[0].name+'　'+fmt(rows()[0].paid)+'</div>':'')+'<div class="edition">'+tier()[3]+'</div><h1 class="title">'+title()+'</h1>'+visual();
  let foot='';
  if(s.t)content+=money();
- if(ready())foot=cta('undo',s.t===1?'重新盖章':s.t===2?'重新选':'再猜一次',false,'reset')+cta('share','分享小报',true,'share');
+ if(ready())foot=cta('undo',s.t===1?'重新盖章':'重新选',false,'reset')+cta('share','分享小报',true,'share');
  else if(s.t===2){content+='<p class="tip">点一张照片，选它上头版</p>';foot=cta('pick2','两顿都选',false,'heart')+cta('random','让咪抽签',true,'die')}
  else{
- let labels=s.t===1?ratings:s.t===3?['豚骨拉面','咖喱虾饭','草莓蛋糕']:slots;
+ let labels=ratings;
  foot='<div class="ratings">'+labels.map((x,i)=>button('pick'+i,(s.t===1?icon(['happy','flat','sad'][i],21):'')+x)).join('')+'</div>';
 
  }
@@ -265,28 +434,29 @@ function story(){
 }
 function renderHome(){
  const n=rows().length;
- const msg=[['老大，今天的券在小报里。','拉面登报啦！老大来盖个章。','老大，拉面蛋糕抢头版啦。','有道菜来了两次，猜猜是谁？','老大，咪把 8 张小票排好了。'][s.t],n?'这 '+n+' 单预估省了 '+save()+' 元，咪算好啦。':'不着急喵，咪先帮老大看着钱包。','钱是花掉的，日子是过出来的喵。'];
+ const msg=[['老大，今天的券在小报里。','拉面登报啦！老大来盖个章。','老大，拉面蛋糕抢头版啦。','老大，这 '+n+' 单的小报出炉啦。','老大，咪把 '+n+' 张小票排好了。'][s.t],n?'这 '+n+' 单预估省了 '+save()+' 元，咪算好啦。':'不着急喵，咪先帮老大看着钱包。','钱是花掉的，日子是过出来的喵。'];
  $('home').innerHTML='<div class="status row">9:41<i class="island"></i><svg width="69" height="15" viewBox="0 0 69 15" fill="currentColor"><path d="M0 13V9h3v4zm5 0V7h3v6zm5 0V4h3v9zm5 0V1h3v12zM23 5Q31-2 39 5l-8 9z"/><rect x="45" y="2" width="21" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="47" y="4" width="17" height="7" rx="1.5"/><path d="M68 6v3" stroke="currentColor"/></svg></div><div class="appbar row"><div>饭小喵 <em>省钱图鉴</em></div><div class="wx">•••<i></i>◎</div></div>'+
  '<div class="hero">'+(n?'近30天已消费<b>'+fmt(total())+'</b><small>'+n+' 笔外卖　预估已省 ¥'+save()+'</small>':'首单预计可省<b>约 ¥3–8</b><small>领券点单，开启省钱图鉴</small>')+img('cat')+button('homeTalk',msg[s.homeTalk],'homecat')+'</div>'+
  '<div class="bento">'+button('open',paper+'<strong>'+title()+'</strong><div class="btn-link">翻开小报 '+icon('right',14)+'</div>','cover')+'<section>账单小票'+img('book')+'</section><section>吃喝相册'+img('bag')+'</section></div><div class="history"><h3>近期订单</h3>'+(n?orderList():'<p>近 30 天还没有外卖订单</p>')+'</div>';
 }
-function orderList(){
- return rows().map(r=>'<div class="listrow">'+img(r.key)+'<div><b>'+r.name+'</b><small>'+r.date+'　'+r.time+' · '+r.platform+'</small></div><div><b>'+fmt(r.paid)+'</b><small>预估省 ¥'+r.save+'</small></div></div>').join('')
+function orderList(list=rows()){
+ return list.map(r=>'<div class="listrow">'+img(r.key)+'<div><b>'+r.name+'</b><small>'+r.date+'　'+r.time+' · '+r.platform+'</small></div><div><b>'+fmt(r.paid)+'</b><small>预估省 ¥'+r.save+'</small></div></div>').join('')
 }
 const pageNames={home:'首页入口',read:'小报抽屉',result:'互动结果',detail:'订单明细',share:'分享预览',offer:'领券跳转预览',auto:'新单回流'};
-const flow=()=>['home','read','result',s.t?'share':'offer'];
-const pages=()=>s.mode==='flow'?flow():flow().concat(s.t?['detail','auto']:[]);
+const flow=()=>isReport()?['home','read','detail','share']:['home','read','result',s.t?'share':'offer'];
+const pages=()=>s.mode==='flow'?flow():flow().concat(isReport()?['auto']:s.t?['detail','auto']:[]);
 const active=()=>s.page==='read'&&s.auto&&s.mode==='page'?'auto':s.page;
 function panel(){
  $('rail').innerHTML='<h2>切换单量</h2>'+tiers.map(([n,t],i)=>button('tier'+i,'<span>'+n+'</span><b>'+t+'</b>'+icon('right',15),'','aria-pressed="'+(s.t===i)+'"')).join('');
+ if(isReport())$('rail').insertAdjacentHTML('beforeend','<div class="examples"><h3>切换样本</h3><div>'+samples[s.t].map(n=>button('sample'+n,n+' 单','','aria-pressed="'+(s.n===n)+'"')).join('')+'</div></div>');
  $('modes').innerHTML=['flow','page'].map((k,i)=>button(k,i?'页面':'流程','','aria-pressed="'+(s.mode===k)+'"')).join('');
  const p=pages(),a=active(),j=p.indexOf(a);
- $('steps').innerHTML=p.map((k,i)=>button('go-'+k,!s.t&&k==='result'?'按平台挑券':pageNames[k],'','data-num="'+(i+1)+'" aria-pressed="'+(a===k)+'"')).join('');
+ $('steps').innerHTML=p.map((k,i)=>button('go-'+k,!s.t&&k==='result'?'按平台挑券':isReport()&&k==='read'?'趣味报表':pageNames[k],'','data-num="'+(i+1)+'" aria-pressed="'+(a===k)+'"')).join('');
  const details={
  home:['首页打开','点吃喝小报卡片，从底部展开。点猫咪气泡可以换一句。首页其余模块仅作背景展示。'],
- read:[tier()[5],tier()[6]],auto:['回流自动展开','顶部先提示新单入账，点猫咪换一句话。这里使用示例订单。'],
+ read:[tier()[5],tier()[6]],auto:['回流自动展开','顶部提示新单入账，下方展示更新后的小报。这里使用示例订单。'],
  result:[s.t?'咪的回应':'按平台挑券','点咪换一句。'+(s.t?'重选只会改变这期小报，不会改动订单。':'点券进入对应平台的跳转预览。点「咪推荐」回到两家平台的推荐券。')],
- detail:['核对这期账单','实付和预估省分开显示。点返回，保留刚才的选择。'],
+ detail:['核对这期账单','实付和预估省分开显示。点返回，回到刚才的小报。'],
  offer:['看看外卖券','仅展示示例券，不会跳转平台或领取。'],
  share:['分享前预览','卡片隐藏金额。此处仅预览，不会发送给微信好友。']
  };
@@ -302,6 +472,7 @@ function draw(){
  if(s.page==='home'){renderHome();sheet.hidden=mask.hidden=true;$('home').inert=false;return}
  if(sheet.hidden){renderHome();sheet.hidden=mask.hidden=false;$('home').inert=true;sheet.focus({preventScroll:true})}
  const main=['read','result'].includes(s.page);
+ sheet.classList.toggle('report',isReport()&&main);
  const heading=main?paper:'<h2 style="font-size:19px">'+pageNames[s.page]+'</h2>';
  $('grip').innerHTML='<div class="head"><div id="headTitle">'+heading+'</div><small>'+(s.page==='offer'||s.page==='share'?'仅供预览':s.t?'近 30 天 · '+rows().length+' 单':'今日推荐券')+'</small>'+button('close',icon('close',16),'close','aria-label="关闭抽屉"')+'</div>';
  let body,foot;
@@ -315,13 +486,15 @@ function draw(){
  body='<div class="edition">去'+platform+'领券</div><h1 class="title">即将打开'+platform+'</h1>'+ticket(s.coupon,true)+'<p class="tip">仅演示跳转，不会打开外部平台或领取优惠券。</p>';foot=cta('back','返回挑券',true);
  }
  if(s.page==='share'){
- body='<div class="shared">'+paper+'<div class="edition">'+tier()[3]+'</div><h1 class="title">'+title()+'</h1>'+visual(true)+'<p>近 30 天 · '+rows().length+' 单　/　饭小喵</p></div><p class="tip">分享卡已隐藏金额，预览不会发送</p>';
+ body=isReport()?'<div class="shared">'+paper+report(true)+'<p>近 30 天 · '+rows().length+' 单　/　饭小喵</p></div><p class="tip">分享卡已隐藏金额，预览不会发送</p>':'<div class="shared">'+paper+'<div class="edition">'+tier()[3]+'</div><h1 class="title">'+title()+'</h1>'+visual(true)+'<p>近 30 天 · '+rows().length+' 单　/　饭小喵</p></div><p class="tip">分享卡已隐藏金额，预览不会发送</p>';
  foot=cta('back','返回小报',true)
  }
- $('scroll').innerHTML='<article class="story" data-field-id="tier-'+s.t+'-'+active()+'">'+body+'</article>';$('scroll').scrollTop=0;$('footer').innerHTML=foot;
+ $('scroll').innerHTML='<article class="story" data-field-id="tier-'+s.t+'-'+active()+'">'+body+'</article>';$('footer').innerHTML=foot;
+ if(isReport()&&main)s.expanded.forEach(id=>{if($(id))$(id).open=true});
+ $('scroll').scrollTop=isReport()&&main?s.offset:0;
 }
 function jump(k){
- Object.assign(s,{picked:['result','share','offer'].includes(k)?0:null,random:false,talk:0,auto:k==='auto',page:k==='auto'?'read':k,homeTalk:0});
+ Object.assign(s,{expanded:[],offset:0,picked:!isReport()&&['result','share','offer'].includes(k)?0:null,random:false,talk:0,auto:k==='auto',page:k==='auto'?'read':k,homeTalk:0});
  if(k==='result'&&s.t===2)s.picked=1;
  if(!s.t){s.coupon=0;s.picked=['result','offer'].includes(k)?1:null}
  sheet.className='sheet';sheet.style.transform='';mask.className='mask';sheet.hidden=true;
@@ -338,8 +511,9 @@ function action(a){
  if(sheet.classList.contains('closing')){sheet.className='sheet';mask.className='mask'}
  if(a==='close')return closeSheet();
  if(a==='solo'){document.body.classList.toggle('solo');size();return panel()}
- if(a==='reset')return jump('read');
- if(a.startsWith('tier')){s.t=+a.slice(-1);return jump('read')}
+ if(a==='reset'){s.n=tier()[2];return jump('read')}
+ if(a.startsWith('sample')){s.n=Number(a.slice(6));return jump('read')}
+ if(a.startsWith('tier')){s.t=+a.slice(-1);s.n=tier()[2];return jump('read')}
  if(a==='flow'||a==='page'){s.mode=a;return jump('home')}
  if(a.startsWith('go-')){
  const dest=a.slice(3);
@@ -348,10 +522,13 @@ function action(a){
  return jump(dest)
  }
  if(a==='homeTalk'){s.homeTalk=(s.homeTalk+1)%3;return renderHome()}
- if(a==='open'||a==='back'){s.page=ready()?'result':'read'}
+ if(a==='open'||a==='back'){s.page=ready()?'result':'read';if(a==='open'){s.offset=0;s.expanded=[]}}
  if(a==='undo'){s.picked=null;s.talk=0;s.page='read';s.random=false}
  if(a.startsWith('filter')){s.picked=+a.slice(-1)||null;s.page=ready()?'result':'read';s.talk=0;return draw()}
  if(a.startsWith('coupon')){s.coupon=+a.slice(-1);s.page='offer';return draw()}
+ if(isReport()&&(a==='detail'||a==='share')){
+ s.offset=$('scroll').scrollTop;s.expanded=Array.from(document.querySelectorAll('.proof[open]'),e=>e.id);
+ }
  if(a==='detail'||a==='offer'||a==='share')s.page=a;
  if(a==='talk'||a==='poke'){s.talk=(s.talk+1)%3;document.querySelector('.bubble').innerHTML=reply()+' '+icon('refresh',13);return}
  if(a==='random'||a.startsWith('pick')){
