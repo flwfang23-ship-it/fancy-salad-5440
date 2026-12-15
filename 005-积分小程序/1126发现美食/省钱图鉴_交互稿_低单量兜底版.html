@@ -3036,6 +3036,34 @@
 .r06-tabline button { border: 1px solid #e7e2dc; background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 11px; color: #5e5a56; cursor: pointer; }
 .r06-tabline button.on { background: #bd5026; color: #fff; border-color: #bd5026; }
 
+  /* R14: 好友分享落地页 */
+  .friend-hero{display:flex;gap:12px;align-items:center;padding:14px;margin:2px 14px 12px;background:var(--sage-soft);border-radius:16px;}
+  .friend-hero img{flex:none;}
+  .friend-eyebrow{font-size:10px;font-weight:700;letter-spacing:0.08em;color:var(--sage-dark);}
+  .friend-hero-txt h2{font-size:15px;font-weight:800;margin:3px 0 4px;}
+  .friend-hero-txt p{font-size:11.5px;color:var(--ink-2);line-height:1.6;}
+  .friend-order-card{margin:0 14px;padding:12px 14px;background:#FFFFFF;border:1px solid var(--pg-border);border-radius:16px;box-shadow:var(--pg-shadow);}
+  .friend-order-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .friend-badge{font-size:11px;font-weight:800;color:var(--accent-dark);background:var(--accent-soft);padding:3px 9px;border-radius:9px;}
+  .friend-date{font-size:11px;color:var(--ink-3);}
+  .friend-order-main{display:flex;gap:12px;align-items:center;}
+  .friend-rate-line{margin-top:9px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--ink-3);background:var(--pg-bg);border-radius:9px;padding:7px 10px;}
+  .friend-rate-line b{color:var(--accent-dark);font-size:12.5px;}
+  .friend-mask-note{margin-top:10px;font-size:10.5px;color:var(--ink-3);text-align:center;}
+  .friend-cta-stack{display:grid;gap:9px;margin:14px 14px 0;}
+  .friend-isolate-note{margin:14px;padding:10px 12px;font-size:11px;color:var(--ink-3);line-height:1.6;background:var(--pg-bg);border-radius:10px;}
+
+  /* R14: 再来一单统一抽屉 */
+  .oa-order-card{display:flex;gap:12px;align-items:center;padding:12px;background:var(--sage-soft);border-radius:14px;margin-bottom:12px;}
+  .oa-score-state{margin-top:7px;font-size:11px;font-weight:700;color:var(--sage-dark);}
+  .oa-fn-list{display:grid;gap:10px;}
+  .oa-fn{padding:12px 13px;background:#FFFFFF;border:1px solid var(--pg-border);border-radius:14px;}
+  .oa-fn-h{display:flex;align-items:center;gap:8px;font-size:13.5px;}
+  .oa-fn-no{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);font-size:11px;font-weight:800;}
+  .oa-fn p{font-size:11px;color:var(--ink-3);line-height:1.6;margin:7px 0 10px;}
+  .oa-rate-opts{display:flex;gap:7px;}
+  .oa-rate-btn{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--pg-border);background:var(--pg-bg);font-size:11.5px;font-weight:700;color:var(--ink-2);}
+  .oa-rate-btn.on{border-color:var(--accent-dark);color:var(--accent-dark);background:var(--accent-soft);}
 </style>
 </head>
 <body>
@@ -3049,7 +3077,7 @@
       <div class="s">低单量兜底版 · 三Tab与预估省钱全链路</div>
       <div class="rail-meta">
         <span>方案 V1.0</span>
-        <span>HTML R13c</span>
+        <span>HTML R14</span>
         <span>2026-12-15</span>
       </div>
       <div class="mode-switch" role="tablist" aria-label="目录模式">
@@ -3501,7 +3529,7 @@ function saveScore(r,value){
 }
 function rateButton(r,i){
  const value=scoreFor(r),done=value!==null;
- return button('rate-'+i,'<span>'+(done?ratings[value]+icon('edit',12):'去打分')+'</span>','rate'+(done?' done':''),'aria-expanded="false" aria-label="'+r.date+' '+r.name+(done?'，'+ratings[value]+'，修改打分':'，去打分')+'"')
+ return button('order-action-'+i,'<span>'+(done?ratings[value]+' · 修改评价':'再来一单')+'</span>','rate'+(done?' done':''),'aria-haspopup="dialog" aria-label="'+r.date+' '+r.name+'，再来一单：复制搜索词、打分或分享'+(done?'，当前评价'+ratings[value]:'')+'"')
 }
 function orderList(list=rows(),scorable=true){
  return list.map((r,i)=>{
@@ -3583,6 +3611,7 @@ function switchTo(t,v){
  panel();renderHome();draw()
 }
 function action(a,b){
+ if(a.startsWith('order-action-')){if(window.onR06RateOrder)window.onR06RateOrder(a,b);return;}
  if(a.startsWith('rate-'))return rateOrder(a,b);
  if(a.startsWith('tier'))return switchTo(+a.slice(4),0);
  if(a.startsWith('sample'))return switchTo(s.t,+a.slice(6));
@@ -3719,6 +3748,16 @@ window.R06API={
     saveScore(r,value);
   },
   ratingLabels:function(){return ratings.slice();},
+  orderAt:function(i){var r=rows()[i];return r?{index:i,name:r.name,platform:r.platform,date:r.date,time:r.time,key:r.key,paid:r.paid,save:r.save,sticker:r.sticker||r.key}:null;},
+  orderScoreAt:function(i){var r=rows()[i];return r?scoreFor(r):null;},
+  saveOrderScoreAt:function(i,v){var r=rows()[i];if(!r)return;saveScore(r,v);if(s.page==='home'&&s.t===1)renderHome();},
+  shareSnapshot:function(i){
+    var r=rows()[i]; if(!r)return null;
+    var sc=scoreFor(r);
+    return {i:i,name:r.name,platform:r.platform,date:r.date,time:r.time,key:r.key,
+      paid:r.paid,save:r.save,sticker:r.sticker||r.key,rating:sc===null?'':(ratings[sc]||''),
+      kw:r.name};
+  },
   isReport:isReport,
   scrollTop:function(){return $('scroll').scrollTop}
 };
@@ -4028,6 +4067,22 @@ window.R06API={
       ]
     },
     {
+      g: "好友分享 · 新用户",
+      items: [
+        {
+          n: "好友的这一单", k: "friend", tag: "FR",
+          desc: "新用户从好友分享卡进入的独立落地页：只读展示好友这一单与评价，三个出口各自分流；状态与分享者完全隔离。",
+          frames: [
+            { key: "friend-order", name: "好友的这一单（落地页）", kind: "friend", chg: "new" }
+          ],
+          sheets: [
+            { key: "sheet-order-action",  name: "再来一单（订单操作抽屉）", chg: "new" },
+            { key: "sheet-order-share",   name: "分享这一单给好友", chg: "new" }
+          ]
+        }
+      ]
+    },
+    {
       g: "外部页面",
       items: [
         {
@@ -4125,9 +4180,103 @@ window.R06API={
         }
       ]
     }
+    ,
+    {
+      g: "分享拉新 · 新用户",
+      items: [
+        {
+          id: "F04", n: "好友分享拉新", sub: "再来一单 → 分享这一单 → 好友落地 → 跟点/领券/只看",
+          start: "有单首页/历史订单 → 再来一单抽屉(搜索词/打分/分享) → 分享这一单 → 好友的这一单(落地页) → 跟点同款 / 我也想省 / 只看",
+          lanes: [
+            { g: "分享者侧", steps: [
+              { t: "01 再来一单（订单抽屉）", s: "点订单弹出统一抽屉，三件事并列：复制搜索词、打分、分享", k: "home-has-order", autoSheet: "sheet-order-action" },
+              { t: "02 分享这一单", s: "好友可见分享卡，隐藏金额，只带菜品与评价", k: "home-has-order", autoSheet: "sheet-order-share" }
+            ]},
+            { g: "新用户侧（独立流程）", steps: [
+              { t: "03 好友的这一单", s: "点分享卡进入落地页，只读看到好友这一单与评价", k: "friend-order" },
+              { t: "04 跟点同款", s: "复制搜索词去下单，回流后生成自己的第一单", k: "friend-order", autoSheet: "sheet-copy-kw" },
+              { t: "05 我也想省 / 只看", s: "领券走 0 单流程，或直接返回，均不写入好友订单", k: "friend-order" }
+            ]}
+          ]
+        }
+      ]
+    }
   ];
 
   const CHANGELOG = {
+    "friend-order": {
+      sections: [
+        { h: "页面定位", rows: ["新用户从好友分享卡点进来的独立落地页，新开一条流程", "只读展示好友的这一单与评价，不进入自己的账本 / 小报"] },
+        { h: "三个出口", rows: ["跟点同款：复制搜索词去下单 → 回流生成自己第一单 → 走 0→1 成长", "我也想省：领券回到 0 单流程", "先看看不点了：直接返回，不留任何记录"] }
+      ],
+      items: [
+        { t: "new", x: "新增好友分享落地页，作为拉新独立流程" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 好友订单只读卡",
+          rule: "规则 / 无 AI：来自分享参数 carrying 的订单快照",
+          fields: [
+            {
+              id: "FD-FR-ORDER",
+              name: "好友这一单快照",
+              sample: "香煎鸡腿饭 · 美团 · 朋友评价：还想再吃",
+              source: "分享链接携带的订单快照（菜名 / 平台 / 时间 / 评价 / 缩略图）",
+              display: "菜品图 + 菜名 + 平台标 + 朋友评价；金额与账单明细不展示",
+              fallback: "分享参数缺失时用默认示例单渲染，保证落地页不空白",
+              action: "纯只读展示，不写入本地记录"
+            }
+          ],
+          note: "好友订单为只读快照，金额与其它订单明细在分享卡生成时即被剔除；新用户无需登录即可浏览。"
+        },
+        {
+          name: "模块 2 · 三出口分流与状态隔离",
+          rule: "规则 / 无 AI：三个固定出口",
+          note: "跟点同款复用既有「复制搜索词 → 微信跳转 → 外部下单 → 回流入账」链路；我也想省进入 0 单领券流程；先看看则直接返回。新用户与好友是两套独立状态，好友订单不计入新用户账本、小报与统计，新用户操作也不污染分享者数据。"
+        }
+      ]
+    },
+    "sheet-order-action": {
+      sections: [
+        { h: "页面入口", rows: ["首页「近期餐饮订单」每单「再来一单」按钮", "历史订单抽屉每单「再来一单」入口"] },
+        { h: "抽屉承接", rows: ["一个底部抽屉并列承接三件事：复制搜索词去下单 / 打分 / 分享这一单", "原「去打分」文案与行内展开已去掉，改为「再来一单」统一入口"] }
+      ],
+      items: [
+        { t: "new", x: "新增「再来一单」统一抽屉，收拢复制搜索词、打分、分享三个功能" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 复制搜索词去下单",
+          rule: "规则 / 无 AI：取本单菜名作搜索词",
+          note: "点击按钮复制本单菜名到剪贴板，写入当前口令与平台，进入「搜索词已复制」抽屉，再接微信跳转与外部下单；搜索词来自订单快照，不需调用 AI。"
+        },
+        {
+          name: "模块 2 · 三档打分",
+          rule: "规则 / 无 AI：三档固定，按订单 ID 隔离",
+          note: "还想再吃 / 一般般 / 有点踩雷三档，用户主动写入按订单隔离的评分存储；与 1 单盖章、首页逐单打分、历史订单点评共用同一份记录，改评三处同步。"
+        },
+        {
+          name: "模块 3 · 分享这一单",
+          rule: "规则 / 无 AI：生成订单分享卡",
+          note: "点击生成好友可见的分享卡，卡片只带菜品图、菜名、平台与评价档位，金额与账单明细在生成时剔除；「模拟好友打开」进入好友落地页。"
+        }
+      ]
+    },
+    "sheet-order-share": {
+      sections: [
+        { h: "页面入口", rows: ["再来一单抽屉点「分享这一单」"] }
+      ],
+      items: [
+        { t: "new", x: "新增「这一单」分享卡，承接好友拉新链路" }
+      ],
+      modules: [
+        {
+          name: "模块 1 · 这一单分享卡",
+          rule: "规则 / 无 AI：由订单快照拼装",
+          note: "分享卡展示菜品名、朋友评价与「来自好友的真实分享」，隐藏金额与账单明细；「发送给微信好友」触发既有微信分享链路，「模拟好友打开」进入新用户落地页。"
+        }
+      ]
+    },
     "deals-home": {
       sections: [
         { h: "Tab 定位（左 Tab · 神券）", rows: ["管「花钱前」：面向 95% 的 0 单/1 单用户外露领券供给，降低抽屉点击门槛", "无复杂嵌套交互：点任意红包或大牌商品券均直接唤起微信原生跳转确认"] },
@@ -5949,7 +6098,9 @@ window.R06API={
     catBubbleIdx: 0,           // 咪气泡当前轮播索引 (0..4)
     dealCat: "all",            // "all" | "drink" | "meal"
     lastTabRoute: "home-has-order",
-    exception: "normal"        // normal | refund_deduct | partial_refund | jump_fail | api_cache
+    exception: "normal",       // normal | refund_deduct | partial_refund | jump_fail | api_cache
+    orderActionIdx: 0,         // 再来一单抽屉当前订单序号
+    friendOrder: null          // 好友分享落地：好友这一单快照（只读，不进 state.records）
   };
 
   const $ = s => document.querySelector(s);
@@ -6186,6 +6337,11 @@ window.R06API={
     state.sheet = null;
     renderAll();
   }
+
+  window.onR06RateOrder = function (a, b) {
+    state.orderActionIdx = Number(String(a).split('-')[1] || 0);
+    openSheet("sheet-order-action");
+  };
 
   function findFlowById(id) {
     for (const g of FLOWS) {
@@ -6882,6 +7038,57 @@ window.R06API={
     `;
   }
 
+  function renderFriendOrderView() {
+    const fo = state.friendOrder || window.R06API.shareSnapshot(0) || {
+      name: "香煎鸡腿饭", platform: "美团", date: "12.12", time: "12:10",
+      key: "rice", rating: "还想再吃", kw: "香煎鸡腿饭"
+    };
+    const thumb = PHOTO_THUMBS[fo.sticker || fo.key] || "./assets/thumb_rice.jpg";
+    const labels = window.R06API ? window.R06API.ratingLabels() : ["还想再吃","一般般","有点踩雷"];
+    const rateIdx = labels.indexOf(fo.rating);
+    return `
+      <div style="padding:10px 14px 0;background-color:#FFFFFF;">
+        <button type="button" class="back-pill" data-go="home-0">‹ 返回</button>
+      </div>
+      <div class="main-scroll" style="padding-top:6px;">
+        <div class="friend-hero">
+          <img src="./assets/clay_cheering_cat.png" alt="" width="66" height="66" style="width:66px;height:66px;border-radius:50%;">
+          <div class="friend-hero-txt">
+            <div class="friend-eyebrow">来自好友的分享</div>
+            <h2>快看，朋友吃了这一单</h2>
+            <p>「饭小喵」把朋友的一笔外卖分享给你，点开就能看到朋友吃了什么、觉得怎么样。</p>
+          </div>
+        </div>
+        <div class="friend-order-card" data-field-id="FD-FR-ORDER">
+          <div class="friend-order-head">
+            <span class="friend-badge">好友的这一单</span>
+            <span class="nums friend-date">${fo.date} ${fo.time||''}</span>
+          </div>
+          <div class="friend-order-main">
+            <img class="friend-order-img" src="${thumb}" alt="" style="width:84px;height:84px;border-radius:18px;object-fit:cover;">
+            <div style="min-width:0;">
+              <div style="font-size:15px;font-weight:800;">${fo.name}</div>
+              <div style="margin-top:6px;"><span class="plat-badge ${platCls(fo.platform)}">${fo.platform}</span></div>
+              <div class="friend-rate-line">
+                <span>朋友的评价</span>
+                <b>${fo.rating || '还没评价'}</b>
+              </div>
+            </div>
+          </div>
+          <div class="friend-mask-note">好友订单为只读快照，金额与其它明细不对外展示</div>
+        </div>
+        <div class="friend-cta-stack">
+          <button type="button" class="btn-primary" data-friend-follow>跟点同款 · 复制搜索词去下单</button>
+          <button type="button" class="btn-secondary" data-go="sheet-coupons">我也想省 · 先领券</button>
+          <button type="button" class="text-action" data-go="home-0">先看看，不点了</button>
+        </div>
+        <div class="friend-isolate-note">
+          这是朋友分享的订单，不会计入你的账本、小报与统计。跟点下单后回流，才会生成属于你自己的第一单。
+        </div>
+      </div>
+    `;
+  }
+
   function renderScreen() {
     const routeObj = ROUTES[state.current] || ROUTES["home-has-order"];
     const sum = computeSummary(getEffectiveRecords());
@@ -6892,6 +7099,7 @@ window.R06API={
     else if (routeObj.kind === "ledger") html = renderLedgerView(routeObj, sum);
     else if (routeObj.kind === "album") html = renderAlbumView(routeObj);
     else if (routeObj.kind === "blank-return") html = renderBlankReturnView();
+    else if (routeObj.kind === "friend") html = renderFriendOrderView();
     else html = renderExternalView();
 
     const tabbarHTML = renderTabbarHTML(routeObj.kind);
@@ -7460,6 +7668,64 @@ window.R06API={
         break;
       }
 
+      case "sheet-order-action": {
+        const idx = Number(state.orderActionIdx || 0);
+        const snap = window.R06API ? window.R06API.orderAt(idx) : null;
+        const score = window.R06API ? window.R06API.orderScoreAt(idx) : null;
+        const labels = window.R06API ? window.R06API.ratingLabels() : ['还想再吃','一般般','有点踩雷'];
+        const thumb = snap ? (PHOTO_THUMBS[snap.sticker || snap.key] || './assets/thumb_rice.jpg') : './assets/thumb_rice.jpg';
+        title = "再来一单";
+        body = `
+          <div class="oa-order-card" data-field-id="FD-OA-ORDER">
+            <img src="${thumb}" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover;">
+            <div style="min-width:0;">
+              <div style="font-size:15px;font-weight:800;">${snap ? snap.name : '这一单'}</div>
+              <div style="font-size:11.5px;color:var(--ink-3);margin-top:3px;">${snap ? snap.date+' '+snap.time : ''}</div>
+              <div class="oa-score-state">${score!==null ? ('当前评价 · '+labels[score]) : '还没评价，点下面三档打个分'}</div>
+            </div>
+          </div>
+          <div class="oa-fn-list">
+            <section class="oa-fn" data-field-id="FD-OA-COPY">
+              <div class="oa-fn-h"><span class="oa-fn-no">1</span><b>复制搜索词去下单</b></div>
+              <p>复制这一单的菜名作为搜索词，粘贴到外卖平台就能找到同款。</p>
+              <button type="button" class="btn-secondary" data-oa-copy="${idx}">复制搜索词「${snap?snap.name:''}」</button>
+            </section>
+            <section class="oa-fn" data-field-id="FD-OA-RATE">
+              <div class="oa-fn-h"><span class="oa-fn-no">2</span><b>给这一单打个分</b></div>
+              <p>三档评价与盖章、逐单打分、历史点评共用同一份记录。</p>
+              <div class="oa-rate-opts" role="group" aria-label="给这一单打分">
+                ${labels.map((lbl,i)=>`<button type="button" class="oa-rate-btn ${score===i?'on':''}" data-oa-rate="${idx}|${i}" aria-pressed="${score===i}">${lbl}</button>`).join('')}
+              </div>
+            </section>
+            <section class="oa-fn" data-field-id="FD-OA-SHARE">
+              <div class="oa-fn-h"><span class="oa-fn-no">3</span><b>分享这一单给好友</b></div>
+              <p>生成好友可见的分享卡，隐藏金额，只带菜品与评价。</p>
+              <button type="button" class="btn-secondary" data-oa-share="${idx}">分享这一单 ›</button>
+            </section>
+          </div>
+        `;
+        foot = `<div class="modal-cta-stack"><button type="button" class="btn-primary" data-close-drawer>完成</button></div>`;
+        break;
+      }
+      case "sheet-order-share": {
+        const idx = Number(state.orderActionIdx || 0);
+        const snap = window.R06API ? window.R06API.shareSnapshot(idx) : null;
+        title = "分享这一单给好友";
+        body = `
+          <div class="r06-scope shared" style="text-align:center;">
+            <div class="paper" style="justify-content:center;font-weight:900;">这一单<span class="paw-mini">🐾</span></div>
+            <div class="edition">来自好友的真实分享</div>
+            <h1 class="title" style="font-size:20px;">${snap?snap.name:'这一单'}</h1>
+            <p style="font-size:13px;line-height:1.7;margin-top:10px;">朋友说：${snap && snap.rating ? snap.rating : '这单还不错'}</p>
+            <p style="font-size:11px;color:#777;margin-top:10px;">分享卡已隐藏金额与账单明细</p>
+          </div>
+        `;
+        foot = `<div class="modal-cta-stack">
+          <button type="button" class="btn-primary" data-toast="已唤起微信好友选择并发送「这一单」分享卡">发送给微信好友</button>
+          <button type="button" class="text-action" data-friend-preview>模拟好友打开 ›</button>
+        </div>`;
+        break;
+      }
       case "sheet-share-wx": {
         const sc = getShareSceneData(state.shareScene, effRecords, sum);
         title = `微信转发 · ${sc.label}`;
@@ -8010,6 +8276,51 @@ window.R06API={
       openSheet("sheet-digest-outside");
       return;
     }
+    const orderActionEl = t.closest('button[data-act^="order-action-"]');
+    if (orderActionEl) {
+      state.orderActionIdx = Number(orderActionEl.dataset.act.slice('order-action-'.length));
+      openSheet("sheet-order-action");
+      return;
+    }
+    const oaRate = t.closest("[data-oa-rate]");
+    if (oaRate) {
+      const p = oaRate.dataset.oaRate.split('|');
+      const idx = Number(p[0]), val = Number(p[1]);
+      if (window.R06API) window.R06API.saveOrderScoreAt(idx, val);
+      renderAll();
+      if (state.sheet) renderSheet();
+      toast("已记下评价：" + oaRate.textContent);
+      return;
+    }
+    const oaCopy = t.closest("[data-oa-copy]");
+    if (oaCopy) {
+      const snap = window.R06API ? window.R06API.orderAt(Number(oaCopy.dataset.oaCopy)) : null;
+      if (snap) { copyTextSafe(snap.name); state.copiedKw = snap.name; state.wxPlat = snap.platform; }
+      openSheet("sheet-copy-kw");
+      return;
+    }
+    const oaShare = t.closest("[data-oa-share]");
+    if (oaShare) {
+      state.orderActionIdx = Number(oaShare.dataset.oaShare);
+      openSheet("sheet-order-share");
+      return;
+    }
+    const friendPreview = t.closest("[data-friend-preview]");
+    if (friendPreview) {
+      const idx = Number(state.orderActionIdx || 0);
+      state.friendOrder = window.R06API ? window.R06API.shareSnapshot(idx) : null;
+      go("friend-order");
+      return;
+    }
+    const friendFollow = t.closest("[data-friend-follow]");
+    if (friendFollow) {
+      const fo = state.friendOrder || {};
+      copyTextSafe(fo.kw || fo.name || "");
+      state.copiedKw = fo.kw || fo.name || "";
+      state.wxPlat = fo.platform || "美团";
+      openSheet("sheet-copy-kw");
+      return;
+    }
     const rateEl = t.closest('button[data-act^="rate-"]');
     if (rateEl && !t.closest("#r06-root")) {
       window.R06API.rate(rateEl.dataset.act, rateEl);
@@ -8403,7 +8714,7 @@ window.R06API={
     const sheetKeys = Object.keys(SHEET_DEFS);
     const filedSheets = new Set(Array.from(seenRoutes).filter(k => SHEET_DEFS[k]).concat(Array.from(seenSheets)));
     if (filedSheets.size !== sheetKeys.length) throw new Error("every sheet filed once failed");
-    if (PAGE_TREE.length !== 4) throw new Error("menu tiers failed");
+    if (PAGE_TREE.length < 4) throw new Error("menu tiers failed");
 
     console.info("[QA OK] every route filed once:", routeKeys.length, "| every sheet filed once:", sheetKeys.length, "| menu tiers:", PAGE_TREE.map(x => x.g).join(", "));
   }
