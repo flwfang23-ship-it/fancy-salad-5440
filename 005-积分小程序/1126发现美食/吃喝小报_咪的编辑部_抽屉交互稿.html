@@ -245,10 +245,56 @@ body{margin:auto;max-width:480px;height:100%;height:100dvh;display:flex;flex-dir
  .scored-order .listrow b{font-size:13px}.rate{width:63px}.rate.done svg{width:10px}
  .money:has(.detail-link){gap:2px;font-size:11px}.money:has(.detail-link) b{font-size:13px}
 }
+.outside-link{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;background:#fff4e7;color:#8c4926;border-radius:12px;padding:9px 13px;text-align:left;font-size:13px;font-weight:550;margin:9px 0 0}
+.outside-link svg:first-child{color:#cc6537;transform:rotate(-12deg)}
+.outside-link svg:last-child{margin-left:auto}.outside-link b{font:700 16px Arial;color:#ab4118}
+.report-body>.outside-link{margin:0 0 15px}.coupons .outside-link{margin:0 0 13px}
+#outsideMask{z-index:3;background:#19161459}
+#outsideSheet{z-index:4;max-height:calc(100% - 85px);box-shadow:0 -10px 40px #1b0a0014}
+#outsideTitle{font-size:20px;font-weight:800}
+#outsideBody .report-cover{padding-top:14px}
+#outsideBody .catline{min-height:91px}
+#outsideBody .cat img{max-width:115px;bottom:-26px;left:-5%}
+#outsideBody .quick{padding:14px 0}
+.outside-group{border-top:1px dashed #e2dbd5;padding:13px 0 6px}
+.outside-group h3{display:flex;align-items:center;font-size:15px;gap:7px;margin-bottom:3px}
+.outside-group h3:before{content:'';width:4px;height:14px;border-radius:2px;background:#de8852}
+.outside-group h3 small{margin-left:auto;font-size:12px;color:#736e6a;font-weight:500}
+.outside-row{display:flex;gap:12px;align-items:center;padding:9px 0}
+.outside-row svg{width:47px;height:47px}
+.outside-row div:last-child{text-align:right;margin-left:auto}
+.outside-row small{display:block;margin-top:4px;font-size:11px;color:#706c6a}
+.outside-note{color:#746e68;margin:7px auto 4px;font-size:11px;text-align:center}
+#outsideSheet .footer{padding-top:6px;flex-direction:column;gap:10px;border-top:1px solid #f1ede9}
+#outsideSheet .outside-note{margin:2px 0 0}
+#outsideSheet .cta{flex:none}
+@media(max-height:740px){
+ .story:has(>.outside-link)>.edition{display:none}
+ .story:has(>.outside-link)>.title{margin:7px 0 10px}
+ .story:has(>.outside-link)>.stage .shot img{height:min(19cqw,11vh)}
+ .story:has(>.outside-link)>.stage .wide img{width:min(36%,14vh)}
+ .story:has(>.outside-link)>.money{min-height:44px}
+ .story:has(>.outside-link)>.outside-link{margin-top:5px}
+}
+@media(max-height:600px){
+ .story:has(>.outside-link)>.stage{padding-top:10px}
+ .story:has(>.outside-link)>.stage .shot img{height:8vh}
+ .story:has(>.outside-link)>.stage .shots{padding-bottom:0}
+ .story:has(>.outside-link)>.stage .bubble{padding:5px 8px}
+ .story:has(>.outside-link)>.stage .catline{min-height:61px}
+ .story:has(>.outside-link)>.title{font-size:20px;margin:5px 0 7px}
+ .story:has(>.outside-link)>.stage .cat img{max-width:79px;bottom:-20px}
+}
+@media(max-height:760px){
+ #outsideSheet{max-height:calc(100% - 53px)}
+ #outsideBody .catline{min-height:77px}
+ #outsideBody .quick{padding:10px 0}.outside-row{padding:6px 0}.outside-row svg{width:40px;height:40px}
+ .outside-group{padding-top:9px}
+}
 </style></head>
 <body>
 <header class="controls" aria-label="切换体验样本">
-<nav class="switch" id="quantity" aria-label="近30天订单数"></nav>
+<nav class="switch" id="quantity" aria-label="近30天餐饮订单数"></nav>
 <nav class="switch" id="variants" aria-label="用户样本"></nav>
 </header>
 <main class="phone" id="phone">
@@ -258,6 +304,12 @@ body{margin:auto;max-width:480px;height:100%;height:100dvh;display:flex;flex-dir
 <div class="grip" id="grip"></div>
 <div class="scroll" id="scroll"></div>
 <div class="footer" id="footer"></div>
+</section>
+<div class="mask" id="outsideMask" hidden></div>
+<section class="sheet" id="outsideSheet" role="dialog" aria-labelledby="outsideTitle" hidden tabindex="-1">
+ <div class="grip" id="outsideGrip"><div class="head"><h2 id="outsideTitle">吃喝之外</h2><small>近 30 天</small><button class="close" data-act="dismissOutside" aria-label="关闭吃喝之外"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
+ <div class="scroll" id="outsideBody"></div>
+ <div class="footer"><p class="outside-note">以上订单由 AI 自动归类，未计入吃喝小报统计。</p><button class="cta dark" data-act="dismissOutside">返回小报</button></div>
 </section>
 </main>
 <script>
@@ -291,7 +343,7 @@ const orders=[
 ].map(([name,key,paid,save,date,time,platform,slot])=>({name,key,paid,save,date,time,platform,slot}));
 const tiers=['0 单','1 单','2 单','3–5 单','6+ 单'];
 const variants=[
- ['综合推荐','美团红包','饿了么红包'],
+ ['暂无订单','仅其他 3 单','美团红包','饿了么红包'],
  ['午餐正餐','下午茶饮','深夜外卖'],
  ['正餐＋饮品','同款复购','两顿正餐'],
  ['3 单 · 复购','4 单 · 混搭','5 单 · 尝鲜'],
@@ -386,6 +438,51 @@ function plate(a){
  const ring=a.cats.map((g,i)=>tones[i]+' '+(acc/a.n*100)+'% '+((acc+=g.count)/a.n*100)+'%').join(',');
  return '<div class="plate-row"><div class="plate" style="background:conic-gradient('+ring+')"><div><strong>'+percent(a.cats[0].count,a.n)+'</strong><small>'+a.cats[0].name+'</small></div></div><div class="legend">'+a.cats.map((g,i)=>'<p><i style="background:'+tones[i]+'"></i>'+g.name+' '+g.count+' 单<b>'+percent(g.count,a.n)+'</b></p>').join('')+'</div></div>'
 }
+// R06 · 交互记录：以预设的 AI 归类结果展示番外，餐饮统计、打分和分享只读取 dataset()。
+// 订单计数、分组和金额使用同一组记录。0 单样本可分别预览空账本与仅非餐饮。
+const otherOrders=[
+ {name:'清风抽纸',kind:'日用百货',art:'tissue',date:'12.12',time:'14:08',platform:'美团',paid:16.8,save:3},
+ {name:'感冒灵颗粒',kind:'医药健康',art:'box',date:'12.09',time:'09:42',platform:'美团',paid:29.9,save:4},
+ {name:'蓝月亮洗衣液',kind:'日用百货',art:'wash',date:'12.08',time:'19:18',platform:'饿了么',paid:40,save:5}
+];
+const otherCounts=[[0,3,0,0],[3,1,0],[3,2,0],[1,3,0],[3,2,0,1,3]];
+const others=()=>otherOrders.slice(0,otherCounts[s.t][s.v]);
+const otherArt={
+ tissue:'<rect width="56" height="56" rx="13" fill="#edf4f0"/><g transform="rotate(-7 28 28)"><path d="M7 24 17 16H48L40 25Z" fill="#a8dacc"/><path d="M39 24 49 16V35L39 43Z" fill="#52a596"/><path d="M7 24H40V43H7Z" fill="#81c5b5"/><path d="M17 20H38" stroke="#418979" stroke-width="2" stroke-linecap="round"/><path d="M19 20Q23 15 18 9Q27 12 32 7L36 20Z" fill="white" stroke="#b9d9d2"/><path d="M9 38Q19 31 29 38T40 37V43H7Z" fill="#d7efe8"/><path d="M24 33Q17 34 16 28Q22 27 24 33M24 33Q24 27 31 27Q31 33 24 33" fill="#fff"/></g>',
+ wash:'<rect width="56" height="56" rx="13" fill="#edf2ff"/><g transform="rotate(8 28 28)"><rect x="17" y="6" width="13" height="8" rx="2" fill="#577dbe"/><path fill="#7ca5e0" fill-rule="evenodd" d="M17 14H32Q44 14 44 26V44Q44 49 39 49H15Q11 49 11 44V28Q11 21 17 14ZM33 19V30Q39 30 39 26Q39 19 33 19"/><path d="M11 37Q23 47 44 34V44Q44 49 39 49H15Q11 49 11 44Z" fill="#5a84c1"/><circle cx="23" cy="32" r="9" fill="#fff"/><path d="M23 25Q14 36 23 37Q32 36 23 25" fill="#87cfdc"/></g>',
+ box:'<rect width="56" height="56" rx="13" fill="#fff1e8"/><g transform="rotate(-9 28 28)"><path d="M8 17 16 11H48L41 17Z" fill="#fac99f"/><path d="M41 17 48 11V36L41 43Z" fill="#d99569"/><path d="M8 17H41V43H8Z" fill="#fff" stroke="#edd4be"/><path d="M8 36H41V43H8Z" fill="#ef9e65"/><path d="M18 22V32M13 27H23" stroke="#6ba991" stroke-width="3.5"/><path d="M27 25H37M27 29H34" stroke="#dbb698" stroke-width="2"/></g>'
+};
+function outsideLink(){
+ const n=others().length;
+ return n?button('outside',icon('paw',17)+'<span>咦？这 <b>'+n+'</b> 单好像不能吃</span>'+icon('right',15),'outside-link','id="outsideEntry" aria-haspopup="dialog" aria-controls="outsideSheet"'):''
+}
+function outsideBody(list){
+ const saved=list.reduce((sum,r)=>sum+r.save,0);
+ const summary='<div class="quick" id="outsideTotals"><div><small>其他订单</small><strong>'+list.length+' 单</strong></div><div><small>实付合计</small><strong>'+fmt(moneyOf(list)/100)+'</strong></div><div><small>预估已省</small><strong>¥'+saved+'</strong></div></div>';
+ const intro='<div class="report-cover"><div class="stage"><div class="catline"><div class="cat">'+img('cat','咪')+'</div><div class="bubble">'+(list.length===1?'这单咪也记着呢。':'这几单咪也记着呢。')+'不过就不参加干饭排名啦。</div></div></div></div>';
+ const sections=groups(list,r=>r.kind).map(g=>'<section class="outside-group"><h3>'+g.name+'<small>'+g.count+' 单</small></h3>'+g.items.map(r=>'<div class="outside-row"><svg aria-hidden="true" viewBox="0 0 56 56">'+otherArt[r.art]+'</svg><div><b>'+r.name+'</b><small>'+r.date+'　'+r.time+' · '+r.platform+'</small></div><div><b>'+fmt(r.paid)+'</b><small>预估省 ¥'+r.save+'</small></div></div>').join('')+'</section>').join('');
+ return intro+summary+sections
+}
+const extra=$('outsideSheet'),shade=$('outsideMask');
+function openOutside(){
+ const list=others();
+ if(!list.length||!$('outsideEntry'))return;
+ $('outsideBody').innerHTML=outsideBody(list);
+ extra.style.transform='';
+ extra.hidden=shade.hidden=false;
+ sheet.inert=true;
+ $('outsideBody').scrollTop=0;
+ extra.focus({preventScroll:true})
+}
+function dismissOutside(restore=true){
+ if(extra.hidden)return;
+ extra.hidden=shade.hidden=true;
+ sheet.inert=false;
+ extra.classList.remove('drag','dragging');
+ extra.style.transform='';
+ $('outsideBody').replaceChildren();
+ if(restore)$('outsideEntry')?.focus({preventScroll:true})
+}
 function report(share=false){
  const a=analyze(),{all,n,lead,peak,dishes,cats}=a;
  const amount=moneyOf(all),avg=Math.round(amount/n)/100;
@@ -397,6 +494,7 @@ function report(share=false){
  }
  let html=coverReport(a);
  if(!share)html+='<div class="quick"><div><small>点过的餐品</small><strong>'+dishes.length+' 种</strong></div><div><small>实付合计</small><strong>'+fmt(amount/100)+'</strong></div><div><small>预估已省</small><strong>¥'+save()+'</strong></div></div>';
+ if(!share)html+=outsideLink();
  const repeated=dishes.filter(g=>g.count>1);
 
  const rankNote=lead.count===1?'从'+all[all.length-1].name+'到'+all[0].name+'，每次翻小票都有新面孔。':a.popular.length>1?'两个并列第一。还好咪多带了一顶皇冠。':repeated.length>1?lead.name+'点了 '+lead.count+' 次，'+repeated[1].name+'点了 '+repeated[1].count+' 次。'+(lead.count-repeated[1].count===1?'就差一票喵。':'咪把票数都数清了。'):lead.items.length===2&&lead.items[0].paid===lead.items[1].paid?lead.name+'的两张小票，连实付都一样。咪对过日期，没记重喵。':lead.name+'这期来了 '+lead.count+' 次。';
@@ -439,7 +537,7 @@ function report(share=false){
 }
 function title(){
  if(isReport())return analyze().persona;
- if(!s.t)return ['今天先领哪张券？','美团的券在这儿','饿了么的券在这儿'][s.v];
+ if(!s.t)return ['今天先领哪张券？','今天先领哪张券？','美团的券在这儿','饿了么的券在这儿'][s.v];
  if(s.t===1)return ready()?['这单还有下一集！','这单，平平过关','这单先不约了'][s.picked]:['这碗拉面，值得再来吗？','这一杯，合你口味吗？','深夜这顿，吃得咋样？'][s.v];
  if(!ready())return ['拉面和奶茶，谁上头版？','两碗拉面，哪次更香？','这两顿，谁上头版？'][s.v];
  if(s.picked===2)return '今天，双主角！';
@@ -451,7 +549,7 @@ function reply(){
  let line;
  if(!s.t){
  return [
- ['老大，咪把两家的大红包都叼来了。今天在哪家点？','美团这两张，咪先把膨胀券放前面啦。看看能膨到多少？','饿了么这两张，天天超级红包最高 20 元。能领多少，点开瞧瞧。'][s.v],
+ ['老大，咪把两家的大红包都叼来了。今天在哪家点？','老大，这个月买了 3 单，愣是没一单能让咪闻闻香味。','美团这两张，咪先把膨胀券放前面啦。看看能膨到多少？','饿了么这两张，天天超级红包最高 20 元。能领多少，点开瞧瞧。'][s.v],
  '老大，咪圈出来的是最高面额。看看满多少才能用喵。',
  '券先瞧瞧，不合适就回来。咪给你看着钱包。'
  ][s.talk]
@@ -500,17 +598,17 @@ function ticket(i,preview=false){
  const copy='<span class="face">最高<strong><i>¥</i>'+limit+'</strong></span><span class="ticketname"><span class="platform">'+platform+'</span><br><b>'+name+'</b><small>'+note+'</small></span>';
  return preview?'<div class="'+style+'">'+copy+'</div>':button('coupon'+i,copy+'<span class="get">去领取</span>',style,'aria-label="去'+platform+'领取'+name+'"')
 }
-const couponIds=()=>s.v===1?[0,2]:s.v===2?[1,3]:[0,1];
+const couponIds=()=>s.v===2?[0,2]:s.v===3?[1,3]:[0,1];
 function couponStory(){
  const list=couponIds().map(i=>ticket(i)).join('');
- return ['<section class="coupons"><div class="edition">领券特刊</div><h1 class="title">'+title()+'</h1><div class="stage">'+catline()+'</div>'+list+'</section>','<p class="couponNote">示例券 · 实际面额和使用门槛以平台页面为准</p>'];
+ return ['<section class="coupons"><div class="edition">领券特刊</div><h1 class="title">'+title()+'</h1><div class="stage">'+catline()+'</div>'+outsideLink()+list+'</section>','<p class="couponNote">示例券 · 实际面额和使用门槛以平台页面为准</p>'];
 }
 function story(){
  if(!s.t)return couponStory();
  if(isReport())return [report(),cta('detail','明细与打分')+cta('share','分享小报',true,'share')];
  let content='<div class="edition">'+(s.t===1?'单餐号外':'头版争夺战')+'</div><h1 class="title">'+title()+'</h1>'+visual();
  let foot='';
- if(s.t)content+=money();
+ content+=money()+outsideLink();
  if(ready())foot=cta('undo',s.t===1?'重新盖章':'重新选',false,'reset')+cta('share','分享小报',true,'share');
  else if(s.t===2){content+='<p class="tip">点一张照片，选它上头版</p>';foot=cta('pick2','两顿都选',false,'heart')+cta('random','让咪抽签',true,'die')}
  else{
@@ -526,7 +624,7 @@ function frontPage(){
  if(!n){
   seal='待拆';headline='今天的外卖券';
   const ids=couponIds(),limit=Math.max(...ids.map(i=>coupons[i][2]));
-  art='<span class="voucher-art"><span>最高 <b>¥'+limit+'</b></span><i>'+['双平台','美团','饿了么'][s.v]+'</i></span>';
+  art='<span class="voucher-art"><span>最高 <b>¥'+limit+'</b></span><i>'+['双平台','双平台','美团','饿了么'][s.v]+'</i></span>';
   link='拆开看两张券';
  }else if(n===1){
   const r=list[0],score=scoreFor(r);
@@ -554,11 +652,11 @@ function frontPage(){
 }
 function renderHome(){
  const n=rows().length;
- let text=n>=3?'老大，这 '+n+' 单的小报出炉啦。':n===1?dataset()[0].name+(scoreFor(dataset()[0])===null?'登报啦！来盖个章。':'的餐评，咪记好啦。'):n===2?(s.v===1?'老大，拉面又来报到啦。':'老大，这两顿都想上头版。'):['老大，券在小报里喵。','老大，咪把美团的券挑好了。','老大，饿了么红包在小报里。'][s.v];
+ let text=n>=3?'老大，这 '+n+' 单的小报出炉啦。':n===1?dataset()[0].name+(scoreFor(dataset()[0])===null?'登报啦！来盖个章。':'的餐评，咪记好啦。'):n===2?(s.v===1?'老大，拉面又来报到啦。':'老大，这两顿都想上头版。'):['老大，券在小报里喵。','老大，这 3 单咪都收到「吃喝之外」啦。','老大，咪把美团的券挑好了。','老大，饿了么红包在小报里。'][s.v];
  const msg=[text,n?'这 '+n+' 单预估省了 '+save()+' 元，咪算好啦。':'不着急喵，咪先帮老大看着钱包。','钱是花掉的，日子是过出来的喵。'];
  $('home').innerHTML='<div class="appbar row"><div>饭小喵 <em>省钱图鉴</em></div><small>近 30 天</small></div>'+
- '<div class="hero">'+(n?'近30天已消费<b>'+fmt(total())+'</b><small>'+n+' 笔外卖　预估已省 ¥'+save()+'</small>':'首单预计可省<b>约 ¥3–8</b><small>领券点单，开启省钱图鉴</small>')+img('cat')+button('homeTalk',msg[s.homeTalk],'homecat')+'</div>'+
- '<div class="bento">'+frontPage()+button('receipt','账单小票'+img('book'),'sideitem')+button('album','吃喝相册'+img('bag'),'sideitem')+'</div><div class="history"><h3>近期订单</h3>'+(n?orderList():'<p>近 30 天还没有外卖订单</p>')+'</div>';
+ '<div class="hero">'+(n?'近30天餐饮实付<b>'+fmt(total())+'</b><small>'+n+' 笔餐饮　预估已省 ¥'+save()+'</small>':'首笔餐饮预计可省<b>约 ¥3–8</b><small>领券点单，开启省钱图鉴</small>')+img('cat')+button('homeTalk',msg[s.homeTalk],'homecat')+'</div>'+
+ '<div class="bento">'+frontPage()+button('receipt','账单小票'+img('book'),'sideitem')+button('album','吃喝相册'+img('bag'),'sideitem')+'</div><div class="history"><h3>近期餐饮订单</h3>'+(n?orderList():'<p>近 30 天还没有餐饮订单</p>')+'</div>';
 }
 function panel(){
  const old=$('variants').scrollLeft;
@@ -627,12 +725,12 @@ function draw(){
  const main=['read','result'].includes(s.page);
  sheet.classList.toggle('report',isReport()&&main);
  const heading=main?paper:'<h2 style="font-size:19px">'+pageNames[s.page]+'</h2>';
- $('grip').innerHTML='<div class="head"><div id="headTitle">'+heading+'</div><small>'+(s.page==='offer'||s.page==='share'?'仅供预览':s.t?'近 30 天 · '+rows().length+' 单':'今日推荐券')+'</small>'+button('close',icon('close',16),'close','aria-label="关闭抽屉"')+'</div>';
+ $('grip').innerHTML='<div class="head"><div id="headTitle">'+heading+'</div><small>'+(s.page==='offer'||s.page==='share'?'仅供预览':s.t?'近 30 天 · 餐饮 '+rows().length+' 单':'今日推荐券')+'</small>'+button('close',icon('close',16),'close','aria-label="关闭抽屉"')+'</div>';
  let body,foot;
  if(main)[body,foot]=story();
  if(s.page==='album'||s.page==='receipt'){
  const album=s.page==='album';
- body=!rows().length?'<div class="empty">'+img(album?'bag':'book')+'近 30 天还没有外卖记录</div>':album?'<div class="album">'+rows().map(r=>'<div>'+img(r.key)+'<b>'+r.name+'</b><span>'+r.date+' · '+r.time+'</span></div>').join('')+'</div>':orderList()+'<div class="money"><span>实付合计 <b>'+fmt(total())+'</b></span><span>预估省 <b class="save">¥'+save()+'</b></span></div>';
+ body=!rows().length?'<div class="empty">'+img(album?'bag':'book')+'近 30 天还没有餐饮记录</div>':album?'<div class="album">'+rows().map(r=>'<div>'+img(r.key)+'<b>'+r.name+'</b><span>'+r.date+' · '+r.time+'</span></div>').join('')+'</div>':orderList()+'<div class="money"><span>实付合计 <b>'+fmt(total())+'</b></span><span>预估省 <b class="save">¥'+save()+'</b></span></div>';
  foot=cta('returnHome','返回首页',true)
  }
  if(s.page==='detail'){
@@ -659,6 +757,7 @@ function closeSheet(){
  timer=setTimeout(()=>{s.page='home';draw();sheet.className='sheet';mask.className='mask';$('home').querySelector('.cover').focus({preventScroll:true})},210)
 }
 function switchTo(t,v){
+ dismissOutside(false);
  const shut=sheet.hidden||sheet.classList.contains('closing');
  clearTimeout(timer);
  Object.assign(s,{t,v,expanded:[],offset:0,picked:null,random:false,talk:0,homeTalk:0,coupon:0,page:shut?'home':'read'});
@@ -671,7 +770,9 @@ function action(a,b){
  if(a.startsWith('rate-'))return rateOrder(a,b);
  if(a.startsWith('tier'))return switchTo(+a.slice(4),0);
  if(a.startsWith('sample'))return switchTo(s.t,+a.slice(6));
+ if(a==='dismissOutside'||(a==='close'&&!extra.hidden))return dismissOutside();
  if(a==='close'||a==='returnHome')return closeSheet();
+ if(a==='outside'&&!sheet.classList.contains('closing'))return openOutside();
  if(sheet.classList.contains('closing'))return;
  if(a==='homeTalk'){s.homeTalk=(s.homeTalk+1)%3;return renderHome()}
  if(a==='open'){s.offset=0;s.expanded=[];if(s.t===1)s.picked=scoreFor(dataset()[0])}
@@ -694,11 +795,28 @@ function action(a,b){
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&!b.disabled)action(b.dataset.act,b)});
 mask.onclick=()=>action('close');
+shade.onclick=()=>dismissOutside();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)action('close')});
-let start=null;
-$('grip').onpointerdown=e=>{if(e.target.closest('button')||e.button!==0)return;start=e.clientY;$('grip').setPointerCapture(e.pointerId);sheet.classList.add('drag','dragging')};
-$('grip').onpointermove=e=>{if(start!==null)sheet.style.transform='translateY('+Math.max(0,e.clientY-start)+'px)'};
-$('grip').onlostpointercapture=e=>{if(start===null)return;const y=parseFloat(sheet.style.transform.split('(')[1])||0;start=null;sheet.classList.remove('dragging');sheet.style.transform='';if(y>60)action('close')};
-if(new URLSearchParams(location.search).get('view')==='home')s.page='home';
+function bindDrag(grip,dialog,close){
+ let start=null;
+ grip.onpointerdown=e=>{
+  if(e.target.closest('button')||e.button!==0||start!==null)return;
+  start=e.clientY;grip.setPointerCapture(e.pointerId);dialog.classList.add('drag','dragging')
+ };
+ grip.onpointermove=e=>{
+  if(start!==null)dialog.style.transform='translateY('+Math.max(0,e.clientY-start)+'px)'
+ };
+ grip.onlostpointercapture=()=>{
+  if(start===null)return;
+  const y=parseFloat(dialog.style.transform.split('(')[1])||0;
+  start=null;dialog.classList.remove('dragging');dialog.style.transform='';
+  if(!dialog.hidden&&y>60)close()
+ }
+}
+bindDrag($('grip'),sheet,()=>action('close'));
+bindDrag($('outsideGrip'),extra,()=>dismissOutside());
+const view=new URLSearchParams(location.search).get('view');
+if(view==='home')s.page='home';
 panel();draw();
+if(view==='outside')openOutside();
 </script></body></html>
