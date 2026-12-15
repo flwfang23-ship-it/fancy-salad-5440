@@ -3018,6 +3018,18 @@
 .r06-order-card { padding: 16px; background: #fff; border-radius: 18px; margin-top: 12px; }
 .r06-order-card h3 { font-size: 14px; margin: 0 0 8px; font-weight: 800; }
 .r06-order-card .empty-mini { font-size: 12px; color: #777; padding: 12px 0; }
+/* R13c: 历史订单三档点评（与逐单打分共用评分存储） */
+.history-tile { position: relative; flex-wrap: wrap; }
+.hist-rate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--pg-border); }
+.hist-rate-btn { flex: 1 1 100%; min-height: 28px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-dark); font-size: 11px; font-weight: 800; cursor: pointer; border: 0; }
+.hist-rate-btn.done { background: #f4f2ee; color: #6a5f56; }
+.hist-rate-opts { display: none; flex: 1 1 100%; width: 100%; gap: 4px; margin-top: 2px; }
+.hist-rate-opts.open { display: flex; }
+.hist-rate-opts button { white-space: nowrap; }
+.hist-rate-opts button { flex: 1; min-height: 32px; border: 1px solid var(--pg-border); border-radius: 9px; background: #fff; font-size: 10.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; padding: 2px; }
+.hist-rate-opts button[aria-pressed="true"] { border-color: var(--accent); background: #fff3e9; color: var(--accent-dark); }
+.hist-rate-btn.hl { animation: hlPulse .9s ease; }
+@keyframes hlPulse { 0%,100% { box-shadow: none; } 40% { box-shadow: 0 0 0 4px #eb996b55; } }
 .r06-live-note { background: #fff8ee; border: 1px solid #f0d8bf; border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.7; }
 .r06-live-note b { color: #a34622; }
 .r06-tabline { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -3687,6 +3699,26 @@ window.R06API={
   tabsHTML:tabsHTML, liveNoteHTML:liveNoteHTML, summary:liveSummary,
   targetRecords:targetRecords,
   rate:function(a,b){return action(a,b)},
+  _recToRow:function(rec){
+    if(!rec)return null;
+    const a=rows();
+    // targetRecords assigns id=900000+i, so i maps directly back to rows()[i]
+    const i=Number(rec.id)-900000;
+    if(i>=0 && i<a.length)return a[i];
+    // fallback: match by name + date (handles TIER_DATASETS demo records)
+    const d=String(rec.date||'').slice(5).replace('-','.');
+    return a.find(r=>r.name===rec.name && r.date===d) || a.find(r=>r.name===rec.name) || null;
+  },
+  historyScoreByRec:function(rec){
+    const r=this._recToRow(rec);
+    return r?scoreFor(r):null;
+  },
+  saveHistoryScoreByRec:function(rec,value){
+    const r=this._recToRow(rec);
+    if(!r)return;
+    saveScore(r,value);
+  },
+  ratingLabels:function(){return ratings.slice();},
   isReport:isReport,
   scrollTop:function(){return $('scroll').scrollTop}
 };
@@ -4305,85 +4337,7 @@ window.R06API={
       ]
     },
 
-    "sheet-history-orders": {
-      sections: [
-        { h: "页面入口", rows: ["点击首页历史订单右上角「更多 ›」"] },
-        { h: "去重与复购", rows: ["按「同平台 + 同菜品名」去重并排除已退款单，仅保留最近一笔", "点击任意行直接复制搜索词并进入「搜索词已复制」单平台锁定弹窗"] }
-      ],
-      items: [
-        { t: "new", x: "新增「历史订单 · 更多」抽屉，承接首页外露4单之外的全量去重历史订单" }
-      ],
-      modules: [
-        {
-          name: "模块 1 · 统计摘要条",
-          rule: "按同平台 + 同菜品去重",
-          fields: [
-            {
-              id: "FD-SHO-SUM",
-              name: "去重订单笔数",
-              sample: "12 笔",
-              source: "排除已全额退款单后，按 source|name 去重后的数组长度",
-              display: "右侧等宽数字「N 笔」",
-              fallback: "当前样本无单时自动回退展示演示样本",
-              action: "纯展示"
-            }
-          ],
-          note: "写死结构：左侧「最近常点（已去重）」为固定提示文案。"
-        },
-        {
-          name: "模块 2 · 历史订单全量列表（单行字段）",
-          rule: "倒序排列，点击直达单平台复购",
-          fields: [
-            {
-              id: "FD-SHO-01",
-              name: "菜品缩略图",
-              sample: "44×44px 餐食图",
-              source: "订单品类/菜品映射图（PHOTO_THUMBS）",
-              display: "左侧 44px 圆角方形图",
-              fallback: "缺失或加载失败时使用默认餐食占位图",
-              action: "随整行响应点击"
-            },
-            {
-              id: "FD-SHO-02",
-              name: "菜品名称",
-              sample: "生椰拿铁",
-              source: "订单清洗菜品名（name）",
-              display: "加粗主标题，最多 1 行，超出尾部 ... 省略",
-              fallback: "为空时兜底展示「外卖订单」",
-              action: "随整行响应点击"
-            },
-            {
-              id: "FD-SHO-03",
-              name: "平台标签",
-              sample: "美团 / 饿了么",
-              source: "订单来源（source）",
-              display: "美团浅黄胶囊 / 饿了么浅蓝胶囊",
-              fallback: "缺失时隐藏胶囊",
-              action: "决定点击后锁定的下单平台"
-            },
-            {
-              id: "FD-SHO-04",
-              name: "店铺名与下单日期",
-              sample: "美团外卖 · 12月7日",
-              source: "订单 shop（无则降级）+ dateLabel",
-              display: "副标题单行展示，超出尾部 ... 省略",
-              fallback: "店铺名为空时自然降级为「美团外卖 / 饿了么外卖」",
-              action: "纯展示"
-            },
-            {
-              id: "FD-SHO-05",
-              name: "实付金额",
-              sample: "¥15.50",
-              source: "订单净实付（netPaid）",
-              display: "右侧加粗等宽数字「¥XX.XX」，保留 2 位小数",
-              fallback: "缺失时显示 --",
-              action: "点击整行复制搜索词并打开「搜索词已复制」抽屉（仅锁定原平台）"
-            }
-          ],
-          note: "写死结构：右侧「再来一单 ›」及底部主按钮「知道了」（点击关闭抽屉）为前端固定文案。"
-        }
-      ]
-    },
+
     "sheet-coupons": {
       sections: [
         { h: "页面入口", rel: "或", rows: ["点击 0 单 Hero 主按钮「去领外卖神券」", "点击小报 / 小票 / 日历中的领券下单引导"] },
@@ -5798,6 +5752,78 @@ window.R06API={
   ]
 },
 
+    "sheet-history-orders": {
+  "sections": [
+    {
+      "h": "页面定位与展示规则",
+      "rows": [
+        "「历史订单（更多）」抽屉，承接首页历史订单卡片之外的全量去重历史订单。",
+        "订单按「平台 + 菜名」去重并排除已退款单，仅保留最近一笔，倒序排列。"
+      ]
+    },
+    {
+      "h": "数据来源与实现方式",
+      "rows": [
+        "去重与排序（规则 / 无 AI）：按 source|name 去重，按日期时间倒序；数据来自当前 R06 样本订单。",
+        "点评存储（规则 / 无 AI）：每行「去点评」复用逐单打分评分存储，按订单 ID 隔离，三档为还想再吃 / 一般般 / 有点踩雷。"
+      ]
+    },
+    {
+      "h": "字段样例",
+      "rows": [
+        "点评按钮：未评价「去点评」；已评价「还想再吃 · 改评」/「一般般 · 改评」/「有点踩雷 · 改评」。"
+      ]
+    },
+    {
+      "h": "异常状态与交互",
+      "rows": [
+        "无历史订单时回退展示演示样本；点整行复制菜名进入单平台复购。",
+        "点点评按钮展开三档 → 选择即保存 → 立即同步首页卡片、近期逐单打分与 1 单盖章；改评覆盖原值。"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "t": "new",
+      "x": "全量去重历史订单抽屉每行新增三档点评，与逐单打分、盖章共用评分存储。"
+    }
+  ],
+  "modules": [
+    {
+      "name": "模块 1 · 历史订单全量列表",
+      "rule": "当前 R06 样本订单去重",
+      "fields": [
+        {
+          "id": "FD-SHO-SUM",
+          "name": "去重订单笔数",
+          "sample": "12 笔",
+          "source": "规则 / 无 AI：排除退款单后按 source|name 去重后的数组长度",
+          "display": "摘要条右侧等宽数字「N 笔」",
+          "fallback": "样本无单时回退演示样本",
+          "action": "纯展示"
+        }
+      ],
+      "note": "写死结构：摘要条「最近常点（已去重）」为固定提示文案。"
+    },
+    {
+      "name": "模块 2 · 历史订单点评",
+      "rule": "每行去重订单",
+      "fields": [
+        {
+          "id": "FD-SHO-RATE",
+          "name": "三档点评",
+          "sample": "去点评 / 还想再吃 · 改评",
+          "source": "规则 / 无 AI：复用逐单打分评分存储，按订单 ID 隔离",
+          "display": "每行下方点评按钮 + 展开三档按钮组",
+          "fallback": "无订单不显示行",
+          "action": "展开三档 → 选择保存 → 三处同步；改评覆盖原值"
+        }
+      ],
+      "note": "点评与复购是独立操作：点整行才复购，点点评按钮只展开/保存评价，互不干扰。"
+    }
+  ]
+},
+
     "home-0": {
   "sections": [
     {
@@ -5868,6 +5894,22 @@ window.R06API={
         }
       ],
       "note": "切换样本后首页消费数据、卡片、图片、金额、气泡、人格、报表与右侧样例同步刷新。"
+    },
+    {
+      "name": "模块 2 · 历史订单点评",
+      "rule": "首页「历史订单」卡片去重订单",
+      "fields": [
+        {
+          "id": "FD-HO-RATE",
+          "name": "三档点评",
+          "sample": "去点评 / 还想再吃 / 一般般 / 有点踩雷",
+          "source": "规则 / 无 AI：复用逐单打分的评分存储，按订单 ID 隔离；历史订单是 R06 订单按「平台+菜名」去重后的最近一笔",
+          "display": "订单行下方点评行：未评价显示「去点评」，已评价显示「评价 · 改评」；点击展开三档按钮组",
+          "fallback": "无历史订单时不显示卡片",
+          "action": "点「去点评」展开三档 → 选择即保存；改评覆盖原值；与 1 单盖章、近期逐单打分三处同源同步"
+        }
+      ],
+      "note": "点评入口在首页历史订单卡片与「历史订单（更多）」抽屉同时提供；同一订单跨入口显示一致。"
     }
   ]
 }
@@ -6419,8 +6461,11 @@ window.R06API={
           <button type="button" class="inline-link muted" data-go="sheet-history-orders">更多 ›</button>
         </div>
         <div class="history-grid">
-          ${dedupHistory.slice(0, 4).map(r => `
-            <button type="button" class="history-tile" data-reorder-id="${r.id}">
+          ${dedupHistory.slice(0, 4).map(r => {
+            const sc = window.R06API ? window.R06API.historyScoreByRec(r) : null;
+            const labels = window.R06API ? window.R06API.ratingLabels() : ['还想再吃','一般般','有点踩雷'];
+            return `
+            <div class="history-tile" role="button" tabindex="0" data-hist-tile="${r.id}">
               <img class="history-tile-img" src="${PHOTO_THUMBS[r.sticker] || "./assets/thumb_rice.jpg"}" alt="">
               <span class="history-tile-info">
                 <span class="history-tile-name" style="display:block;">${r.name}</span>
@@ -6429,8 +6474,14 @@ window.R06API={
                   <span class="nums" style="font-size:11px;font-weight:700;color:var(--ink-2);">¥${fmt(r.netPaid)}</span>
                 </span>
               </span>
-            </button>
-          `).join("")}
+              <span class="hist-rate-row" data-field-id="FD-HO-RATE" data-hist-rec="${r.id}">
+                <button type="button" class="hist-rate-btn ${sc !== null ? 'done' : ''}" data-hist-open="${r.id}" aria-expanded="false">${sc !== null ? labels[sc] + ' · 改评' : '去点评'}</button>
+                <span class="hist-rate-opts" role="group" aria-label="给${r.name}点评">
+                  ${labels.map((lbl, i) => `<button type="button" data-hist-rate="${r.id}|${i}" aria-pressed="${sc === i}">${lbl}</button>`).join('')}
+                </span>
+              </span>
+            </div>
+          `}).join("")}
         </div>
       </section>
     ` : "";
@@ -7287,8 +7338,12 @@ window.R06API={
             <span class="nums">${list.length} 笔</span>
           </div>
           <div class="ui-card" style="padding:4px 12px;">
-            ${list.map(r => `
-              <button type="button" class="meal-item" data-reorder-id="${r.id}">
+            ${list.map(r => {
+              const sc = window.R06API ? window.R06API.historyScoreByRec(r) : null;
+              const labels = window.R06API ? window.R06API.ratingLabels() : ['还想再吃','一般般','有点踩雷'];
+              return `
+              <div class="hist-drawer-row">
+              <button type="button" class="meal-item" data-hist-tile="${r.id}">
                 <img class="history-tile-img" src="${PHOTO_THUMBS[r.sticker] || "./assets/thumb_rice.jpg"}" alt="">
                 <span style="min-width:0;">
                   <span style="display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.name}</span>
@@ -7301,7 +7356,14 @@ window.R06API={
                   <span style="font-size:10.5px;font-weight:700;color:var(--accent-dark);">再来一单 ›</span>
                 </span>
               </button>
-            `).join("")}
+              <div class="hist-rate-row" data-field-id="FD-SHO-RATE" data-hist-rec="${r.id}" style="margin:0 0 8px;padding:6px 10px 0;">
+                <button type="button" class="hist-rate-btn ${sc !== null ? 'done' : ''}" data-hist-open="${r.id}" aria-expanded="false">${sc !== null ? labels[sc] + ' · 改评' : '去点评'}</button>
+                <span class="hist-rate-opts" role="group" aria-label="给${r.name}点评">
+                  ${labels.map((lbl, i) => `<button type="button" data-hist-rate="${r.id}|${i}" aria-pressed="${sc === i}">${lbl}</button>`).join('')}
+                </span>
+              </div>
+              </div>
+            `}).join("")}
           </div>
         `;
         foot = `<div class="modal-cta-stack"><button type="button" class="btn-primary" data-close-drawer>知道了</button></div>`;
@@ -8112,7 +8174,39 @@ window.R06API={
       return;
     }
 
-    const reorderBtn = t.closest("[data-reorder-id]");
+    // R13c: 历史订单三档点评（展开 / 保存），与逐单打分、盖章共用评分存储
+    const histOpen = t.closest("[data-hist-open]");
+    if (histOpen) {
+      const row = histOpen.closest(".hist-rate-row");
+      if (!row) return;
+      const opts = row.querySelector(".hist-rate-opts");
+      const willOpen = !opts.classList.contains("open");
+      document.querySelectorAll(".hist-rate-opts.open").forEach(o => {
+        if (o !== opts) { o.classList.remove("open"); const b = o.previousElementSibling; if (b) b.setAttribute("aria-expanded", "false"); }
+      });
+      opts.classList.toggle("open", willOpen);
+      histOpen.setAttribute("aria-expanded", String(willOpen));
+      return;
+    }
+    const histRate = t.closest("[data-hist-rate]");
+    if (histRate) {
+      const parts = histRate.dataset.histRate.split("|");
+      const recId = parts[0], val = Number(parts[1]);
+      const row = histRate.closest(".hist-rate-row");
+      const pool = getEffectiveRecords();
+      const rec = pool.find(x => String(x.id) === String(recId));
+      if (window.R06API && rec) {
+        // saveScore() internally syncs s.picked when tier===1, so 盖章状态也同步
+        window.R06API.saveHistoryScoreByRec(rec, val);
+      }
+      renderAll();
+      if (state.sheet) renderSheet();
+      toast("已记下点评：" + histRate.textContent);
+      const hb = document.querySelector('[data-hist-open="' + recId + '"]');
+      if (hb) hb.classList.add("hl");
+      return;
+    }
+    const reorderBtn = t.closest("[data-reorder-id],[data-hist-tile]");
     if (reorderBtn) {
       const pool = getEffectiveRecords();
       const src = pool.length ? pool : TIER_DATASETS[18];
