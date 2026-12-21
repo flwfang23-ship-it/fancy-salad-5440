@@ -231,6 +231,7 @@ const TASK_TOAST = {
 const ROUTES = {
   "home":        {id:1, n:"积分首页"},
   "task-square": {id:2, n:"任务广场"},
+  "share-path":  {id:3, n:"分享任务广场"},
 };
 
 const FLOWS = [
@@ -261,6 +262,13 @@ const FLOWS = [
     {t:"模拟美团订单回调",s:"任务卡 +50 积分；meituan3 计数 +1",k:"task-square",meituan1:true,kind:"回调"},
     {t:"累计 3 单美团",s:"3 单里程碑自动解锁 +80 奖励",k:"task-square",milestoneMeituan:true,kind:"里程碑"},
     {t:"模拟淘宝闪购订单回调",s:"任务卡 +50 积分；taobao3 计数 +1",k:"task-square",taobao1:true,kind:"回调"},
+  ]},
+]},
+{id:"04", n:"分享任务广场", g:"分线链路",
+ start:"分线链路：分享文案和分享图片照旧，分享路径指向任务广场",
+ lanes:[
+  {g:"分线链路",steps:[
+    {t:"分享任务广场",s:"分享文案和分享图片照旧，分享路径指向任务广场",k:"share-path",kind:"分线"},
   ]},
 ]},
 ];
@@ -309,6 +317,12 @@ const CHANGELOG = {
     "GET /api/v1/points/balance        积分余额",
     "POST /api/v1/points/order-callback 订单结算（系统回调）",
   ]},
+  "share-path":{title:"分享任务广场",desc:"分享文案和分享图片照旧，分享路径指向任务广场。",rules:[
+    "分享文案照旧，不做修改",
+    "分享图片照旧，不做修改",
+    "分享路径指向任务广场 pages/task-square/index",
+    "好友点击分享卡片，直接进入任务广场页面",
+  ],api:["GET /api/v1/points/task-square"]},
 };
 
 /* ── PRESETS / state 引擎 ── */
@@ -379,7 +393,13 @@ function act(name,p){
       if(fr.milestoneMeituan){setMeituanN(3);}
       break;
     }
-    case "flow": s.railMode="flow"; s.activeFlow=p.id; s.activeStep={l:0,i:0}; syncStep(); break;
+    case "flow": {
+      s.railMode="flow"; s.activeFlow=p.id; s.activeStep={l:0,i:0};
+      const f=FLOWS.find(x=>x.id===p.id);
+      if(!f||!f.lanes[0]||!f.lanes[0].steps[0])return;
+      applyStep(f.lanes[0].steps[0]);
+      break;
+    }
     case "step": {
       const f=FLOWS.find(x=>x.id===s.activeFlow); if(!f)return;
       let target=null,n=0;
@@ -391,14 +411,8 @@ function act(name,p){
         if(target)break;
       }
       if(!target)return;
-      const st=f.lanes[target.l].steps[target.i];
       s.activeStep=target;
-      applyPreset(st.k);
-      if(st.entryClick){s.entryClick=true;}
-      if(st.allDone){setAllDone();}
-      if(st.meituan1){setMeituanN(1);}
-      if(st.taobao1){setTaobaoN(1);}
-      if(st.milestoneMeituan){setMeituanN(3);}
+      applyStep(f.lanes[target.l].steps[target.i]);
       break;
     }
     case "frame": applyPreset(p.key); break;
@@ -432,6 +446,14 @@ function act(name,p){
     default: toast("🪙 仅原型示意");
   }
   syncStep(); render();
+}
+function applyStep(st){
+  applyPreset(st.k);
+  if(st.entryClick){state.entryClick=true;}
+  if(st.allDone){setAllDone();}
+  if(st.meituan1){setMeituanN(1);}
+  if(st.taobao1){setTaobaoN(1);}
+  if(st.milestoneMeituan){setMeituanN(3);}
 }
 function setAllDone(){
   for(let i=1;i<=9;i++)state.completed[i]=true;
@@ -523,11 +545,35 @@ function renderTabbar(){
 }
 
 function renderScreen(){
-  const title=state.frame==="home"?"积分首页":"积分任务广场";
+  const title=state.frame==="home"?"积分首页":(state.frame==="share-path"?"分享任务广场":"积分任务广场");
   document.getElementById("appTitle").innerHTML=title;
   document.getElementById("backBtn").classList.toggle("on",state.frame!=="home");
   const el=document.getElementById("screen");
-  el.innerHTML=state.frame==="home"?viewHome():viewTaskSquare();
+  el.innerHTML=state.frame==="home"?viewHome():(state.frame==="share-path"?viewSharePath():viewTaskSquare());
+}
+
+function viewSharePath(){
+  const rows=[
+    ["分享文案","照旧"],
+    ["分享图片","照旧"],
+    ["分享路径","指向任务广场"],
+  ];
+  return `
+    <div class="card" style="--i:0;margin-top:8px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="ph-badge">🔗</div>
+        <div>
+          <div style="font-size:15px;font-weight:700;color:var(--ink)">分享任务广场</div>
+          <div style="font-size:11px;color:var(--ink-3);margin-top:3px">分线链路</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+        ${rows.map(r=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#FAFAFA;border:1px solid var(--line-2);border-radius:12px">
+          <span style="font-size:12px;color:var(--ink-3)">${r[0]}</span>
+          <span style="font-size:12.5px;font-weight:700;color:var(--ink)">${r[1]}</span>
+        </div>`).join("")}
+      </div>
+    </div>`;
 }
 
 function viewHome(){
