@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>积分任务广场 · C端工作流</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   官方三栏外壳（236 / 306 / 1fr）
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --wb-bg:#F6F4EF; --wb-paper:#FCFAF6; --wb-panel:#FFFFFF;
+  --wb-ink:#2C2621; --wb-ink2:#6B6157; --wb-ink3:#A79C90;
+  --wb-line:#EAE4DA; --wb-line2:#F2EDE5; --wb-accent:#C97A42; --wb-accent2:#8E5530;
+  --wb-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --wb-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  /* 手机壳内 */
+  --bg:#F5F5F7; --card:#FFFFFF;
+  --ink:#1C1C1E; --ink-2:#636366; --ink-3:#8E8E93;
+  --line:#E5E5EA; --line-2:#EBEBEE;
+  --brand:#FF6B35; --brand-d:#E55A2B; --brand-soft:#FFF1EC; --brand-line:#FFD4C4;
+  --r-lg:20px; --r-md:16px;
+  --shadow:0 1px 2px rgba(20,24,30,.04),0 8px 22px rgba(20,24,30,.05);
+  --num:Menlo,Consolas,"PingFang SC",sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --green:#34C759;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{height:100vh;overflow:hidden;background:var(--wb-bg);font-family:var(--wb-sans);color:var(--wb-ink)}
+.app{display:grid;grid-template-columns:236px 306px minmax(0,1fr);height:100vh}
+/* rail */
+.rail{background:var(--wb-panel);border-right:1px solid var(--wb-line);display:flex;flex-direction:column;min-height:0}
+.rail-h{padding:18px 16px 12px;border-bottom:1px solid var(--wb-line2)}
+.rail-h .k{font-size:9.5px;letter-spacing:.22em;color:var(--wb-ink3)}
+.rail-h .t{margin-top:8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.rail-h .s{margin-top:6px;font-size:10.5px;color:var(--wb-ink3)}
+.rail-body{flex:1;overflow-y:auto;padding:10px 10px 20px}
+.mode-switch{display:flex;gap:2px;margin-bottom:8px;padding:3px;background:var(--wb-bg);border-radius:7px}
+.ms{flex:1;border:0;background:transparent;font-size:11px;color:var(--wb-ink3);padding:6px 0;border-radius:5px;cursor:pointer;font-family:var(--wb-sans)}
+.ms.on{background:var(--wb-panel);color:var(--wb-ink);font-weight:800;border:1px solid var(--wb-line)}
+.rg-h{padding:12px 8px 6px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--wb-ink2)}
+.ri{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--wb-ink2)}
+.ri:hover{background:var(--wb-bg)}
+.ri.on{background:var(--wb-paper);color:var(--wb-ink);font-weight:700;border:1px solid var(--wb-line)}
+.ri .n{flex:1}
+.ri .c{font-family:var(--wb-mono);font-size:9px;color:var(--wb-ink3)}
+.ri.route-node{border-left:2px solid var(--brand-line);padding-left:9px}
+.ri.route-node.on{border-left-color:var(--brand)}
+/* flowcol */
+.flowcol{background:var(--wb-paper);border-right:1px solid var(--wb-line);display:flex;flex-direction:column;min-height:0}
+.fc-h{padding:16px 16px 10px;border-bottom:1px solid var(--wb-line2)}
+.fc-h .t{font-size:12.5px;font-weight:800}
+.fc-h .s{margin-top:5px;font-size:10.5px;color:var(--wb-ink3);line-height:1.5}
+.fc-body{flex:1;overflow-y:auto;padding:12px 12px 24px}
+.fc-grp{padding:13px 4px 5px;font-size:9px;letter-spacing:.12em;color:var(--wb-ink3);font-weight:700}
+.step{display:flex;gap:10px;cursor:pointer;padding:7px 8px;border-radius:7px}
+.step:hover{background:var(--wb-bg)}
+.step.on{background:var(--wb-panel);border:1px solid var(--wb-line)}
+.step .idx{min-width:56px;height:21px;padding:0 6px;border-radius:6px;border:1px solid var(--wb-line);display:grid;place-items:center;font-family:var(--wb-sans);font-size:9px;flex-shrink:0;color:var(--wb-ink2);white-space:nowrap}
+.step.on .idx{background:var(--wb-ink);border-color:var(--wb-ink);color:#fff}
+.step .t{font-size:12px;font-weight:500}
+.step .s{font-size:10px;color:var(--wb-ink3);margin-top:2px}
+.arrow{margin:0 0 0 18px;height:12px;border-left:1px dashed var(--wb-line)}
+/* stage */
+.stage{display:flex;gap:22px;align-items:center;justify-content:center;padding:22px;min-width:0;overflow:auto}
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.phone-cap{font-size:10px;color:var(--wb-ink3);letter-spacing:.12em}
+.phone{width:392px;max-width:100%;height:min(820px,calc(100vh - 96px));background:var(--bg);border:1px solid var(--wb-line);border-radius:42px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.panel{width:284px;flex:none;background:var(--wb-panel);border:1px solid var(--wb-line);border-radius:14px;height:min(820px,calc(100vh - 96px));display:flex;flex-direction:column;overflow:hidden;align-self:center}
+.panel-h{padding:15px 16px 12px;border-bottom:1px solid var(--wb-line2)}
+.panel-h .k{font-size:9.5px;letter-spacing:.2em;color:var(--wb-ink3)}
+.panel-h .t{font-size:13px;font-weight:800;margin-top:7px}
+.panel-h .d{font-size:10.5px;color:var(--wb-ink2);margin-top:6px;line-height:1.6}
+.panel-b{flex:1;overflow-y:auto;padding:15px 16px}
+.sec{margin-bottom:17px}
+.sec h4{font-size:10px;letter-spacing:.12em;color:var(--wb-accent);font-weight:800;margin-bottom:8px}
+.rule{display:flex;gap:8px;font-size:11px;line-height:1.65;color:var(--wb-ink2);margin-bottom:7px}
+.rule i{flex:none;width:4px;height:4px;border-radius:50%;background:var(--wb-accent);margin-top:7px}
+.api{font-family:var(--wb-mono);font-size:9.5px;color:var(--wb-accent2);background:var(--wb-paper);border:1px solid var(--wb-line2);border-radius:5px;padding:5px 7px;display:inline-block;margin:0 5px 6px 0}
+.api-btn{cursor:pointer;border-color:var(--brand-line);color:var(--brand-d);background:var(--brand-soft);font-weight:700}
+.state-box{font-family:var(--wb-mono);font-size:10px;line-height:1.9;color:var(--wb-ink2);background:var(--wb-paper);border:1px solid var(--wb-line2);border-radius:8px;padding:10px 12px}
+.state-box b{color:var(--wb-accent2)}
+.panel-f{padding:11px 16px;border-top:1px solid var(--wb-line2);font-size:9.5px;color:var(--wb-ink3);line-height:1.5}
+
+/* ═══════════════════════════════════════════════════════════
+   手机壳内
+   ═══════════════════════════════════════════════════════════ */
+.statusbar{display:flex;align-items:center;justify-content:space-between;padding:13px 24px 0;font:700 12.5px/1 var(--num);flex:none;color:var(--ink)}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 8px;flex:none}
+.appbar h1{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;font-family:var(--sans)}
+.back-btn{width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--ink-2);font-size:20px;line-height:1;display:none;place-items:center;cursor:pointer;flex:none;font-family:var(--sans);padding:0}
+.back-btn.on{display:grid}
+.capsule{display:flex;align-items:center;gap:9px;height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink-2);pointer-events:none;flex:none}
+.capsule i{width:1px;height:12px;background:var(--line-2)}
+.annot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px 8px;font-size:10px;color:var(--ink-3);flex:none;font-family:var(--sans)}
+.annot .fl{display:flex;align-items:center;gap:7px;min-width:0}
+.annot .fl i{width:5px;height:5px;border-radius:50%;background:var(--brand);flex:none}
+.fsel{background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:5px 7px;font-size:9.5px;color:var(--ink-2);max-width:180px;outline:none;cursor:pointer;font-family:var(--sans);flex:none}
+.page{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:12px;padding:6px 16px 24px;scrollbar-width:none;font-family:var(--sans)}
+.page::-webkit-scrollbar{display:none}
+.page>*{flex:0 0 auto}
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:18px}
+.card-hot{background:linear-gradient(135deg,#FF6B35 0%,#FF8F5E 100%);color:#fff;border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
+
+/* 金刚区 */
+.jg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 8px;padding:4px 2px}
+.jg-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px}
+.jg-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.jg-t{font-size:11.5px;color:var(--ink-2);font-weight:500}
+.jg-item.active .jg-ic{background:var(--brand-soft);box-shadow:0 0 0 2px var(--brand-line)}
+.jg-item.active .jg-t{color:var(--brand);font-weight:700}
+
+/* 任务广场 */
+.ph-left{display:flex;align-items:center;gap:12px;flex:1}
+.ph-badge{width:48px;height:48px;border-radius:14px;background:var(--brand-soft);display:grid;place-items:center;font-size:24px}
+.ph-num{font-family:var(--num);font-size:22px;font-weight:800;color:var(--brand-d);letter-spacing:-.02em}
+.ph-sub{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+
+.tg-head{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
+.tg-tag{font-size:10px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:6px}
+.tg-name{font-size:14px;font-weight:700;color:var(--ink)}
+.tg-count{font-size:10.5px;color:var(--ink-3);margin-left:auto}
+
+.task-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow)}
+.tc-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none;background:#FAFAFA}
+.tc-ic.green{background:var(--green-soft)}
+.tc-ic.orange{background:var(--brand-soft)}
+.tc-body{flex:1;min-width:0}
+.tc-body b{display:block;font-size:14px;color:var(--ink);font-weight:700}
+.tc-body small{display:block;font-size:11px;color:var(--ink-3);margin-top:3px;line-height:1.4}
+.tc-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.tc-pts{font-family:var(--num);font-size:15px;font-weight:700;color:var(--brand-d)}
+.tc-btn{padding:5px 14px;border-radius:999px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:var(--sans)}
+.tc-btn.done{background:var(--green);cursor:default}
+.tc-progress{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-3)}
+.tc-progress-bar{width:40px;height:4px;background:#E5E5EA;border-radius:3px;overflow:hidden}
+.tc-progress-bar i{display:block;height:100%;background:var(--green);border-radius:3px}
+
+/* tabbar */
+.tabbar{height:56px;flex:none;border-top:1px solid var(--line);display:flex;background:#fff}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9.5px;color:var(--ink-3);font-family:var(--sans)}
+.tab.on{color:var(--brand-d);font-weight:700}
+.tab .ic{font-size:18px;line-height:1}
+
+/* toast（唯一叠层交互） */
+.toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,10px);background:rgba(22,24,29,.92);color:#fff;font-size:12.5px;padding:10px 16px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:40;font-family:var(--sans);max-width:85%;text-overflow:ellipsis;overflow:hidden}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.card,.page>*{animation:rise .46s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*65ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-h">
+      <div class="k">POINTS · 积分小程序</div>
+      <div class="t">🎯 积分任务广场</div>
+      <div class="s">V1.0 · 任务促活链路</div>
+    </div>
+    <div class="rail-body" id="railBody"></div>
+  </aside>
+
+  <section class="flowcol">
+    <div class="fc-h"><div class="t" id="fcTitle"></div><div class="s" id="fcSub"></div></div>
+    <div class="fc-body" id="fcBody"></div>
+  </section>
+
+  <main class="stage">
+    <div class="phone-wrap">
+      <div class="phone-cap">微信小程序预览</div>
+      <div class="phone" id="phone">
+        <div class="statusbar"><span>9:41</span><div class="sb-icons">●●●● 100%</div></div>
+        <header class="appbar">
+          <button class="back-btn" id="backBtn" data-act="back" aria-label="返回">‹</button>
+          <h1 id="appTitle">🎯 积分任务广场</h1>
+          <div class="capsule"><span>•••</span><i></i><span>◉</span></div>
+        </header>
+        <div class="annot">
+          <div class="fl"><i></i><span id="annotName"></span></div>
+          <select class="fsel" id="frameSel"></select>
+        </div>
+        <main class="page" id="screen"></main>
+        <nav class="tabbar" id="tabbar"></nav>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+    <aside class="panel">
+      <div class="panel-h"><div class="k">STEP NOTE</div><div class="t" id="panelT"></div><div class="d" id="panelD"></div></div>
+      <div class="panel-b" id="panelB"></div>
+      <div class="panel-f">路径：pages/task-square/index</div>
+    </aside>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* ═══════════════════════════════════════════════════════════
+   9 项任务数据（B 端积分配置 1:1）
+   两大类：日常任务（轻量高频） / 成交任务（CPS 核心闭环）
+   ═══════════════════════════════════════════════════════════ */
+const TASKS = [
+  {id:1,g:"日常任务",name:"记一次账",       desc:"完成一次餐饮记账",          pts:10, icon:"📝", g2:"orange"},
+  {id:2,g:"日常任务",name:"完成一次签到",   desc:"每日签到领积分",            pts:5,  icon:"📅", g2:"orange"},
+  {id:3,g:"日常任务",name:"浏览一次团购",   desc:"浏览团购列表或详情页",      pts:3,  icon:"🔍", g2:""},
+  {id:4,g:"日常任务",name:"转一次外卖链接", desc:"分享外卖 CPS 推广链接",     pts:8,  icon:"🥡", g2:"green"},
+  {id:5,g:"日常任务",name:"转一次淘宝链接", desc:"分享淘宝闪购推广链接",      pts:8,  icon:"🛍️", g2:"orange"},
+  {id:6,g:"进阶任务",name:"完成一次美团订单",desc:"美团 CPS 订单结算",        pts:50, icon:"🛵", g2:"green"},
+  {id:7,g:"进阶任务",name:"完成一次淘宝闪购订单",desc:"淘宝闪购 CPS 订单结算", pts:50, icon:"🛒", g2:"orange"},
+  {id:8,g:"进阶任务",name:"完成3单美团订单",desc:"3 单美团订单额外奖励",     pts:80, icon:"🏆", g2:"green",  threshold:3},
+  {id:9,g:"进阶任务",name:"完成3单淘宝闪购订单",desc:"3 单淘宝闪购订单额外奖励",pts:80, icon:"🎁", g2:"orange", threshold:3},
+];
+const GROUP_ORDER = ["日常任务","进阶任务"];
+/* 点击任务卡时 Toast 提示（C 端真实去向） */
+const TASK_TOAST = {
+  1:"跳转到记账页面 pages/accounting/index",
+  2:"触发签到事件（本地）",
+  3:"跳转到团购列表页 pages/tuangou/index",
+  4:"打开发外卖弹窗（CPS 链接）",
+  5:"打开发淘宝弹窗（淘宝闪购 CPS）",
+  6:"跳转美团外卖小程序 wx.navigateToMiniProgram",
+  7:"跳转淘宝闪购页面",
+  8:"完成 3 单美团订单自动解锁",
+  9:"完成 3 单淘宝闪购订单自动解锁",
+};
+
+/* ── ROUTES / FLOWS / PAGE_TREE / CHANGELOG ── */
+const ROUTES = {
+  "home":        {id:1, n:"积分首页"},
+  "task-square": {id:2, n:"任务广场"},
+};
+
+const FLOWS = [
+{id:"01", n:"首页 → 任务广场 → 浏览任务", g:"入口与浏览",
+ start:"金刚区入口 → 任务广场首页 → 浏览三组任务",
+ lanes:[
+  {g:"入口",steps:[
+    {t:"积分首页 · 金刚区",s:"5×2 网格，「积分任务」第一行第三格",k:"home",kind:"场景"},
+    {t:"点击「积分任务」",s:"Toast：跳转到 pages/task-square/index",k:"home",entryClick:true,kind:"入口"},
+  ]},
+  {g:"任务广场浏览",steps:[
+    {t:"任务广场首页",s:"积分余额 + 9 项任务分三组",k:"task-square",kind:"场景"},
+    {t:"点击任意任务卡「去完成」",s:"Toast：提示真实去向（9 种任务对应 9 条路径）",k:"task-square",kind:"交互"},
+  ]},
+]},
+{id:"02", n:"全部完成态 · 积分到账", g:"演示已完成",
+ start:"模拟所有 9 项任务均已完成的画面",
+ lanes:[
+  {g:"演示帧",steps:[
+    {t:"任务广场 · 全部已完成",s:"9 张任务卡按钮全变绿「✓ 已完成」；积分余额累加",k:"task-square",allDone:true,kind:"演示"},
+  ]},
+]},
+{id:"03", n:"接口模拟 · 订单回调", g:"系统侧驱动",
+ start:"右侧 Panel 按钮模拟美团 / 淘宝订单结算回调，积分自动到账",
+ lanes:[
+  {g:"回调演示",steps:[
+    {t:"任务广场 · 初始态",s:"6 张下单卡未完成；3 单里程碑进度条 0/3",k:"task-square",kind:"场景"},
+    {t:"模拟美团订单回调",s:"任务卡 +50 积分；meituan3 计数 +1",k:"task-square",meituan1:true,kind:"回调"},
+    {t:"累计 3 单美团",s:"3 单里程碑自动解锁 +80 奖励",k:"task-square",milestoneMeituan:true,kind:"里程碑"},
+    {t:"模拟淘宝闪购订单回调",s:"任务卡 +50 积分；taobao3 计数 +1",k:"task-square",taobao1:true,kind:"回调"},
+  ]},
+]},
+];
+
+const PAGE_TREE = [
+  {g:"一级页面",items:[
+    {id:"home",n:"积分首页",desc:"金刚区 / 积分余额 Banner / 今日推荐",groups:[
+      {g:"入口",frames:[
+        {id:"h-home",n:"积分首页主画面",k:"home"},
+      ]}
+    ]},
+    {id:"task-square",n:"任务广场",desc:"9 项任务分三组 + Toast 交互",groups:[
+      {g:"主画面",frames:[
+        {id:"ts-main",n:"初始态",k:"task-square"},
+        {id:"ts-demo",n:"全部已完成",k:"task-square",allDone:true},
+      ]},
+      {g:"里程碑进度",frames:[
+        {id:"ts-m1",n:"美团 1/3",k:"task-square",meituan1:true},
+        {id:"ts-m3",n:"美团 3/3 已解锁",k:"task-square",milestoneMeituan:true},
+        {id:"ts-t1",n:"淘宝 1/3",k:"task-square",taobao1:true},
+      ]},
+    ]},
+  ]}
+];
+function pageNode(id){for(const g of PAGE_TREE){const it=g.items.find(x=>x.id===id);if(it)return it;}return null;}
+function pageFrameNode(pageId,frameId){const p=pageNode(pageId);if(!p)return null;for(const g of p.groups){const f=g.frames.find(x=>x.id===frameId);if(f)return f;}return null;}
+function pageFrameCount(p){let n=0;p.groups.forEach(g=>{n+=g.frames.length;});return n;}
+
+const CHANGELOG = {
+  "home":{title:"积分首页 · 金刚区",desc:"小程序首页；积分任务入口位于金刚区。",rules:[
+    "积分余额 Banner（橙色渐变）显示当前余额",
+    "金刚区 5×2 网格；「积分任务」入口在第一行第三格",
+    "原型中点击金刚位 Toast 提示跳转路径，真实产品用 wx.navigateTo",
+    "底部 Tab bar：首页 / 任务 / 商城 / 我的",
+  ],api:["GET /api/v1/points/home"]},
+  "task-square":{title:"任务广场",desc:"9 项任务按 B 端配置排序分组展示。",rules:[
+    "顶部积分余额卡片；下方直接进入任务列表（无升级进度）",
+    "9 项任务按「日常任务」和「进阶任务」两大类分组",
+    "所有「去完成」按钮点击后 Toast 提示真实去向，不做跳转/弹窗",
+    "按钮两态：去完成（橙色）/ ✓ 已完成（绿色）",
+    "3 单里程碑：累计 3 单基础订单后自动发放 +80 奖励；任务卡自动变绿",
+    "积分值 / 排序 / 开关 / 跳转路径全部来自 B 端积分配置",
+    "任务完成判定由服务端驱动：记账回调 / 签到 / 分享回调 / 订单结算",
+  ],api:[
+    "GET /api/v1/points/task-square    任务列表",
+    "GET /api/v1/points/balance        积分余额",
+    "POST /api/v1/points/order-callback 订单结算（系统回调）",
+  ]},
+};
+
+/* ── PRESETS / state 引擎 ── */
+const PRESETS = {
+  "home":{},
+  "task-square":{},
+};
+
+const state = {
+  railMode:"flow", activeFlow:"01", activeStep:{l:0,i:0},
+  page:"home", pageFrame:null,
+  frame:"home",
+  entryClick:false, allDone:false,
+  meituan1:false, taobao1:false, milestoneMeituan:false,
+  completed:{}, meituan3:0, taobao3:0,
+};
+
+function go(key){
+  if(!ROUTES[key])return;
+  state.frame=key; syncStep();
+}
+function syncStep(){
+  const f=FLOWS.find(x=>x.id===state.activeFlow); if(!f)return;
+  const hits=[];
+  f.lanes.forEach((l,li)=>l.steps.forEach((st,i)=>{if(stepMatches(st))hits.push({l:li,i});}));
+  if(!hits.length)return;
+  const cur=state.activeStep;
+  const exact=cur&&hits.find(h=>h.l===cur.l&&h.i===cur.i);
+  const same=exact||(cur&&hits.find(h=>h.l===cur.l));
+  state.activeStep=same||hits[0];
+}
+function stepMatches(st){
+  const s=state;
+  if(st.k!==s.frame)return false;
+  if(st.entryClick) return s.entryClick===true;
+  if(st.allDone) return s.allDone===true;
+  if(st.meituan1) return s.meituan1===true;
+  if(st.taobao1) return s.taobao1===true;
+  if(st.milestoneMeituan) return s.milestoneMeituan===true;
+  /* 无特殊标记的基础帧：主画面 */
+  if(!st.entryClick&&!st.allDone&&!st.meituan1&&!st.taobao1&&!st.milestoneMeituan){
+    return !s.entryClick&&!s.allDone&&!s.meituan1&&!s.taobao1&&!s.milestoneMeituan;
+  }
+  return true;
+}
+function applyPreset(key){
+  state.frame=key;
+  state.entryClick=false; state.allDone=false;
+  state.meituan1=false; state.taobao1=false; state.milestoneMeituan=false;
+  state.completed={}; state.meituan3=0; state.taobao3=0;
+  syncStep();
+}
+
+/* ── act()：交互入口 ── */
+function act(name,p){
+  const s=state;
+  switch(name){
+    case "mode": s.railMode=p.mode; break;
+    case "page": s.railMode="page"; s.page=p.id; s.pageFrame=null; break;
+    case "page-frame": {
+      s.railMode="page"; s.page=p.page||s.page; s.pageFrame=p.id;
+      const fr=pageFrameNode(s.page,p.id); if(!fr)return;
+      applyPreset(fr.k);
+      if(fr.entryClick){s.entryClick=true;}
+      if(fr.allDone){setAllDone();}
+      if(fr.meituan1){setMeituanN(1);}
+      if(fr.taobao1){setTaobaoN(1);}
+      if(fr.milestoneMeituan){setMeituanN(3);}
+      break;
+    }
+    case "flow": s.railMode="flow"; s.activeFlow=p.id; s.activeStep={l:0,i:0}; syncStep(); break;
+    case "step": {
+      const f=FLOWS.find(x=>x.id===s.activeFlow); if(!f)return;
+      let target=null,n=0;
+      for(let li=0;li<f.lanes.length;li++){
+        for(let si=0;si<f.lanes[li].steps.length;si++){
+          if(n===p.idx){target={l:li,i:si};break;}
+          n++;
+        }
+        if(target)break;
+      }
+      if(!target)return;
+      const st=f.lanes[target.l].steps[target.i];
+      s.activeStep=target;
+      applyPreset(st.k);
+      if(st.entryClick){s.entryClick=true;}
+      if(st.allDone){setAllDone();}
+      if(st.meituan1){setMeituanN(1);}
+      if(st.taobao1){setTaobaoN(1);}
+      if(st.milestoneMeituan){setMeituanN(3);}
+      break;
+    }
+    case "frame": applyPreset(p.key); break;
+    case "back": go("home"); break;
+
+    /* ── 所有「去完成」按钮：Toast 提示去向 ── */
+    case "task-click": {
+      const tid = Number(p.id);
+      toast("🪙 "+(TASK_TOAST[tid]||"触发任务完成事件")); break;
+    }
+    /* 首页金刚区点击 */
+    case "jg-entry": {
+      toast("🪙 跳转到 pages/task-square/index"); break;
+    }
+    /* 演示按钮 */
+    case "set-all-done": setAllDone(); toast("全部任务已完成（演示态）"); break;
+    case "meituan-order-cb": {
+      s.completed[6]=true; s.meituan3=Math.min(s.meituan3+1,3);
+      if(s.meituan3>=3){s.completed[8]=true;s.milestoneMeituan=true;toast("🎉 美团 3 单里程碑 +80 奖励");}
+      else toast("🛵 美团订单结算 +50");
+      if(s.meituan3===1)s.meituan1=true;
+      break;
+    }
+    case "taobao-order-cb": {
+      s.completed[7]=true; s.taobao3=Math.min(s.taobao3+1,3);
+      if(s.taobao3>=3){s.completed[9]=true;toast("🎉 淘宝 3 单里程碑 +80 奖励");}
+      else toast("🛒 淘宝闪购订单结算 +50");
+      if(s.taobao3===1)s.taobao1=true;
+      break;
+    }
+    default: toast("🪙 仅原型示意");
+  }
+  syncStep(); render();
+}
+function setAllDone(){
+  for(let i=1;i<=9;i++)state.completed[i]=true;
+  state.meituan3=3; state.taobao3=3;
+  state.allDone=true; state.milestoneMeituan=true; state.meituan1=true; state.taobao1=true;
+}
+function setMeituanN(n){
+  state.meituan3=n;
+  state.completed[6]=true;
+  if(n>=1)state.meituan1=true;
+  if(n>=3){state.milestoneMeituan=true;state.completed[8]=true;}
+}
+function setTaobaoN(n){
+  state.taobao3=n;
+  state.completed[7]=true;
+  if(n>=1)state.taobao1=true;
+  if(n>=3)state.completed[9]=true;
+}
+function toast(msg){ state.toastMsg=msg; }
+
+/* ═══════════════════════════════════════════════════════════
+   渲染
+   ═══════════════════════════════════════════════════════════ */
+function render(){ renderRail(); renderFlowCol(); renderAnnot(); renderFrameSel(); renderScreen(); renderPanel(); renderTabbar(); renderToast(); }
+
+function renderRail(){
+  const el=document.getElementById("railBody");
+  let html='<div class="mode-switch"><div class="ms '+(state.railMode==="flow"?"on":"")+'" data-act="mode" data-mode="flow">流程</div><div class="ms '+(state.railMode==="page"?"on":"")+'" data-act="mode" data-mode="page">页面</div></div>';
+  if(state.railMode==="flow"){
+    html+='<div class="rg-h">任务流程</div>';
+    FLOWS.forEach(f=>{
+      html+='<div class="ri '+(state.activeFlow===f.id?"on":"")+'" data-act="flow" data-id="'+f.id+'"><span class="n">'+f.n+'</span></div>';
+    });
+  }else{
+    PAGE_TREE.forEach(g=>{
+      html+='<div class="rg-h">'+g.g+'</div>';
+      g.items.forEach(it=>{
+        const on=state.page===it.id;
+        html+='<div class="ri route-node '+(on?"on":"")+'" data-act="page" data-id="'+it.id+'"><span class="n">'+it.n+'</span><span class="c">'+pageFrameCount(it)+'</span></div>';
+      });
+    });
+  }
+  el.innerHTML=html;
+}
+
+function renderFlowCol(){
+  if(state.railMode==="page"){renderPageFrames();return;}
+  const f=FLOWS.find(x=>x.id===state.activeFlow);
+  document.getElementById("fcTitle").textContent="F"+f.id+" · "+f.n;
+  document.getElementById("fcSub").textContent=f.start;
+  let html="";
+  f.lanes.forEach((l,li)=>{
+    html+='<div class="fc-grp">'+l.g+'</div>';
+    l.steps.forEach((st,i)=>{
+      const on=state.activeStep&&state.activeStep.l===li&&state.activeStep.i===i;
+      const kind=st.kind||"场景";
+      const idx=laneIdx(f,li,i);
+      html+='<div class="step '+(on?"on":"")+'" data-act="step" data-idx="'+idx+'"><div class="idx">'+kind+'</div><div><div class="t">'+st.t+'</div><div class="s">'+st.s+'</div></div></div>';
+      if(i<l.steps.length-1)html+='<div class="arrow"></div>';
+    });
+  });
+  document.getElementById("fcBody").innerHTML=html;
+}
+function laneIdx(f,l,i){let n=0;for(let k=0;k<l;k++)n+=f.lanes[k].steps.length;return n+i;}
+
+function renderPageFrames(){
+  const p=pageNode(state.page);
+  document.getElementById("fcTitle").textContent=p.n;
+  document.getElementById("fcSub").textContent=p.desc;
+  let html="",n=0;
+  p.groups.forEach(g=>{
+    html+='<div class="fc-grp">'+g.g+'</div>';
+    g.frames.forEach(fr=>{
+      n++;
+      const on=state.pageFrame===fr.id;
+      html+='<div class="step '+(on?"on":"")+'" data-act="page-frame" data-page="'+p.id+'" data-id="'+fr.id+'"><div class="idx">帧</div><div><div class="t">'+fr.n+'</div></div></div>';
+    });
+  });
+  document.getElementById("fcBody").innerHTML=html;
+}
+
+function renderAnnot(){ document.getElementById("annotName").textContent=ROUTES[state.frame].n; }
+function renderFrameSel(){
+  document.getElementById("frameSel").innerHTML=Object.keys(ROUTES).map(k=>'<option value="'+k+'" '+(k===state.frame?"selected":"")+'>'+ROUTES[k].n+'</option>').join("");
+}
+function renderTabbar(){
+  const tabs=[["🏠","首页",state.frame==="home"],["🎯","任务",state.frame==="task-square"],["🛒","商城",false],["👤","我的",false]];
+  document.getElementById("tabbar").innerHTML=tabs.map(t=>'<div class="tab '+(t[2]?"on":"")+'"><span class="ic">'+t[0]+'</span>'+t[1]+'</div>').join("");
+}
+
+function renderScreen(){
+  const title=state.frame==="home"?"积分首页":"积分任务广场";
+  document.getElementById("appTitle").innerHTML=title;
+  document.getElementById("backBtn").classList.toggle("on",state.frame!=="home");
+  const el=document.getElementById("screen");
+  el.innerHTML=state.frame==="home"?viewHome():viewTaskSquare();
+}
+
+function viewHome(){
+  const items=[
+    {ic:"🎯",t:"积分任务",active:true},
+    {ic:"🛒",t:"积分商城"},{ic:"📝",t:"记账"},{ic:"🔔",t:"签到"},{ic:"💸",t:"省钱图鉴"},
+    {ic:"🛍️",t:"淘宝闪购"},{ic:"🥡",t:"外卖红包"},{ic:"📊",t:"账单"},{ic:"🏆",t:"排行榜"},{ic:"🎁",t:"新人礼"},
+  ];
+  return `
+    <div class="card-hot" style="--i:0">
+      <div style="font-size:11px;opacity:.85">我的积分</div>
+      <div style="font:800 30px ${getComputedStyle(document.documentElement).getPropertyValue('--num')};margin-top:4px;letter-spacing:-.02em">2,486</div>
+      <div style="margin-top:8px;font-size:11px;opacity:.85">可兑 ¥1.24 · 本月已攒 +312</div>
+    </div>
+    <div class="card" style="--i:1">
+      <div style="font-size:13px;font-weight:700;margin-bottom:14px">🔥 金刚区</div>
+      <div class="jg-grid">
+        ${items.map(it=>`<div class="jg-item ${it.active?'active':''}"><div class="jg-ic">${it.ic}</div><div class="jg-t" ${it.active?'data-act="jg-entry"':''}>${it.t}</div></div>`).join("")}
+      </div>
+    </div>
+    <div class="card" style="--i:2">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:700">📌 占位区</div>
+        <div style="font-size:10.5px;color:var(--ink-3)">预留</div>
+      </div>
+      <div style="padding:24px 16px;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:10px;text-align:center;font-size:11.5px;color:#94a3b8;line-height:1.8">
+        （此位置为首页今日任务模块，占位保留，暂不展示实际内容）
+      </div>
+    </div>`;
+}
+
+function viewTaskSquare(){
+  let html = `
+    <div class="card" style="--i:0">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="ph-badge">🪙</div>
+        <div style="flex:1">
+          <div class="ph-num">2,486</div>
+          <div class="ph-sub">积分余额 · 可兑 ¥1.24</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:11px;color:var(--ink-3)">
+        今日完成 <b style="color:var(--brand-d);font-weight:700">${countGroupCompleted(TASKS.filter(t=>t.g==="日常任务"))}</b> / 5 项
+      </div>
+    </div>`;
+
+  GROUP_ORDER.forEach((g,gi)=>{
+    const tasks = TASKS.filter(t=>t.g===g);
+    html += `<div class="tg-head"><span class="tg-tag">${gi===0?'日常':'进阶'}</span><span class="tg-name">${g}</span><span class="tg-count">${countGroupCompleted(tasks)}/${tasks.length}</span></div>`;
+    html += `<div style="display:flex;flex-direction:column;gap:8px">`;
+    tasks.forEach(t=>{
+      html += taskCardHTML(t, state.completed[t.id]);
+    });
+    html += `</div>`;
+  });
+  return html;
+}
+
+/* 任务卡：两态按钮，统一 data-act="task-click"
+   3 单里程碑去掉进度条，按钮仍走「去完成 / ✓ 已完成」两态 */
+function taskCardHTML(t, completed){
+  if(completed){
+    return `<div class="task-card">
+      <div class="tc-ic ${t.g2}">${t.icon}</div>
+      <div class="tc-body"><b>${t.name}</b><small>${t.desc}</small></div>
+      <div class="tc-right">
+        <div class="tc-pts">+${t.pts}</div>
+        <button class="tc-btn done" disabled>✓ 已完成</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="task-card">
+    <div class="tc-ic ${t.g2}">${t.icon}</div>
+    <div class="tc-body"><b>${t.name}</b><small>${t.desc}</small></div>
+    <div class="tc-right">
+      <div class="tc-pts">+${t.pts}</div>
+      <button class="tc-btn" data-act="task-click" data-id="${t.id}">去完成</button>
+    </div>
+  </div>`;
+}
+
+function countGroupCompleted(tasks){
+  let n=0;
+  tasks.forEach(t=>{if(state.completed[t.id])n++;});
+  return n;
+}
+
+/* ── renderPanel ── */
+function renderPanel(){
+  let c = CHANGELOG[state.frame];
+
+  /* F03 回调流程：补充接口模拟按钮 */
+  let flowExtrasHtml = "";
+  if(state.activeFlow==="03"){
+    flowExtrasHtml = `
+    <div class="sec"><h4>接口模拟 · 订单结算回调</h4>
+      <button class="api api-btn" data-act="meituan-order-cb">POST order-callback 美团 ▸</button>
+      <button class="api api-btn" data-act="taobao-order-cb">POST order-callback 淘宝 ▸</button>
+      <div class="rule" style="margin-top:8px"><i></i><span>真实产品由平台数据同步；原型中手动触发观察任务卡与进度条变化。</span></div>
+    </div>`;
+  }
+  if(state.activeFlow==="02"){
+    flowExtrasHtml = `
+    <div class="sec"><h4>演示按钮</h4>
+      <button class="api api-btn" data-act="set-all-done">一键全部完成</button>
+    </div>`;
+  }
+
+  document.getElementById("panelT").textContent=c.title;
+  document.getElementById("panelD").textContent=c.desc;
+
+  let html='<div class="sec"><h4>规则</h4>'+c.rules.map(r=>'<div class="rule"><i></i><span>'+r+'</span></div>').join("")+'</div>';
+  html+='<div class="sec"><h4>接口</h4>'+c.api.map(a=>'<span class="api">'+a+'()</span>').join("")+'</div>';
+  html+=flowExtrasHtml;
+  html+='<div class="sec"><h4>状态快照</h4><div class="state-box">'
+    +'frame = <b>'+state.frame+'</b><br>'
+    +'activeFlow = <b>'+state.activeFlow+'</b><br>'
+    +'activeStep = <b>l:'+state.activeStep.l+' i:'+state.activeStep.i+'</b><br>'
+    +'allDone = <b>'+state.allDone+'</b><br>'
+    +'meituan3 = <b>'+state.meituan3+'</b><br>'
+    +'taobao3 = <b>'+state.taobao3+'</b><br>'
+    +'completed = <b>{'+Object.entries(state.completed).map(([k,v])=>k+':'+v).join(", ")+'}</b>'
+    +'</div></div>';
+  document.getElementById("panelB").innerHTML=html;
+}
+
+function renderToast(){
+  const el=document.getElementById("toast");
+  if(!state.toastMsg){el.classList.remove("on");return;}
+  el.textContent=state.toastMsg; el.classList.add("on");
+  clearTimeout(renderToast._t);
+  renderToast._t=setTimeout(()=>{state.toastMsg="";document.getElementById("toast").classList.remove("on");},2500);
+}
+
+/* ── 事件委托 ── */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");
+  if(!el)return;
+  const p={};
+  ["mode","id","page","idx","key","v","step","i","type","target"].forEach(k=>{if(el.dataset[k]!==undefined)p[k]=el.dataset[k];});
+  if(p.idx!==undefined)p.idx=Number(p.idx);
+  if(p.i!==undefined)p.i=Number(p.i);
+  act(el.dataset.act,p);
+});
+document.getElementById("frameSel").addEventListener("change",e=>act("frame",{key:e.target.value}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")act("close",{});});
+
+render();
+</script>
+</body>
+</html>

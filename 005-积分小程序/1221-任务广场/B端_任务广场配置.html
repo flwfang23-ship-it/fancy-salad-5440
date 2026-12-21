@@ -1,0 +1,887 @@
+<script type="text/plain" data-ai-only>
+# 积分任务广场
+
+> 本文档为 **积分小程序 · 任务广场 B 端运营配置** 功能文档。运营在后台配置任务广场的 9 项积分任务（积分值、排序、开关）、功能总开关与页面路径登记，C 端用户完成对应行为后触发积分发放。B 端 v2 脚本生成后台原型，完整 MD 同时作为 B 端唯一业务事实源留存。
+
+## 1. 需求背景与目标
+
+### 1.1 为什么要做
+
+积分小程序需要一套**任务广场促活能力**：用户完成记账、签到、浏览团购、分享链接、完成 CPS 订单等行为可获得积分奖励。运营侧此前缺乏统一后台配置入口，每次调整积分值、上线/下线任务项都需要研发介入。本次新增一组 3 个后台配置页面：
+
+- [[4.1|积分配置-任务广场]]：配置 9 项积分任务的积分值、排序、开关，每项任务独立启停
+- [[4.2|积分项配置]]：任务广场功能级别的总开关与说明信息
+- [[4.3|页面路径]]：登记积分任务对应的 C 端小程序页面路径，方便运营定位
+
+**9 项积分任务清单：**
+
+| 分组 | 任务名 |
+| --- | --- |
+| 日常行为 | 记一次账、完成一次签到、浏览一次团购 |
+| 分享传播 | 转一次外卖链接、转一次淘宝链接 |
+| 下单成交 | 完成一次美团订单、完成一次淘宝闪购订单、完成 3 单美团订单、完成 3 单淘宝闪购订单 |
+
+```text
+改造前
+
+积分任务硬编码在代码里，运营无法自助调整积分值、排序、上线/下线
+每次调整需提研发需求，排期上线周期长
+
+改造后
+
+运营在「积分配置-任务广场」直接编辑 9 项任务的积分值、排序、开关
+        +
+运营在「积分项配置」一键开启/关闭整个任务广场功能
+        +
+运营在「页面路径」登记页面路径方便定位
+        ↓
+C 端按配置展示任务广场 → 用户完成行为 → 后端按配置发放积分
+```
+
+### 1.2 一句话业务模型
+
+```text
+运营在后台配置 9 项积分任务（积分值 + 排序 + 开关）+ 功能总开关 + 页面路径
+        ↓
+C 端按配置展示启用的任务项（按排序号排列）
+        ↓
+用户完成记账/签到/分享/下单等行为 → 后端校验任务开关 → 触发对应积分发放
+```
+
+### 1.3 最终目标
+
+- **积分任务可配置可启停：** 9 项任务每项独立配置积分值、独立启停，无需研发介入即可完成日常运营调整。
+- **功能级总开关：** 一键关闭任务广场，C 端不再展示任何任务项，所有任务不触发积分发放。
+
+## 2. 业务流程
+
+### 2.1 多方业务泳道图
+
+```text
+┌─────────────────────────────┬─────────────────────────────┬─────────────────────────────┐
+│ 客户端后台（运营人员）      │ C 端小程序                  │ C 端用户                    │
+├─────────────────────────────┼─────────────────────────────┼─────────────────────────────┤
+│ ① 配置 9 项积分任务         │                             │                             │
+│ 【任务广场状态：启用】       │                             │                             │
+│                             │                             │                             │
+│ ② 配置积分项总开关与页面路径│                             │                             │
+│ 【功能开关：启用】          │                             │                             │
+│                             │                             │                             │
+│                             │ ③ 按配置渲染任务广场        │                             │
+│                             │ 【任务项：仅展示启用项】    │                             │
+│                             │                             │                             │
+│                             │                             │ ④ 完成任务行为              │
+│                             │                             │ 【行为：记账/签到/分享/下单】│
+│                             │                             │                             │
+│                             │ ⑤ 后端校验开关并发放积分    │                             │
+│                             │ 【积分到账：+N 分】         │                             │
+└─────────────────────────────┴─────────────────────────────┴─────────────────────────────┘
+```
+
+### 2.2 阶段划分与阅读说明
+
+后续正文按照业务实际发生顺序线性展开。**阶段切分以"操作端"为第一判据：同一阶段内不得跨端。** 根据当前业务闭环，划分为两个阶段：
+
+1. **第一阶段：任务广场运营配置（主要参与方：客户端后台）**：运营人员在后台依次完成 3 项配置——4.1 积分配置-任务广场（配置 9 项任务的积分值、排序、开关）、4.2 积分项配置（功能级总开关 + 页面路径说明）、4.3 页面路径（登记积分任务页面路径）。
+2. **第二阶段：任务广场执行与积分发放（主要参与方：C 端用户）**：用户从积分首页进入任务广场，浏览启用的任务项并完成记账/签到/分享/下单等行为，后端校验任务开关后触发积分发放。
+
+```text
+第一阶段：任务广场运营配置
+① 配置 9 项积分任务 → ② 配置积分项总开关与页面路径
+                    ↓
+第二阶段：任务广场执行与积分发放
+③ 按配置渲染任务广场
+        ↓
+④ 完成任务行为 → ⑤ 后端校验开关并发放积分
+```
+
+### 2.3 页面类型说明
+
+| 页面类型 | 面向对象 | 含义 | 正文字段表格列 |
+| --- | --- | --- | --- |
+| 列表页 | 后台操作人员 | 运营人员维护积分任务列表、积分项配置、页面路径登记，均为列表页 + 新增/编辑共用弹窗 | 字段名称、字段类型、列表、详情、新增、字段解释 |
+
+---
+
+## 4. 第一阶段：任务广场运营配置
+
+> 本阶段全部为客户端后台页面，B 端 v2 脚本生成后台原型的核心阶段，包含 3 个列表页叶子。
+
+### 4.1 积分配置-任务广场 — 列表页（新增页面）
+
+#### 业务背景
+
+当前环节：① 配置 9 项积分任务<br>
+页面路径：客户端后台 > 积分运营 > 积分配置-任务广场<br>
+对下游影响：每项任务的积分值、排序号、开关直接决定 C 端任务广场的展示顺序与积分发放金额；停用的任务不在 C 端展示且不触发积分<br>
+表格类型：列表页<br>
+
+#### 字段说明
+
+本页为任务广场的核心配置页。列表展示系统预置的 9 项积分任务（不可新增/删除，只可编辑），每行可独立调整积分值、排序号和启停用状态。点击行内「编辑」滑出右侧抽屉，在抽屉内完成 3 个字段的调整并保存。
+
+##### [列表页字段]
+
+| 字段名称 | 字段类型 | 列表 | 详情 | 新增 | 字段解释 |
+| --- | --- | --- | --- | --- | --- |
+| 任务 ID | number | 是 | 是 | 否 | **数据来源：** 系统预置，9 项任务固定 ID 1~9。<br>**逻辑：** 全局唯一且只读不可修改，作为任务配置的识别主键。<br>**用途：** 后端根据任务 ID 匹配对应的业务行为（记账/签到/下单等）。 |
+| 任务名称 | string | 是 | 是 | 否 | **数据来源：** 系统预置，9 项任务固定名称，只读不可修改。<br>**逻辑：** 列表核心识别字段，同时作为 C 端任务广场的任务标题。<br>**用途：** 区分不同类型的积分任务。 |
+| 任务分组 | enum（日常行为、分享传播、下单成交） | 是 | 是 | 否 | **数据来源：** 系统预置，只读。3 组共 9 项任务——日常行为（记一次账/完成一次签到/浏览一次团购）、分享传播（转一次外卖链接/转一次淘宝链接）、下单成交（完成一次美团订单/完成一次淘宝闪购订单/完成 3 单美团订单/完成 3 单淘宝闪购订单）。<br>**逻辑：** 列表可按分组筛选；C 端按排序号展示，不单独分组。<br>**用途：** 运营侧快速按业务类型筛选任务。 |
+| 积分值 | number | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员在编辑抽屉内填写（必填，≥0 的整数）。<br>**逻辑：** 默认值按任务类型预设（签到 5 分、浏览团购 3 分、记账 10 分、分享链接 8 分、单笔订单 50 分、3 单奖励 80 分），运营可随时调整；为 0 时 C 端任务广场显示「+0」但不实际发放积分。<br>**用途：** 用户完成该任务后获得的积分数量。 |
+| 排序号 | number | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员在编辑抽屉内填写（必填，≥1 的整数）。<br>**逻辑：** 决定 C 端任务广场的展示顺序，数值小的排在前面；允许重复排序号（同号时按任务 ID 兜底排序）。<br>**用途：** 运营可自行决定 C 端哪些任务排首屏。 |
+| 状态 | enum（启用、停用） | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员在编辑抽屉内切换开关。<br>**逻辑：** 默认全部启用；停用后 C 端任务广场不再展示该任务，后端触发对应业务行为时也不发放该任务的积分。<br>**用途：** 运营可临时下线某项任务而不必修改代码。 |
+| 跳转路径 | string | 是 | 是 | 是（可编辑） | ~~已拆分为跳转类型 + 跳转值，见下~~ |
+| 任务类型 | enum（循环任务、一次性任务） | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员在编辑抽屉内选择。<br>**逻辑：** 循环任务 = 用户可反复完成（如每天签到、每次记账、每次下单），积分发放不设触发次数上限；一次性任务 = 用户达成一次后即完成（如完成 3 单的里程碑奖励），后端校验每个用户仅触发 1 次积分。<br>**用途：** 决定后端积分发放的去重逻辑。 |
+| 跳转类型 | enum（跳转路径、事件） | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员在编辑抽屉内选择。<br>**逻辑：** 跳转路径 = C 端点击「去完成」后执行 `wx.navigateTo` 到指定页面；事件 = C 端点击「去完成」后执行预置 JS 事件（如触发分享面板）。当前仅支持一种事件：分享。<br>**用途：** 前端根据类型决定点击「去完成」后的行为。 |
+| 跳转值 | string | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员在编辑抽屉内填写（选填，格式随跳转类型变化）。<br>**逻辑：** 跳转类型 = 跳转路径时，填 `pages/meal-record/index` 或外部小程序 schema；跳转类型 = 事件时，固定选「分享」（下拉枚举值）。跳转值为空时 C 端不展示「去完成」按钮。<br>**用途：** 前端实际执行跳转/事件时使用的参数值。 |
+| 图标 | asset（emoji / 图标上传） | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员选择或上传；系统预置 9 项任务的默认 emoji 图标。<br>**逻辑：** 默认值：记账 📝、签到 📅、浏览团购 🔍、转外卖 🥡、转淘宝 🛍️、美团订单 🛵、淘宝闪购订单 🛒、3 单美团 🏆、3 单淘宝 🎁。运营可替换（emoji 直接填 / 图标上传 CDN URL）。<br>**用途：** C 端任务广场任务卡片左侧图标。 |
+| 主标题 | string | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员编辑；默认取任务名称字段值。<br>**逻辑：** 默认与任务名称一致（如「完成一次签到」），运营可改写 C 端展示文案（如改成「每日签到领积分」），仅影响 C 端展示，不改变任务标识。限 12 字。<br>**用途：** C 端任务卡片的主标题。 |
+| 副标题 | string | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员编辑；3 单里程碑任务可留空走系统动态文案。<br>**逻辑：** 普通任务（1~7）由运营手填固定文案（如「每日签到领积分」），限 18 字；**3 单里程碑任务（8 完成 3 单美团订单 / 9 完成 3 单淘宝闪购订单）副标题留空时触发系统动态逻辑**——后端根据当前用户累计完成的对应订单数，动态生成副标题文案：<br>　· 0 单：「还差 3 单解锁 +80 奖励」<br>　· 1 单：「已完成 1/3 单，还差 2 单」<br>　· 2 单：「已完成 2/3 单，还差 1 单」<br>　· ≥3 单：「🎉 里程碑已达成」（此时任务卡片自动变绿 ✓ 已完成）<br>运营也可为里程碑任务手动填写固定副标题（留空走动态，填写则覆盖动态逻辑）。<br>**用途：** C 端任务卡片副标题，描述当前任务状态/说明。3 单里程碑任务的动态副标题让用户实时感知进度。 |
+| 更新时间 | date | 是 | 是 | 否 | **数据来源：** 系统自动记录该任务最近一次保存时间。<br>**逻辑：** 格式 `yyyy-MM-dd HH:mm`，只读，编辑抽屉不显示。<br>**用途：** 追溯任务配置的最近变更时间。 |
+
+##### 弹窗字段分组
+
+| 组名 | 字段 |
+| --- | --- |
+| 基础信息 | 任务 ID、任务名称、任务分组（只读，不可编辑） |
+| 积分与排序 | 积分值、排序号 |
+| 任务类型 | 任务类型（循环任务 / 一次性任务） |
+| 跳转配置 | 跳转类型（跳转路径 / 事件）、跳转值（路径或事件名） |
+| **样式配置** | **图标、主标题、副标题**（3 单里程碑任务副标题留空走系统动态文案，填写则覆盖） |
+| 状态 | 状态 |
+| 维护信息 | 更新时间（只读，仅编辑抽屉展示） |
+
+#### 列表交互
+
+**交互：编辑任务项**  <br>
+**业务用途**：打开右侧抽屉（任务 ID、任务名称、任务分组只读回填，积分值/排序号/状态可编辑），保存后即时生效于 C 端展示与积分发放逻辑。9 项任务为系统预置，列表无「+ 新增」与「删除」按钮。<br>
+
+**交互：列表筛选**  <br>
+**业务用途**：按任务分组（日常行为/分享传播/下单成交）快速筛选；按状态（启用/停用）筛选当前哪些任务处于停用态。<br>
+
+#### 业务逻辑
+
+**9 项任务固定不可增删：** 列表数据由系统预置，运营只能编辑积分值、排序号、状态 3 个字段，不能新增或删除任务项。
+
+**状态停用即停发积分：** 当 `状态 = 停用` 时，该任务同时在两个层面停止生效：① C 端任务广场不展示该任务卡片；② 后端收到对应业务行为触发时，因任务开关关闭不发放积分。两层同步关闭避免用户完成行为后发现没积分产生困惑。
+
+**排序号允许重复：** 同一排序号的多个任务按系统预置的任务 ID 兜底排序；调整排序号不影响任务 ID 和任务分组。
+
+---
+
+### 4.2 积分项配置 — 列表页（新增页面）
+
+#### 业务背景
+
+当前环节：② 配置积分项总开关与页面路径<br>
+页面路径：客户端后台 > 积分运营 > 积分项配置<br>
+对下游影响：功能总开关关闭后，整个 C 端任务广场不展示任何任务项，所有任务不触发积分发放；页面路径登记帮助运营快速定位 C 端对应页面<br>
+表格类型：列表页<br>
+
+#### 字段说明
+
+本页为任务广场的功能级配置。列表展示一条记录（积分任务功能本身），点击行内「编辑」滑出右侧抽屉完成功能开关和功能简介的调整；页面路径字段只展示不编辑（路径登记在下一页面 4.3 维护）。
+
+##### [列表页字段]
+
+| 字段名称 | 字段类型 | 列表 | 详情 | 新增 | 字段解释 |
+| --- | --- | --- | --- | --- | --- |
+| 功能 ID | string | 是 | 是 | 否 | **数据来源：** 系统固定为 `task_square`，只读。<br>**逻辑：** 全局唯一功能标识。<br>**用途：** 后端按此标识判断整个功能是否开启。 |
+| 功能名称 | string | 是 | 是 | 否 | **数据来源：** 系统固定为 `积分任务`，只读。<br>**逻辑：** 运营侧识别名称。<br>**用途：** 区分不同积分功能模块。 |
+| 功能简介 | string | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员填写，限 60 字符。<br>**逻辑：** 说明该功能做什么、放哪里，帮助运营和开发快速理解。<br>**用途：** 运营团队内部识别与对齐。 |
+| 功能总开关 | enum（启用、停用） | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员切换开关。<br>**逻辑：** 默认启用；关闭后 C 端任务广场完全不展示（包括功能入口可能被隐藏或显示空态），4.1 中所有任务的积分发放也同步停止。<br>**用途：** 一键关闭整个任务广场功能（而非逐个停用 9 项任务）。 |
+| 对应页面路径 | string | 是 | 是 | 否 | **数据来源：** 由 4.3 页面路径登记页维护，本页只读展示。<br>**逻辑：** 取 4.3 中 `页面名称 = 积分任务` 的路径值，格式 `pages/task-square/index`。<br>**用途：** 运营快速定位 C 端对应页面的路径。 |
+| 所属页面 | string | 是 | 是 | 否 | **数据来源：** 系统固定为 `积分小程序 > 首页 > 积分任务入口`，只读。<br>**逻辑：** 说明这个功能在 C 端哪里能找到。<br>**用途：** 帮助运营理解功能位置。 |
+| 更新时间 | date | 是 | 是 | 否 | **数据来源：** 系统自动记录最近一次保存时间。<br>**逻辑：** 格式 `yyyy-MM-dd HH:mm`，只读，编辑抽屉不显示。<br>**用途：** 追溯配置变更时间。 |
+
+##### 弹窗字段分组
+
+| 组名 | 字段 |
+| --- | --- |
+| 基础信息 | 功能 ID、功能名称、功能简介、所属页面 |
+| 功能开关 | 功能总开关 |
+| 维护信息 | 更新时间（只读，仅编辑抽屉展示） |
+
+#### 列表交互
+
+**交互：编辑积分项配置**  <br>
+**业务用途**：打开右侧抽屉（功能 ID、功能名称、所属页面只读回填，功能简介与功能总开关可编辑），保存后即时生效。
+
+#### 业务逻辑
+
+**功能总开关是最高层级的熔断：** 总开关关闭的效果强于 4.1 中全部 9 项任务的单独停用——运营想临时停掉整个任务广场时只关这个开关即可，不必逐一停 9 项；恢复时开启总开关后，4.1 中原本启用的任务自动恢复生效。
+
+**对应页面路径由 4.3 维护：** 本页只读展示页面路径，实际新增/编辑/删除页面路径的操作统一在 4.3 页面路径登记页完成，本页与之关联引用。
+
+---
+
+### 4.3 页面路径 — 列表页（新增页面）
+
+#### 业务背景
+
+当前环节：② 配置积分项总开关与页面路径（路径登记部分）<br>
+页面路径：客户端后台 > 积分运营 > 页面路径<br>
+对下游影响：登记积分任务功能对应的 C 端小程序页面路径，方便运营和开发快速定位；4.2 积分项配置中的「对应页面路径」字段引用本页数据<br>
+表格类型：列表页<br>
+
+#### 字段说明
+
+本页为 C 端页面路径的登记页。运营可新增、编辑、删除路径条目，每条路径包含页面名称、页面路径、类型。9 项积分任务对应的主路径已预置为一条初始数据（页面名称 = 积分任务）。
+
+##### [列表页字段]
+
+| 字段名称 | 字段类型 | 列表 | 详情 | 新增 | 字段解释 |
+| --- | --- | --- | --- | --- | --- |
+| 路径 ID | number | 是 | 是 | 否 | **数据来源：** 系统在新增时按自增格式自动生成。<br>**逻辑：** 全局唯一且只读。<br>**用途：** 标识不同路径条目。 |
+| 页面名称 | string | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员填写。<br>**逻辑：** 通常填「积分任务」或功能对应的页面名。<br>**用途：** 运营识别。 |
+| 页面路径 | string | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员填写。<br>**逻辑：** 必须与小程序 `app.json` 中的 `path` 字段严格一致，格式如 `pages/task-square/index`；必填。<br>**用途：** 指向 C 端小程序的真实页面位置。 |
+| 类型 | enum（主页面、子页面、抽屉/弹层） | 是 | 是 | 是（可编辑） | **数据来源：** 运营人员下拉选择。<br>**逻辑：** 标记该路径在 C 端的页面层级角色。<br>**用途：** 帮助运营理解页面结构。 |
+| 更新时间 | date | 是 | 是 | 否 | **数据来源：** 系统自动记录最近一次保存时间。<br>**逻辑：** 格式 `yyyy-MM-dd HH:mm`，只读。<br>**用途：** 追溯变更时间。 |
+
+##### 弹窗字段分组
+
+| 组名 | 字段 |
+| --- | --- |
+| 路径信息 | 页面名称、页面路径、类型 |
+| 维护信息 | 路径 ID、更新时间（只读） |
+
+#### 列表交互
+
+**交互：新增路径**  <br>
+**业务用途**：打开右侧抽屉，填写页面名称、页面路径（必填）、类型后保存；常用于后续新增 C 端子页面或弹层路径。
+
+**交互：编辑路径**  <br>
+**业务用途**：打开右侧抽屉修改页面名称、页面路径或类型；已被 4.2 引用的主路径也可以修改，修改后 4.2 自动同步展示。
+
+**交互：删除路径**  <br>
+**业务用途**：二次确认后删除；若删除的是被 4.2 引用的「积分任务」主路径，4.2 的对应页面路径字段显示为空并提示运营补登。
+
+#### 业务逻辑
+
+**主路径预置不可删除：** 初始数据含一条预置路径（页面名称 = 积分任务，路径 = `pages/task-square/index`），允许编辑但不允许删除（删除时系统拦截并提示「积分任务主路径不可删除，请修改路径值或停用功能」）。
+
+**路径格式校验：** 保存时校验页面路径是否匹配小程序路径格式（以 `pages/` 开头、以 `/index` 结尾或为合法页面路由），不合法时拦截并提示修正。
+
+---
+
+## 5. 第二阶段：任务广场执行与积分发放
+
+> 本阶段为 C 端内容（用户侧行为与积分发放），B 端 v2 脚本自动跳过不生成后台 HTML。完整 C 端内容另行交付。
+>
+> 以下为简要业务描述，供 MD 保留业务主线：
+
+### 5.1 任务广场 C 端展示与积分发放
+
+运营完成 4.1 / 4.2 / 4.3 的配置后，C 端任务广场按以下规则运行：
+
+- 功能总开关（4.2）关闭 → 整个任务广场不展示；总开关开启 → 继续判断每项任务状态（4.1）。
+- 每项任务状态 = 停用 → C 端任务广场不展示该任务卡片；状态 = 启用 → 按排序号（4.1）排列展示，卡片显示「任务名称 + +积分值」。
+- 用户完成对应业务行为（记账/签到/浏览团购/分享链接/完成美团或淘宝 CPS 订单）时，后端校验对应任务的积分值、状态与功能总开关，三者均通过才触发积分发放。
+- 9 项任务的业务触发点：
+  - 记一次账：用户完成餐饮记账提交时
+  - 完成一次签到：用户点击签到按钮成功时（每日限 1 次）
+  - 浏览一次团购：用户进入团购列表或详情页时（每日限 N 次）
+  - 转一次外卖链接：用户生成并复制/分享外卖 CPS 推广链接时
+  - 转一次淘宝链接：用户生成并复制/分享淘宝闪购推广链接时
+  - 完成一次美团订单：美团 CPS 订单结算时（每单 1 次）
+  - 完成一次淘宝闪购订单：淘宝闪购 CPS 订单结算时（每单 1 次）
+  - 完成 3 单美团订单：用户累计完成 3 单美团订单时额外奖励（仅触发 1 次）
+  - 完成 3 单淘宝闪购订单：用户累计完成 3 单淘宝闪购订单时额外奖励（仅触发 1 次）
+
+</script>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>积分任务广场</title>
+<style id="css-布局">
+:root { --菜单宽: 236px; --泳道宽: 400px; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", -apple-system, sans-serif; background: #f1f5f9; color: #334155; -webkit-font-smoothing: antialiased; }
+.应用壳 { display: grid; grid-template-columns: var(--泳道宽) var(--菜单宽) minmax(0, 1fr); height: 100vh; overflow: hidden; }
+
+/* ── 中：后台菜单（白底黑字，全铺开，父节点不可点） ── */
+.菜单区 { background: #fff; color: #334155; border-right: 1px solid #e2e8f0; overflow-y: auto; }
+.菜单品牌 { padding: 18px 18px 14px; border-bottom: 1px solid #eef2f7; }
+.菜单品牌名 { font-size: 16px; font-weight: 700; color: #172033; line-height: 1.4; }
+.菜单品牌小 { font-size: 11px; color: #94a3b8; margin-top: 3px; letter-spacing: .5px; }
+.菜单父 { padding: 16px 18px 4px; font-size: 12px; color: #0f6b8f; font-weight: 700; letter-spacing: .5px; }
+.菜单文档, .菜单叶子 { display: flex; align-items: center; gap: 8px; color: #334155; font-size: 13.5px; cursor: pointer; user-select: none; border-left: 3px solid transparent; }
+.菜单文档 { padding: 9px 18px; }
+.菜单叶子 { padding: 8px 18px 8px 30px; font-size: 13px; }
+.菜单文档.子级 { padding: 9px 18px 9px 30px; font-size: 13px; }
+.菜单文档:hover, .菜单叶子:hover { background: #f1f5f9; color: #0f172a; }
+.菜单文档.激活, .菜单叶子.激活 { background: #eff6ff; color: #0c4a6e; border-left-color: #0f6b8f; font-weight: 600; }
+.菜单号 { font-family: Consolas, monospace; font-size: 11px; color: #94a3b8; min-width: 26px; }
+.菜单文档.激活 .菜单号, .菜单叶子.激活 .菜单号 { color: #0f6b8f; }
+.菜单图标 { font-size: 13px; }
+
+/* ── 中：内容工作区 ── */
+.内容区 { overflow-y: auto; background: #f1f5f9; }
+.页面面板 { display: none; padding: 22px 26px 48px; }
+.页面面板.激活 { display: block; }
+.页面卡 { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px 24px; box-shadow: 0 1px 3px rgba(15,35,52,.04); margin-bottom: 18px; }
+.页面头 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.页面头 h2 { margin: 0; font-size: 19px; color: #172033; }
+.主按钮 { padding: 7px 16px; border: 1px solid #0f6b8f; border-radius: 6px; background: #0f6b8f; color: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.主按钮:hover { background: #0c5673; }
+
+/* ── 左：常驻泳道栏 ── */
+.泳道区 { background: #f8fafc; border-right: 1px solid #e2e8f0; overflow-y: auto; padding: 14px 12px 28px; }
+.泳道区 > h3 { margin: 2px 4px 10px; font-size: 14px; color: #334155; }
+.泳道简介 { margin: 0 4px 12px; padding: 9px 11px; font-size: 12px; line-height: 1.75; color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.泳道简介-分点 { margin: 0 4px 12px; padding: 9px 11px; list-style: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.泳道简介-分点 li { padding: 4px 0; font-size: 12px; line-height: 1.65; color: #475569; border-bottom: 1px dashed #e2e8f0; }
+.泳道简介-分点 li:last-child { border-bottom: none; }
+.泳道简介-分点 li strong { color: #2b6cb0; margin-right: 4px; }
+.泳道区 .泳道图 { font-size: 13px; }
+</style>
+<style id="css-组件">
+/* ── 文档页排版 ── */
+.文档正文 { font-size: 15px; line-height: 1.72; color: #1f2937; min-width: 0; }
+.阅读节标题 { margin: 26px 0 12px; font-size: 20px; font-weight: 750; line-height: 1.35; color: #172033; padding-bottom: 8px; border-bottom: 1px solid #d9e2ec; }
+.阅读标题 { line-height: 1.35; color: #172033; }
+.文档正文 h3 { font-size: 20px; margin: 26px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #d9e2ec; }
+.文档正文 h4 { font-size: 16px; margin: 22px 0 8px; } .文档正文 h5 { font-size: 14px; margin: 18px 0 6px; color: #344054; }
+.文档正文 p { margin: 10px 0; } .文档正文 ul, .文档正文 ol { margin: 10px 0 12px 22px; padding: 0; } .文档正文 li { margin: 5px 0; }
+.文档正文 strong { font-weight: 750; }
+.文档正文 blockquote { margin: 16px 0; border-left: 4px solid #0f6b8f; background: #e8f4f8; border-radius: 6px; padding: 10px 14px; color: #223548; } .文档正文 blockquote p { margin: 4px 0; }
+.行内代码 { font-family: Consolas, Menlo, monospace; font-size: .92em; background: #eef2f6; border-radius: 4px; padding: 1px 5px; color: #111827; }
+.表格容器 { width: 100%; overflow-x: auto; margin: 16px 0; border: 1px solid #d9e2ec; border-radius: 8px; }
+.阅读表格 { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 14px; }
+.阅读表格 th { background: #f8fafc; padding: 10px 14px; text-align: left; font-weight: 700; color: #475569; border-bottom: 2px solid #d9e2ec; white-space: nowrap; }
+.阅读表格 td { padding: 8px 14px; border-bottom: 1px solid #f1f5f9; color: #334155; } .阅读表格 tbody tr:hover { background: #f8fafc; }
+.代码块 { margin: 16px 0; border: 1px solid #d9e2ec; border-radius: 8px; overflow: hidden; }
+.代码头 { padding: 6px 14px; background: #f8fafc; border-bottom: 1px solid #d9e2ec; font-size: 12px; color: #64748b; }
+.代码块 pre { margin: 0; padding: 16px; background: #fff; color: #111827; font-size: 13px; line-height: 1.55; overflow-x: auto; }
+.代码块 code { display: block; font-family: Consolas, Menlo, monospace; font-size: 13px; white-space: pre; }
+
+/* ── 流程信息卡 ── */
+.流程信息卡 { border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 8px; background: linear-gradient(180deg,#f8fbff,#f1f7ff); margin-bottom: 16px; overflow: hidden; }
+.流程信息卡-头部 { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #dbeafe; }
+.流程步骤号 { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #2563eb; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.流程信息卡-环节名 { font-size: 13.5px; font-weight: 600; color: #1e3a8a; }
+.流程信息卡-正文 { padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 5px; }
+.流程信息卡-行 { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.7; }
+.流程信息卡-标签 { flex-shrink: 0; display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600; }
+.流程信息卡-标签.路径 { background: #f1f5f9; color: #475569; }
+.流程信息卡-标签.影响 { background: #fef3c7; color: #92400e; }
+.流程信息卡-值 { color: #334155; }
+.流程信息卡-值 .路径分段 { color: #64748b; }
+.流程信息卡-值 .路径末段 { color: #1e293b; font-weight: 600; }
+
+/* ── 列表页 ── */
+.工具栏 { display: flex; align-items: center; gap: 16px; padding: 12px 0; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+.搜索框 { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; flex: 1; max-width: 320px; }
+.搜索图标 { font-size: 14px; } .搜索输入 { border: none; outline: none; font-size: 13px; flex: 1; color: #1e293b; } .搜索输入::placeholder { color: #94a3b8; }
+.筛选区 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .筛选标签 { font-size: 12px; color: #64748b; font-weight: 500; }
+.筛选下拉 { padding: 5px 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; color: #334155; background: #fff; cursor: pointer; }
+.数据表格 { width: 100%; border-collapse: collapse; font-size: 13px; }
+.列表表头 { background: #f8fafc; padding: 10px 14px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+.列表表头.操作列 { text-align: center; width: 150px; } .表头字段名 { display: block; font-size: 13px; margin-bottom: 2px; }
+.列表单元格 { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; color: #334155; max-width: 150px; word-break: break-all; overflow: hidden; } .列表单元格.操作列 { text-align: center; max-width: none; word-break: normal; overflow: visible; white-space: nowrap; }
+.列表单元格 .cell-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.数据行:hover { background: #f8fafc; }
+/* v2 详情/编辑合并后沿用旧名，保持 CSS 稳定，产出后人类可自行矫正 */
+.详情按钮 { padding: 4px 12px; border: 1px solid #3b82f6; border-radius: 4px; background: #fff; color: #3b82f6; font-size: 12px; cursor: pointer; margin-right: 6px; } .详情按钮:hover { background: #3b82f6; color: #fff; }
+.删除按钮 { padding: 4px 12px; border: 1px solid #ef4444; border-radius: 4px; background: #fff; color: #ef4444; font-size: 12px; cursor: pointer; } .删除按钮:hover { background: #ef4444; color: #fff; }
+.列表脚注 { margin-top: 8px; font-size: 12px; color: #94a3b8; text-align: right; }
+.信息按钮 { display: inline-block; width: 20px; height: 20px; padding: 0; border: 1px solid #cbd5e1; border-radius: 50%; background: #fff; color: #64748b; font-size: 12px; cursor: pointer; line-height: 18px; text-align: center; margin-left: 4px; vertical-align: middle; }
+.信息按钮:hover { background: #eff6ff; color: #3b82f6; border-color: #93c5fd; }
+.类型标签 { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 500; margin-left: 6px; }
+.列表表头 .类型标签 { display: block; margin-left: 0; margin-top: 2px; width: fit-content; }
+.类型标签.text,.类型标签.string { background: #dbeafe; color: #1d4ed8; } .类型标签.number { background: #dcfce7; color: #15803d; }
+.类型标签.enum { background: #fef3c7; color: #b45309; } .类型标签.date { background: #f3e8ff; color: #7c3aed; }
+.类型标签.boolean { background: #fce7f3; color: #be185d; } .类型标签.file { background: #e0f2fe; color: #0369a1; }
+.类型标签.组合字段 { background: #f1f5f9; color: #64748b; } .类型标签.富文本 { background: #fef2f2; color: #b91c1c; }
+
+/* ── 字段卡（弹窗表单与详情抽屉共用） ── */
+.编辑卡片区 { display: flex; flex-direction: column; gap: 20px; }
+.field-card { background: #fff; border: 1px solid #e2e8f0; border-radius:  10px; overflow: hidden; transition: opacity 0.25s; }
+.field-card.muted { opacity: 0.35; pointer-events: none; }
+.field-card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+.field-card-header h4 { margin: 0; font-size: 15px; color: #1e293b; }
+.field-card-body { padding: 12px 16px; }
+.field-row { display: grid; grid-template-columns: 120px 1fr 28px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+.field-row:last-child { border-bottom: none; } .field-label { font-size: 13px; font-weight: 500; color: #475569; }
+.field-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .field-display { font-size: 13px; color: #1e293b; }
+.field-select { padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; color: #1e293b; background: #fff; min-width: 140px; }
+.field-input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; color: #1e293b; width: 100%; max-width: 360px; font-family: inherit; }
+textarea.field-input { max-width: 100%; }
+.field-rich { font-size: 13px; color: #1e293b; line-height: 1.8; } .field-readonly { font-size: 13px; color: #94a3b8; }
+.field-type-tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 500; color: #64748b; background: #f1f5f9; }
+.编辑性标签 { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 11px; font-weight: 500; }
+.编辑性标签.可编辑 { background: #dcfce7; color: #15803d; }
+.编辑性标签.只读 { background: #f1f5f9; color: #64748b; }
+.编辑性标签.条件 { background: #fef3c7; color: #b45309; }
+.field-info-btn { width: 24px; height: 24px; padding: 0; border: 1px solid #cbd5e1; border-radius: 50%; background: #fff; color: #64748b; font-size: 12px; cursor: pointer; line-height: 22px; text-align: center; pointer-events: auto; }
+.field-info-btn:hover { background: #eff6ff; color: #3b82f6; border-color: #93c5fd; }
+
+/* ── 详情抽屉 / 表单弹窗（右侧滑出） ── */
+.overlay { position: fixed; inset: 0; display: none; background: rgba(15, 23, 42, .36); z-index: 80; } .overlay.show { display: block; }
+.drawer { position: fixed; top: 0; right: 0; width: 560px; max-width: 94vw; height: 100vh; background: #f8fafc; transform: translateX(100%); transition: .22s ease; z-index: 90; box-shadow: -16px 0 42px rgba(15, 23, 42, .18); display: flex; flex-direction: column; }
+.drawer.show { transform: translateX(0); }
+.panel-head { height: 60px; padding: 0 22px; border-bottom: 1px solid #d9e2ec; display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; background: #fff; }
+.panel-title { font-size: 17px; font-weight: 700; } .btn-close { width: 32px; height: 32px; border: 0; border-radius: 6px; background: #f2f4f7; color: #596274; font-size: 20px; cursor: pointer; }
+.panel-body { padding: 20px 22px; overflow: auto; flex: 1; }
+.panel-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid #d9e2ec; background: #fff; }
+.btn-secondary { padding: 7px 18px; border: 1px solid #bcccdc; border-radius: 6px; background: #fff; color: #475569; font-size: 13px; cursor: pointer; } .btn-secondary:hover { background: #f8fafc; }
+
+/* ── 字段弹窗 ── */
+.字段弹窗 { position: fixed; z-index: 1100; width: 320px; max-width: 90vw; background: #fff; border-radius: 10px; box-shadow: 0 8px 32px rgba(15, 23, 42, 0.16); border: 1px solid #e2e8f0; padding: 0; opacity: 0; transform: scale(0.95); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.字段弹窗.可见 { opacity: 1; transform: scale(1); pointer-events: auto; }
+.弹窗头部 { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px; }
+.弹窗字段名 { font-size: 15px; font-weight: 600; color: #1e293b; }
+.弹窗类型标签 { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+.弹窗类型标签.text,.弹窗类型标签.string { background: #dbeafe; color: #1d4ed8; } .弹窗类型标签.number { background: #dcfce7; color: #15803d; }
+.弹窗类型标签.enum { background: #fef3c7; color: #b45309; } .弹窗类型标签.date { background: #f3e8ff; color: #7c3aed; }
+.弹窗正文 { padding: 12px 16px; } .弹窗属性 { display: grid; grid-template-columns: 56px 1fr; gap: 6px 10px; font-size: 13px; line-height: 1.6; }
+.弹窗属性 dt { color: #94a3b8; font-weight: 500; } .弹窗属性 dd { color: #334155; margin: 0; }
+
+/* ── 泳道图组件（2026 蓝圈号标准版） ── */
+.泳道图 { margin: 0; font-size: 13px; line-height: 1.55; user-select: none; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #fff; }
+.泳道圆圈 { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.泳道状态徽章 { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 500; line-height: 1.6; align-self: flex-start; }
+.泳道状态徽章.驳回色 { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.泳道状态徽章.通过色 { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.泳道状态徽章.待处理色 { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+.泳道状态徽章.信息色 { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+.泳道分支说明 { font-size: 12px; color: #b45309; padding: 2px 0 0 26px; line-height: 1.6; }
+.泳道行 { transition: opacity .25s ease; }
+.泳道图[class*="高亮阶段"] .泳道行[data-node-phase] { opacity: .35; }
+.泳道图.高亮阶段1 .泳道行[data-node-phase="1"], .泳道图.高亮阶段2 .泳道行[data-node-phase="2"],
+.泳道图.高亮阶段3 .泳道行[data-node-phase="3"], .泳道图.高亮阶段4 .泳道行[data-node-phase="4"],
+.泳道图.高亮阶段5 .泳道行[data-node-phase="5"], .泳道图.高亮阶段6 .泳道行[data-node-phase="6"],
+.泳道图.高亮阶段7 .泳道行[data-node-phase="7"], .泳道图.高亮阶段8 .泳道行[data-node-phase="8"],
+.泳道图.高亮阶段9 .泳道行[data-node-phase="9"], .泳道图.高亮阶段10 .泳道行[data-node-phase="10"] { opacity: 1; }
+.泳道行.置灰 { opacity: .25 !important; pointer-events: none; }
+.泳道行.正常 { opacity: 1 !important; }
+
+/* ── 提示消息 / 灯箱 / 杂项 ── */
+.提示容器 { position: fixed; top: 16px; right: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; }
+.提示 { padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 12px; min-width: 260px; transform: translateX(120%); opacity: 0; transition: all 0.3s; }
+.提示.显示 { transform: translateX(0); opacity: 1; } .提示.消失 { transform: translateX(120%); opacity: 0; }
+.提示.信息 { background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; } .提示.成功 { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+.图片灯箱 { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; cursor: pointer; }
+.图片灯箱.可见 { display: flex; }
+.图片灯箱 img { max-width: 92vw; max-height: 92vh; object-fit: contain; border-radius: 8px; box-shadow: 0 16px 64px rgba(0,0,0,0.5); }
+.空状态 { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 14px; }
+</style>
+<style id="css-状态">
+.页面面板.激活 { display: block; }
+.菜单文档.激活, .菜单叶子.激活 { background: #eff6ff; color: #0c4a6e; border-left-color: #0f6b8f; font-weight: 600; }
+.drawer.show { transform: translateX(0); } .overlay.show { display: block; }
+.字段弹窗.可见 { opacity: 1; transform: scale(1); pointer-events: auto; }
+.提示.显示 { transform: translateX(0); opacity: 1; } .提示.消失 { transform: translateX(120%); opacity: 0; }
+.field-card.muted { opacity: 0.35; pointer-events: none; }
+.图片灯箱.可见 { display: flex; }
+</style>
+</head>
+<body>
+<div class="应用壳">
+<aside class="泳道区">
+<h3>多方业务泳道图</h3>
+<p class="泳道简介">积分小程序需要一套**任务广场促活能力**：用户完成记账、签到、浏览团购、分享链接、完成 CPS 订单等行为可获得积分奖励。运营侧此前缺乏统一后台配置入口，每次调整积分值、上线/下线任务项都需要研发介入。本次新增一组 3 个后台配置页面：</p>
+<ul class="泳道简介-分点"><li>[[4.1|积分配置-任务广场]]：配置 9 项积分任务的积分值、排序、开关，每项任务独立启停</li><li>[[4.2|积分项配置]]：任务广场功能级别的总开关与说明信息</li><li>[[4.3|页面路径]]：登记积分任务对应的 C 端小程序页面路径，方便运营定位</li></ul>
+<div class="泳道图" id="全局泳道图" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;font-size:14px;background:#fff;">
+<div class="泳道图-头" style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid #e2e8f0;">
+<div class="泳道图-头格" style="padding:10px 8px;text-align:center;font-weight:700;font-size:14px;background:#eff6ff;color:#1d4ed8;">客户端后台（运营人员）</div>
+<div class="泳道图-头格" style="padding:10px 8px;text-align:center;font-weight:700;font-size:14px;background:#ecfdf5;color:#065f46;">C 端小程序</div>
+<div class="泳道图-头格" style="padding:10px 8px;text-align:center;font-weight:700;font-size:14px;background:#ecfdf5;color:#065f46;">C 端用户</div>
+</div><div class="泳道图-体">
+<div class="泳道行" data-swimlane-node="1" data-node-phase="1" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #f1f5f9;">
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:flex-start;gap:6px;"><span class="泳道圆圈">①</span><span style="font-size:14px;color:#1e293b;line-height:1.5;">配置 9 项积分任务</span></div><span class="泳道状态徽章 信息色">任务广场状态：启用</span></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+</div>
+<div class="泳道行" data-swimlane-node="2" data-node-phase="1" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #f1f5f9;">
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:flex-start;gap:6px;"><span class="泳道圆圈">②</span><span style="font-size:14px;color:#1e293b;line-height:1.5;">配置积分项总开关与页面路径</span></div><span class="泳道状态徽章 信息色">功能开关：启用</span></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+</div>
+<div class="泳道行" data-swimlane-node="3" data-node-phase="2" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #f1f5f9;">
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:flex-start;gap:6px;"><span class="泳道圆圈">③</span><span style="font-size:14px;color:#1e293b;line-height:1.5;">按配置渲染任务广场</span></div><span class="泳道状态徽章 信息色">任务项：仅展示启用项</span></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+</div>
+<div class="泳道行" data-swimlane-node="4" data-node-phase="2" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #f1f5f9;">
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:flex-start;gap:6px;"><span class="泳道圆圈">④</span><span style="font-size:14px;color:#1e293b;line-height:1.5;">完成任务行为</span></div><span class="泳道状态徽章 信息色">行为：记账/签到/分享/下单</span></div>
+</div>
+<div class="泳道行" data-swimlane-node="5" data-node-phase="2" style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #f1f5f9;">
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"><div style="display:flex;align-items:flex-start;gap:6px;"><span class="泳道圆圈">⑤</span><span style="font-size:14px;color:#1e293b;line-height:1.5;">后端校验开关并发放积分</span></div><span class="泳道状态徽章 信息色">积分到账：+N 分</span></div>
+<div class="泳道格" style="min-height:34px;padding:5px 8px;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;justify-content:center;"></div>
+</div>
+</div></div>
+</aside>
+<nav class="菜单区">
+<div class="菜单品牌"><div class="菜单品牌名">积分任务广场</div><div class="菜单品牌小">B 端业务原型 · v2 母版</div></div>
+<div class="菜单父"><span>需求与流程</span></div>
+<div class="菜单文档 子级 激活" data-menu-page="1" onclick="切换页面('1')"><span class="菜单号">001</span><span>需求背景与目标</span></div>
+<div class="菜单文档 子级" data-menu-page="2" onclick="切换页面('2')"><span class="菜单号">002</span><span>业务流程</span></div>
+<div class="菜单父"><span>第一阶段：任务广场运营配置</span></div>
+<div class="菜单叶子" data-menu-page="4.1" onclick="切换页面('4.1')"><span class="菜单号">4.1</span><span class="菜单图标">📋</span><span>积分配置-任务广场</span></div>
+<div class="菜单叶子" data-menu-page="4.2" onclick="切换页面('4.2')"><span class="菜单号">4.2</span><span class="菜单图标">⚙️</span><span>积分项配置</span></div>
+<div class="菜单叶子" data-menu-page="4.3" onclick="切换页面('4.3')"><span class="菜单号">4.3</span><span class="菜单图标">📍</span><span>页面路径</span></div>
+</nav>
+<main class="内容区" id="内容区">
+<section class="页面面板 激活" id="面_1" data-page="1"><div class="页面卡"><div class="页面头"><h2>需求背景与目标</h2></div><div class="文档正文"><h3 class="阅读节标题">1.1 为什么要做</h3>
+<p>积分小程序需要一套<strong>任务广场促活能力</strong>：用户完成记账、签到、浏览团购、分享链接、完成 CPS 订单等行为可获得积分奖励。运营侧此前缺乏统一后台配置入口，每次调整积分值、上线/下线任务项都需要研发介入。本次新增一组 3 个后台配置页面：</p>
+<ul>
+<li>[[4.1|积分配置-任务广场]]：配置 9 项积分任务的积分值、排序、开关，每项任务独立启停</li>
+<li>[[4.2|积分项配置]]：任务广场功能级别的总开关与说明信息</li>
+<li>[[4.3|页面路径]]：登记积分任务对应的 C 端小程序页面路径，方便运营定位</li>
+</ul>
+
+<p><strong>9 项积分任务清单：</strong></p>
+<div class="表格容器"><table class="阅读表格">
+<tr>
+<th>分组</th>
+<th>任务名</th>
+</tr>
+<tr>
+<td>日常行为</td>
+<td>记一次账、完成一次签到、浏览一次团购</td>
+</tr>
+<tr>
+<td>分享传播</td>
+<td>转一次外卖链接、转一次淘宝链接</td>
+</tr>
+<tr>
+<td>下单成交</td>
+<td>完成一次美团订单、完成一次淘宝闪购订单、完成 3 单美团订单、完成 3 单淘宝闪购订单</td>
+</tr>
+</table></div>
+
+<div class="代码块"><div class="代码头">text</div><pre><code>改造前
+
+积分任务硬编码在代码里，运营无法自助调整积分值、排序、上线/下线
+每次调整需提研发需求，排期上线周期长
+
+改造后
+
+运营在「积分配置-任务广场」直接编辑 9 项任务的积分值、排序、开关
+        +
+运营在「积分项配置」一键开启/关闭整个任务广场功能
+        +
+运营在「页面路径」登记页面路径方便定位
+        ↓
+C 端按配置展示任务广场 → 用户完成行为 → 后端按配置发放积分</code></pre></div>
+<h3 class="阅读节标题">1.2 一句话业务模型</h3>
+<div class="代码块"><div class="代码头">text</div><pre><code>运营在后台配置 9 项积分任务（积分值 + 排序 + 开关）+ 功能总开关 + 页面路径
+        ↓
+C 端按配置展示启用的任务项（按排序号排列）
+        ↓
+用户完成记账/签到/分享/下单等行为 → 后端校验任务开关 → 触发对应积分发放</code></pre></div>
+<h3 class="阅读节标题">1.3 最终目标</h3>
+<ul>
+<li><strong>积分任务可配置可启停：</strong> 9 项任务每项独立配置积分值、独立启停，无需研发介入即可完成日常运营调整。</li>
+<li><strong>功能级总开关：</strong> 一键关闭任务广场，C 端不再展示任何任务项，所有任务不触发积分发放。</li>
+</ul>
+</div></div></section>
+<section class="页面面板" id="面_2" data-page="2"><div class="页面卡"><div class="页面头"><h2>业务流程</h2></div><div class="文档正文"><h3 class="阅读节标题">2.1 多方业务泳道图</h3>
+<h3 class="阅读节标题">2.2 阶段划分与阅读说明</h3>
+<p>后续正文按照业务实际发生顺序线性展开。<strong>阶段切分以"操作端"为第一判据：同一阶段内不得跨端。</strong> 根据当前业务闭环，划分为两个阶段：</p>
+<p>1. <strong>第一阶段：任务广场运营配置（主要参与方：客户端后台）</strong>：运营人员在后台依次完成 3 项配置——4.1 积分配置-任务广场（配置 9 项任务的积分值、排序、开关）、4.2 积分项配置（功能级总开关 + 页面路径说明）、4.3 页面路径（登记积分任务页面路径）。</p>
+<p>2. <strong>第二阶段：任务广场执行与积分发放（主要参与方：C 端用户）</strong>：用户从积分首页进入任务广场，浏览启用的任务项并完成记账/签到/分享/下单等行为，后端校验任务开关后触发积分发放。</p>
+<div class="代码块"><div class="代码头">text</div><pre><code>第一阶段：任务广场运营配置
+① 配置 9 项积分任务 → ② 配置积分项总开关与页面路径
+                    ↓
+第二阶段：任务广场执行与积分发放
+③ 按配置渲染任务广场
+        ↓
+④ 完成任务行为 → ⑤ 后端校验开关并发放积分</code></pre></div>
+<h3 class="阅读节标题">2.3 页面类型说明</h3>
+<div class="表格容器"><table class="阅读表格">
+<tr>
+<th>页面类型</th>
+<th>面向对象</th>
+<th>含义</th>
+<th>正文字段表格列</th>
+</tr>
+<tr>
+<td>列表页</td>
+<td>后台操作人员</td>
+<td>运营人员维护积分任务列表、积分项配置、页面路径登记，均为列表页 + 新增/编辑共用弹窗</td>
+<td>字段名称、字段类型、列表、详情、新增、字段解释</td>
+</tr>
+</table></div>
+
+<hr></div></div></section>
+<section class="页面面板" id="面_4_1" data-page="4.1"><div class="页面卡"><div class="页面头"><h2>积分配置-任务广场</h2></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">①</span><span class="流程信息卡-环节名">当前环节：① 配置 9 项积分任务</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">客户端后台 &gt; 积分运营 &gt;</span> <span class="路径末段">积分配置-任务广场</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">每项任务的积分值、排序号、开关直接决定 C 端任务广场的展示顺序与积分发放金额；停用的任务不在 C 端展示且不触发积分</span></div></div></div>
+<div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索任务名称"></div><div class="筛选区"><span class="筛选标签">分组：</span><select class="筛选下拉"><option>全部</option><option>日常任务</option><option>进阶任务</option></select><span class="筛选标签">状态：</span><select class="筛选下拉"><option>全部</option><option>启用</option><option>停用</option></select></div></div>
+<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#1e40af;">共 9 项系统预置任务，当前 <strong>9</strong> 项启用。任务为系统固定不可新增/删除，仅可编辑积分值、排序号和启停用。</div>
+<table class="数据表格"><thead><tr><th class="列表表头"><span class="表头字段名">任务ID<span class="类型标签 number">number</span></span><button class="信息按钮" onclick="显示字段弹窗('任务ID', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">任务名称<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('任务名称', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">任务分组<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('任务分组', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">任务类型<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('任务类型', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">积分值<span class="类型标签 number">number</span></span><button class="信息按钮" onclick="显示字段弹窗('积分值', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">图标<span class="类型标签 asset">asset</span></span><button class="信息按钮" onclick="显示字段弹窗('图标', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">主标题<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('主标题', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">副标题<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('副标题', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">状态<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('状态', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">跳转类型<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('跳转类型', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">跳转值<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('跳转值', event)">ⓘ</button></th><th class="列表表头 操作列">操作</th></tr></thead><tbody>
+<tr class="数据行"><td class="列表单元格">1</td><td class="列表单元格">记一次账</td><td class="列表单元格">日常任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">循环任务</span></td><td class="列表单元格">+10</td><td class="列表单元格" style="font-size:18px">📝</td><td class="列表单元格">记一次账</td><td class="列表单元格">消费得积分</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">跳转路径</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/meal-record/index</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:1,任务名称:'记一次账',任务分组:'日常任务',任务类型:'循环任务',积分值:10,排序号:1,图标:'📝',主标题:'记一次账',副标题:'消费得积分',状态:'启用',跳转类型:'跳转路径',跳转值:'pages/meal-record/index',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+<tr class="数据行"><td class="列表单元格">2</td><td class="列表单元格">完成一次签到</td><td class="列表单元格">日常任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">循环任务</span></td><td class="列表单元格">+5</td><td class="列表单元格" style="font-size:18px">📅</td><td class="列表单元格">每日签到</td><td class="列表单元格">每日可领 +5 积分</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">跳转路径</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/sign-in/index</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:2,任务名称:'完成一次签到',任务分组:'日常任务',任务类型:'循环任务',积分值:5,排序号:2,图标:'📅',主标题:'每日签到',副标题:'每日可领 +5 积分',状态:'启用',跳转类型:'跳转路径',跳转值:'pages/sign-in/index',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+<tr class="数据行"><td class="列表单元格">3</td><td class="列表单元格">浏览一次团购</td><td class="列表单元格">日常任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">循环任务</span></td><td class="列表单元格">+3</td><td class="列表单元格" style="font-size:18px">🔍</td><td class="列表单元格">逛团购</td><td class="列表单元格">浏览团购列表即送积分</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">跳转路径</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/group-buy/index</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:3,任务名称:'浏览一次团购',任务分组:'日常任务',任务类型:'循环任务',积分值:3,排序号:3,图标:'🔍',主标题:'逛团购',副标题:'浏览团购列表即送积分',状态:'启用',跳转类型:'跳转路径',跳转值:'pages/group-buy/index',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+<tr class="数据行"><td class="列表单元格">4</td><td class="列表单元格">转一次外卖链接</td><td class="列表单元格">日常任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">循环任务</span></td><td class="列表单元格">+8</td><td class="列表单元格" style="font-size:18px">🥡</td><td class="列表单元格">转发外卖链接</td><td class="列表单元格">分享 CPS 外卖链接给好友</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#faf5ff;color:#7c3aed">事件</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#7c3aed">分享</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:4,任务名称:'转一次外卖链接',任务分组:'日常任务',任务类型:'循环任务',积分值:8,排序号:4,图标:'🥡',主标题:'转发外卖链接',副标题:'分享 CPS 外卖链接给好友',状态:'启用',跳转类型:'事件',跳转值:'分享',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+<tr class="数据行"><td class="列表单元格">5</td><td class="列表单元格">转一次淘宝链接</td><td class="列表单元格">日常任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">循环任务</span></td><td class="列表单元格">+8</td><td class="列表单元格" style="font-size:18px">🛍️</td><td class="列表单元格">转发淘宝链接</td><td class="列表单元格">分享淘宝闪购 CPS 链接</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#faf5ff;color:#7c3aed">事件</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#7c3aed">分享</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:5,任务名称:'转一次淘宝链接',任务分组:'日常任务',任务类型:'循环任务',积分值:8,排序号:5,图标:'🛍️',主标题:'转发淘宝链接',副标题:'分享淘宝闪购 CPS 链接',状态:'启用',跳转类型:'事件',跳转值:'分享',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+<tr class="数据行"><td class="列表单元格">6</td><td class="列表单元格">完成一次美团订单</td><td class="列表单元格">进阶任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">循环任务</span></td><td class="列表单元格">+50</td><td class="列表单元格" style="font-size:18px">🛵</td><td class="列表单元格">美团外卖下单</td><td class="列表单元格">完成美团外卖订单即送</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">跳转路径</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/meituan/order</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:6,任务名称:'完成一次美团订单',任务分组:'进阶任务',任务类型:'循环任务',积分值:50,排序号:6,图标:'🛵',主标题:'美团外卖下单',副标题:'完成美团外卖订单即送',状态:'启用',跳转类型:'跳转路径',跳转值:'pages/meituan/order',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+<tr class="数据行"><td class="列表单元格">7</td><td class="列表单元格">完成一次淘宝闪购订单</td><td class="列表单元格">进阶任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">循环任务</span></td><td class="列表单元格">+50</td><td class="列表单元格" style="font-size:18px">🛒</td><td class="列表单元格">淘宝闪购下单</td><td class="列表单元格">完成淘宝闪购订单即送</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">跳转路径</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/taobao/flash-buy</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:7,任务名称:'完成一次淘宝闪购订单',任务分组:'进阶任务',任务类型:'循环任务',积分值:50,排序号:7,图标:'🛒',主标题:'淘宝闪购下单',副标题:'完成淘宝闪购订单即送',状态:'启用',跳转类型:'跳转路径',跳转值:'pages/taobao/flash-buy',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+<tr class="数据行"><td class="列表单元格">8</td><td class="列表单元格">完成3单美团订单</td><td class="列表单元格">进阶任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#fff7ed;color:#c2410c">一次性任务</span></td><td class="列表单元格">+80</td><td class="列表单元格" style="font-size:18px">🏆</td><td class="列表单元格">美团 3 单里程碑</td><td class="列表单元格" style="color:#c2410c;font-style:italic">（留空走后端动态）</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">跳转路径</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/meituan/order</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:8,任务名称:'完成3单美团订单',任务分组:'进阶任务',任务类型:'一次性任务',积分值:80,排序号:8,图标:'🏆',主标题:'美团 3 单里程碑',副标题:'',状态:'启用',跳转类型:'跳转路径',跳转值:'pages/meituan/order',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+<tr class="数据行"><td class="列表单元格">9</td><td class="列表单元格">完成3单淘宝闪购订单</td><td class="列表单元格">进阶任务</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#fff7ed;color:#c2410c">一次性任务</span></td><td class="列表单元格">+80</td><td class="列表单元格" style="font-size:18px">🎁</td><td class="列表单元格">淘宝闪购 3 单里程碑</td><td class="列表单元格" style="color:#c2410c;font-style:italic">（留空走后端动态）</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#eff6ff;color:#1d4ed8">跳转路径</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/taobao/flash-buy</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.1','编辑', {任务ID:9,任务名称:'完成3单淘宝闪购订单',任务分组:'进阶任务',任务类型:'一次性任务',积分值:80,排序号:9,图标:'🎁',主标题:'淘宝闪购 3 单里程碑',副标题:'',状态:'启用',跳转类型:'跳转路径',跳转值:'pages/taobao/flash-buy',更新时间:'2026-12-10 09:00',_壳节编号:'4.1'})">编辑</button> <button class="删除按钮">重置</button></td></tr>
+</tbody></table>
+<div class="列表脚注">共 9 条记录（系统预置，删除按钮 = 重置为系统默认）</div>
+</div></section>
+<section class="页面面板" id="面_4_2" data-page="4.2"><div class="页面卡"><div class="页面头"><h2>积分项配置</h2></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">②</span><span class="流程信息卡-环节名">当前环节：② 配置积分项总开关与页面路径</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">客户端后台 &gt; 积分运营 &gt;</span> <span class="路径末段">积分项配置</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">功能总开关关闭后，整个 C 端任务广场不展示任何任务项，所有任务不触发积分发放；页面路径登记帮助运营快速定位 C 端对应页面</span></div></div></div>
+<div class="工具栏"><div class="搜索框" style="flex:1"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索功能名称或ID"></div></div>
+<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#166534;">功能总开关 = <strong>启用</strong>。关闭后整个 C 端任务广场不展示、所有任务积分发放同步停止。</div>
+<table class="数据表格"><thead><tr><th class="列表表头"><span class="表头字段名">功能ID<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('功能ID', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">功能名称<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('功能名称', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">功能简介<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('功能简介', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">功能总开关<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('功能总开关', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">对应页面路径<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('对应页面路径', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">所属页面<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('所属页面', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">更新时间<span class="类型标签 date">date</span></span><button class="信息按钮" onclick="显示字段弹窗('更新时间', event)">ⓘ</button></th><th class="列表表头 操作列">操作</th></tr></thead><tbody>
+<tr class="数据行"><td class="列表单元格">task_square</td><td class="列表单元格">积分任务</td><td class="列表单元格">用户完成各类任务获取积分，促活核心模块</td><td class="列表单元格"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;background:#ecfdf3;color:#027a48">启用</span></td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/task-square/index</td><td class="列表单元格">积分小程序>首页>积分任务入口</td><td class="列表单元格">2026-12-20 16:30</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.2','编辑', {功能ID:'task_square',功能名称:'积分任务',功能简介:'用户完成各类任务获取积分，促活核心模块',功能总开关:'启用',对应页面路径:'pages/task-square/index',所属页面:'积分小程序>首页>积分任务入口',创建时间:'2026-12-10 09:00',更新时间:'2026-12-20 16:30',_壳节编号:'4.2'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.2', {功能ID:'task_square',功能名称:'积分任务',功能简介:'用户完成各类任务获取积分，促活核心模块',功能总开关:'启用',对应页面路径:'pages/task-square/index',所属页面:'积分小程序>首页>积分任务入口',创建时间:'2026-12-10 09:00',更新时间:'2026-12-20 16:30',_壳节编号:'4.2'})">停用</button></td></tr>
+</tbody></table>
+<div class="列表脚注">共 1 条记录（功能级配置）</div>
+</div></section>
+<section class="页面面板" id="面_4_3" data-page="4.3"><div class="页面卡"><div class="页面头"><h2>页面路径</h2><button class="主按钮" onclick="打开表单弹窗('4.3','新增')">+ 新增路径</button></div><div class="流程信息卡"><div class="流程信息卡-头部"><span class="流程步骤号">②</span><span class="流程信息卡-环节名">当前环节：② 配置积分项总开关与页面路径（路径登记部分）</span></div><div class="流程信息卡-正文"><div class="流程信息卡-行"><span class="流程信息卡-标签 路径">页面路径</span><span class="流程信息卡-值"><span class="路径分段">客户端后台 &gt; 积分运营 &gt;</span> <span class="路径末段">页面路径</span></span></div><div class="流程信息卡-行"><span class="流程信息卡-标签 影响">对下游影响</span><span class="流程信息卡-值">登记积分任务功能对应的 C 端小程序页面路径，方便运营和开发快速定位；4.2 积分项配置中的「对应页面路径」字段引用本页数据</span></div></div></div>
+<div class="工具栏"><div class="搜索框"><span class="搜索图标">&#128269;</span><input class="搜索输入" type="text" placeholder="搜索页面名称或路径"></div><div class="筛选区"><span class="筛选标签">类型：</span><select class="筛选下拉"><option>全部</option><option>主页面</option><option>子页面</option><option>抽屉/弹层</option></select></div></div>
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 14px;margin-bottom:12px;font-size:13px;color:#475569;">已登记 <strong>5</strong> 条路径，含 1 条主路径（积分任务）为主。</div>
+<table class="数据表格"><thead><tr><th class="列表表头"><span class="表头字段名">路径ID<span class="类型标签 number">number</span></span><button class="信息按钮" onclick="显示字段弹窗('路径ID', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">页面名称<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('页面名称', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">页面路径<span class="类型标签 string">string</span></span><button class="信息按钮" onclick="显示字段弹窗('页面路径', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">类型<span class="类型标签 enum">enum</span></span><button class="信息按钮" onclick="显示字段弹窗('类型', event)">ⓘ</button></th><th class="列表表头"><span class="表头字段名">更新时间<span class="类型标签 date">date</span></span><button class="信息按钮" onclick="显示字段弹窗('更新时间', event)">ⓘ</button></th><th class="列表表头 操作列">操作</th></tr></thead><tbody>
+<tr class="数据行"><td class="列表单元格">1</td><td class="列表单元格">积分任务</td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/task-square/index</td><td class="列表单元格">主页面</td><td class="列表单元格">2026-12-10 09:00</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.3','编辑', {路径ID:1,页面名称:'积分任务',页面路径:'pages/task-square/index',类型:'主页面',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.3', {路径ID:1,页面名称:'积分任务',页面路径:'pages/task-square/index',类型:'主页面',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">删除</button></td></tr>
+<tr class="数据行"><td class="列表单元格">2</td><td class="列表单元格">签到页</td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/sign-in/index</td><td class="列表单元格">子页面</td><td class="列表单元格">2026-12-10 09:00</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.3','编辑', {路径ID:2,页面名称:'签到页',页面路径:'pages/sign-in/index',类型:'子页面',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.3', {路径ID:2,页面名称:'签到页',页面路径:'pages/sign-in/index',类型:'子页面',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">删除</button></td></tr>
+<tr class="数据行"><td class="列表单元格">3</td><td class="列表单元格">记账页</td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/meal-record/index</td><td class="列表单元格">子页面</td><td class="列表单元格">2026-12-10 09:00</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.3','编辑', {路径ID:3,页面名称:'记账页',页面路径:'pages/meal-record/index',类型:'子页面',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.3', {路径ID:3,页面名称:'记账页',页面路径:'pages/meal-record/index',类型:'子页面',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">删除</button></td></tr>
+<tr class="数据行"><td class="列表单元格">4</td><td class="列表单元格">团购列表</td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">pages/group-buy/index</td><td class="列表单元格">子页面</td><td class="列表单元格">2026-12-10 09:00</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.3','编辑', {路径ID:4,页面名称:'团购列表',页面路径:'pages/group-buy/index',类型:'子页面',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.3', {路径ID:4,页面名称:'团购列表',页面路径:'pages/group-buy/index',类型:'子页面',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">删除</button></td></tr>
+<tr class="数据行"><td class="列表单元格">5</td><td class="列表单元格">分享弹窗</td><td class="列表单元格" style="font-family:Consolas,monospace;font-size:12px;color:#0f6b8f">components/share-popup/index</td><td class="列表单元格">抽屉/弹层</td><td class="列表单元格">2026-12-10 09:00</td><td class="列表单元格 操作列"><button class="详情按钮" onclick="打开表单弹窗('4.3','编辑', {路径ID:5,页面名称:'分享弹窗',页面路径:'components/share-popup/index',类型:'抽屉/弹层',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">编辑</button> <button class="删除按钮" onclick="确认删除('4.3', {路径ID:5,页面名称:'分享弹窗',页面路径:'components/share-popup/index',类型:'抽屉/弹层',更新时间:'2026-12-10 09:00',_壳节编号:'4.3'})">删除</button></td></tr>
+</tbody></table>
+<div class="列表脚注">共 5 条记录</div>
+</div></section>
+</main>
+</div>
+<div id="提示容器" class="提示容器"></div>
+<div id="字段弹窗" class="字段弹窗" style="display:none;"></div>
+<div id="overlay" class="overlay" onclick="关闭表单弹窗()"></div>
+<aside id="表单弹窗面板" class="drawer">
+  <div class="panel-head">
+    <div class="panel-title" id="表单弹窗标题">新增</div>
+    <button class="btn-close" onclick="关闭表单弹窗()">×</button>
+  </div>
+  <div id="表单弹窗正文" class="panel-body"></div>
+  <div class="panel-foot">
+    <button class="btn-secondary" onclick="关闭表单弹窗()">取消</button>
+    <button class="主按钮" onclick="显示提示('已保存（演示环境，不落库）', '成功', 2200);关闭表单弹窗();">保存</button>
+  </div>
+</aside>
+<div id="图片灯箱" class="图片灯箱" onclick="this.classList.remove('可见')"><img id="灯箱图片" src=""></div>
+<script id="js-泳道映射">
+window._泳道节点映射 = {"4.1": [1], "4.2": [2], "4.3": [2]};
+window._阶段泳道映射 = {"4": 1, "5": 2};
+</script>
+<script id="js-页面切换">
+// 唯一导航函数：叶子菜单 onclick="切换页面('4.1')"。父节点不可点，无展开收起逻辑。
+function 切换页面(页码) {
+  document.querySelectorAll('.页面面板').forEach(function(p) { p.classList.remove('激活'); });
+  var panel = document.getElementById('面_' + String(页码).replace('.', '_'));
+  if (panel) panel.classList.add('激活');
+  document.querySelectorAll('.菜单文档,.菜单叶子').forEach(function(a) { a.classList.remove('激活'); });
+  var link = document.querySelector('[data-menu-page="' + 页码 + '"]');
+  if (link) link.classList.add('激活');
+  var c = document.getElementById('内容区'); if (c) c.scrollTop = 0;
+  更新泳道高亮(页码);
+}
+// 泳道两级高亮合并：已过+当前正常显示（opacity 1），未来节点置灰（opacity .25）；文档页(1/2)自动清空
+function 更新泳道高亮(页码) {
+  var 图 = document.getElementById('全局泳道图'); if (!图) return;
+  图.className = 图.className.replace(/ ?高亮阶段\d+/g, '');
+  var 阶段号 = String(页码).split('.')[0];
+  var k = (window._阶段泳道映射 || {})[阶段号];
+  if (k) 图.classList.add('高亮阶段' + k);
+  var nums = (window._泳道节点映射 || {})[页码];
+  图.querySelectorAll('.泳道行').forEach(function(r) {
+    if (!nums) { r.classList.remove('置灰'); r.classList.remove('正常'); return; }
+    var nodeNum = parseInt(r.getAttribute('data-swimlane-node'), 10);
+    var max = Math.max.apply(null, nums);
+    r.classList.toggle('正常', nodeNum <= max);
+    r.classList.toggle('置灰', nodeNum > max);
+  });
+}
+</script>
+<script id="js-字段联动">
+if (typeof 切换字段详情 === 'undefined') {
+  function 切换字段详情(详情ID, 按钮) { var p = document.getElementById(详情ID); if (p) p.classList.toggle('show'); }
+}
+// 枚举置灰通用函数：受控分组在「启用值」命中时正常，否则整组变淡且不可点。
+// 用法：置灰切换_模板('grp_退货设置', this.value, ['是'])；多组受控就在适配函数里多调几次。
+function 置灰切换_模板(组id, val, 启用值列表) {
+  var on = 启用值列表.indexOf(val) >= 0;
+  var el = document.getElementById(组id);
+  if (el) { el.style.opacity = on ? '1' : '0.35'; el.style.pointerEvents = on ? 'auto' : 'none'; }
+}
+</script>
+<script id="js-表单弹窗">
+// 数据驱动的新增/编辑弹窗：window._表单字段按节['4.1'] + window._新增字段分组['4.1']
+// 三个可选扩展（枚举置灰场景三件套）：
+//   window._新增控制逻辑['4.1'] = 规则摘要框 HTML（弹窗顶部说明）
+//   字段对象加 联动:'置灰切换_xx(this.value)'（enum 下拉 onchange，串内只用单引号）
+//   分组对象加 id:'grp_xx'；window._弹窗初始化['4.1'] = function(){...}（弹窗打开后执行一次初始置灰）
+function 打开表单弹窗(节编号, 模式, 行数据) {
+  var drawer = document.getElementById('表单弹窗面板'); var overlay = document.getElementById('overlay');
+  var body = document.getElementById('表单弹窗正文'); var titleEl = document.getElementById('表单弹窗标题');
+  if (!drawer || !body) return;
+  模式 = 模式 || '新增';
+  行数据 = 行数据 || null;
+  var 字段列表 = (window._表单字段按节 && window._表单字段按节[节编号]) ? window._表单字段按节[节编号] : [];
+  titleEl.textContent = 模式 + ' · ' + 节编号;
+  var html = '<div class="编辑卡片区">';
+  var 控制逻辑块 = (window._新增控制逻辑 && window._新增控制逻辑[节编号]) ? window._新增控制逻辑[节编号] : '';
+  if (控制逻辑块) html += 控制逻辑块;
+  function 取值(f) { return (行数据 && 行数据[f.名称] !== undefined && 行数据[f.名称] !== '') ? 行数据[f.名称] : (f.示例值 || ''); }
+  function 控件(f) {
+    if (f.编辑性 === '只读') return '<span class="field-readonly">' + (取值(f) || '系统自动生成') + '</span>';
+    if (f.基础类型 === 'enum') {
+      var opts = (f.枚举值 || '').split(/[、,，]/).filter(Boolean);
+      var ev = f.联动 ? ' onchange="' + f.联动 + '"' : '';
+      var cur = String(取值(f));
+      var o = '<select class="field-select"' + ev + '>';
+      for (var i = 0; i < opts.length; i++) o += '<option' + (opts[i] === cur ? ' selected' : '') + '>' + opts[i] + '</option>';
+      return o + '</select>';
+    }
+    if (f.基础类型 === '富文本') return '<textarea class="field-input" rows="3" placeholder="请输入">' + 取值(f) + '</textarea>';
+    return '<input class="field-input" value="' + 取值(f) + '" placeholder="请输入">';
+  }
+  function 渲染字段行(f) {
+    var row = '<div class="field-row"><span class="field-label">' + f.名称 + '</span>';
+    row += '<span class="field-control">' + 控件(f) + '<span class="field-type-tag">' + (f.类型原文 || f.基础类型 || '') + '</span>';
+    row += '<button class="field-info-btn" onclick="event.stopPropagation();显示字段弹窗(\'' + f.名称 + '\', event)">ⓘ</button></span></div>';
+    return row;
+  }
+  function 字段可在新增显示(f) { return !(模式 === '新增' && f.新增可见 === false); }
+  var 分组配置 = (window._新增字段分组 && window._新增字段分组[节编号]) ? window._新增字段分组[节编号] : null;
+  if (分组配置 && 分组配置.length > 0) {
+    for (var g = 0; g < 分组配置.length; g++) {
+      var 组 = 分组配置[g];
+      html += '<div class="field-card"' + (组.id ? ' id="' + 组.id + '"' : '') + '><div class="field-card-header"><h4>' + 组.组名 + '</h4></div><div class="field-card-body">';
+      for (var j = 0; j < 组.字段.length; j++) {
+        for (var k = 0; k < 字段列表.length; k++) {
+          if (字段列表[k].名称 === 组.字段[j]) { if (字段可在新增显示(字段列表[k])) html += 渲染字段行(字段列表[k]); break; }
+        }
+      }
+      html += '</div></div>';
+    }
+  } else {
+    html += '<div class="field-card"><div class="field-card-header"><h4>' + 模式 + '</h4></div><div class="field-card-body">';
+    if (字段列表.length === 0) html += '<div class="空状态">未注册弹窗字段（_表单字段按节 / _新增字段分组）</div>';
+    else for (var i = 0; i < 字段列表.length; i++) { if (字段可在新增显示(字段列表[i])) html += 渲染字段行(字段列表[i]); }
+    html += '</div></div>';
+  }
+  html += '</div>';
+  body.innerHTML = html;
+  overlay.classList.add('show'); drawer.classList.add('show');
+  if (window._弹窗初始化 && window._弹窗初始化[节编号]) { try { window._弹窗初始化[节编号](); } catch (e) {} }
+}
+function 关闭表单弹窗() { var d = document.getElementById('表单弹窗面板'); var o = document.getElementById('overlay'); if (d) d.classList.remove('show'); if (o) o.classList.remove('show'); }
+</script>
+<script id="js-弹窗">
+window._字段总库 = window._字段总库 || [];
+function 显示字段弹窗(字段名, 事件) {
+  var 弹窗 = document.getElementById('字段弹窗'); if (!弹窗) { 弹窗 = document.createElement('div'); 弹窗.id = '字段弹窗'; 弹窗.className = '字段弹窗'; document.body.appendChild(弹窗); }
+  var 信息 = null; var 总库 = window._字段总库 || []; for (var i = 0; i < 总库.length; i++) { if (总库[i].名称 === 字段名) { 信息 = 总库[i]; break; } }
+  if (!信息) { 弹窗.innerHTML = '<div class="弹窗正文">未找到字段信息</div>'; }
+  else { 弹窗.innerHTML = '<div class="弹窗头部"><span class="弹窗字段名">' + 信息.名称 + '</span><span class="弹窗类型标签 ' + (信息.基础类型 || '') + '">' + (信息.类型原文 || 信息.基础类型 || '') + '</span></div><div class="弹窗正文"><dl class="弹窗属性"><dt>字段类型</dt><dd>' + (信息.类型原文 || 信息.基础类型 || '—') + '</dd><dt>编辑性</dt><dd>' + (信息.编辑性 || '—') + '</dd><dt>数据来源</dt><dd>' + (信息.数据来源 || '—') + '</dd><dt>逻辑</dt><dd>' + (信息.逻辑 || '—') + '</dd><dt>用途</dt><dd>' + (信息.用途 || '—') + '</dd></dl></div>'; }
+  var 目标矩形 = 事件.target.getBoundingClientRect();
+  弹窗.style.left = Math.max(8, Math.min(目标矩形.left, window.innerWidth - 332)) + 'px';
+  弹窗.style.top = (目标矩形.bottom + 8) + 'px'; 弹窗.style.display = 'block'; 弹窗.classList.add('可见');
+  if (window._弹窗关闭处理器) { document.removeEventListener('click', window._弹窗关闭处理器); window._弹窗关闭处理器 = null; }
+  setTimeout(function() { window._弹窗关闭处理器 = function(e) { if (!弹窗.contains(e.target)) { 弹窗.classList.remove('可见'); document.removeEventListener('click', window._弹窗关闭处理器); window._弹窗关闭处理器 = null; } }; document.addEventListener('click', window._弹窗关闭处理器); }, 50);
+}
+</script>
+<script id="js-提示">
+function 显示提示(消息, 类型, 时长) {
+  类型 = 类型 || '信息'; 时长 = 时长 || 3000;
+  var 容器 = document.getElementById('提示容器'); if (!容器) { 容器 = document.createElement('div'); 容器.id = '提示容器'; 容器.className = '提示容器'; document.body.appendChild(容器); }
+  var el = document.createElement('div'); el.className = '提示 ' + 类型; el.textContent = 消息;
+  var close = document.createElement('span'); close.textContent = '×'; close.style.cssText = 'margin-left:auto;cursor:pointer;font-size:18px;opacity:0.7;';
+  close.onclick = function() { el.classList.add('消失'); setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 300); };
+  el.appendChild(close); 容器.appendChild(el);
+  requestAnimationFrame(function() { el.classList.add('显示'); });
+  setTimeout(function() { el.classList.add('消失'); setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 300); }, 时长);
+}
+// 行内「删除」按钮入口：二次确认后提示（演示环境不落库）。
+function 确认删除(节编号, 行数据) {
+  if (!confirm('确定删除该记录？删除后不可恢复。')) return;
+  显示提示('已删除（演示环境，不落库）', '成功', 2200);
+}
+</script>
+<script id="js-单元格截断">
+(function(){
+  var cells = document.querySelectorAll('.列表单元格:not(.操作列)');
+  for (var i = 0; i < cells.length; i++) {
+    var td = cells[i];
+    if (td.children.length > 0) continue;
+    var text = td.textContent || td.innerText || '';
+    td.innerHTML = '<span class="cell-clamp">' + text + '</span>';
+    td.setAttribute('title', text);
+  }
+})();
+</script>
+<script id="js-图片放大">
+function 放大图片(el) { var lb = document.getElementById('图片灯箱'); var img = document.getElementById('灯箱图片'); if (lb && img) { img.src = el.src; lb.classList.add('可见'); } }
+</script>
+<script>
+window._表单字段按节=window._表单字段按节||{};
+window._表单字段按节["4.1"]=[
+  {名称:"任务ID",类型原文:"number",基础类型:"number",编辑性:"只读",示例值:"1",数据来源:"系统预置",逻辑:"全局唯一且只读",用途:"识别主键",节编号:"4.1"},
+  {名称:"任务名称",类型原文:"string",基础类型:"string",编辑性:"只读",示例值:"记一次账",数据来源:"系统预置",用途:"列表主标识 + C 端展示标题",节编号:"4.1"},
+  {名称:"任务分组",类型原文:"enum",基础类型:"enum",枚举值:"日常任务、进阶任务",编辑性:"只读",示例值:"日常任务",数据来源:"系统预置",逻辑:"2 组共 9 项，只读",用途:"运营侧按业务类型筛选",节编号:"4.1"},
+  {名称:"积分值",类型原文:"number",基础类型:"number",示例值:"10",数据来源:"运营在编辑抽屉内填写",逻辑:"必填，≥0 的整数；为 0 时 C 端显示 +0 但不实际发放",用途:"完成该任务后获得的积分",节编号:"4.1"},
+  {名称:"排序号",类型原文:"number",基础类型:"number",示例值:"1",数据来源:"运营在编辑抽屉内填写",逻辑:"必填，≥1 的整数；决定 C 端展示顺序，允许重复",用途:"控制 C 端哪些任务排首屏",节编号:"4.1"},
+  {名称:"状态",类型原文:"enum",基础类型:"enum",枚举值:"启用、停用",示例值:"启用",数据来源:"运营切换开关",逻辑:"停用 = C 端不展示 + 后端不发放积分，两层同步关闭",用途:"临时下线某项任务",节编号:"4.1"},
+  {名称:"任务类型",类型原文:"enum",基础类型:"enum",枚举值:"循环任务、一次性任务",示例值:"循环任务",数据来源:"运营选择",逻辑:"循环任务 = 用户可反复完成，无触发次数上限；一次性任务 = 仅触发 1 次，后端校验去重",用途:"决定后端积分发放的去重逻辑",节编号:"4.1"},
+  {名称:"跳转类型",类型原文:"enum",基础类型:"enum",枚举值:"跳转路径、事件",示例值:"跳转路径",数据来源:"运营选择",逻辑:"跳转路径 = wx.navigateTo 到指定页面；事件 = 执行预置 JS 事件（当前仅支持分享）",用途:"前端决定「去完成」点击后的行为",节编号:"4.1"},
+  {名称:"跳转值",类型原文:"string",基础类型:"string",示例值:"pages/meal-record/index",数据来源:"运营填写（选填）",逻辑:"跳转类型=路径时填 pages/xxx/index；跳转类型=事件时固定选「分享」；空时 C 端不展示「去完成」按钮",用途:"前端执行跳转/事件时的参数值",节编号:"4.1"},
+  {名称:"图标",类型原文:"asset",基础类型:"string",示例值:"📝",数据来源:"运营选择 emoji 或上传 CDN URL；系统预置 9 项默认值",逻辑:"记账 📝 / 签到 📅 / 浏览团购 🔍 / 转外卖 🥡 / 转淘宝 🛍️ / 美团订单 🛵 / 淘宝闪购订单 🛒 / 3 单美团 🏆 / 3 单淘宝 🎁；运营可替换",用途:"C 端任务卡片左侧图标",节编号:"4.1"},
+  {名称:"主标题",类型原文:"string",基础类型:"string",示例值:"记一次账",数据来源:"运营编辑；默认取任务名称",逻辑:"默认与任务名称一致，限 12 字；运营改写仅影响 C 端展示，不改变任务标识",用途:"C 端任务卡片主标题",节编号:"4.1"},
+  {名称:"副标题",类型原文:"string",基础类型:"string",示例值:"消费得积分",数据来源:"运营编辑；3 单里程碑可留空走后端动态",逻辑:"普通任务手填固定文案，限 18 字；**3 单里程碑任务（8、9）副标题留空时触发后端动态生成**：0 单→还差 3 单解锁 +80 奖励 / 1 单→已完成 1/3 单还差 2 单 / 2 单→已完成 2/3 单还差 1 单 / ≥3 单→🎉 里程碑已达成（卡片同步变绿）。运营填写则覆盖动态逻辑",用途:"C 端任务卡片副标题，描述当前状态",节编号:"4.1"},
+  {名称:"更新时间",类型原文:"date",基础类型:"date",编辑性:"只读",新增可见:false,示例值:"2026-12-20 16:30",数据来源:"系统自动记录最近一次保存时间",逻辑:"yyyy-MM-dd HH:mm，仅编辑弹窗展示",用途:"追溯最近变更时间",节编号:"4.1"}
+];
+window._新增字段分组=window._新增字段分组||{};
+window._新增字段分组["4.1"]=[{组名:"基础信息",字段:["任务ID","任务名称","任务分组"]},{组名:"积分与排序",字段:["积分值","排序号"]},{组名:"任务类型",字段:["任务类型"]},{组名:"跳转配置",字段:["跳转类型","跳转值"]},{组名:"样式配置",字段:["图标","主标题","副标题"]},{组名:"状态",字段:["状态"]},{组名:"维护信息",字段:["更新时间"]}];
+
+window._表单字段按节["4.2"]=[
+  {名称:"功能ID",类型原文:"string",基础类型:"string",编辑性:"只读",示例值:"task_square",数据来源:"系统固定",逻辑:"全局唯一功能标识，只读",用途:"后端判断功能是否开启",节编号:"4.2"},
+  {名称:"功能名称",类型原文:"string",基础类型:"string",编辑性:"只读",示例值:"积分任务",数据来源:"系统固定",逻辑:"只读",用途:"运营侧识别名称",节编号:"4.2"},
+  {名称:"功能简介",类型原文:"string",基础类型:"string",示例值:"用户完成各类任务获取积分，促活核心模块",数据来源:"运营填写，限 60 字符",逻辑:"说明该功能做什么、放哪里",用途:"运营团队内部识别与对齐",节编号:"4.2"},
+  {名称:"功能总开关",类型原文:"enum",基础类型:"enum",枚举值:"启用、停用",示例值:"启用",数据来源:"运营切换开关",逻辑:"最高层级熔断，关闭后 C 端任务广场完全不展示、4.1 所有任务同步停发积分",用途:"一键关闭整个任务广场",节编号:"4.2"},
+  {名称:"对应页面路径",类型原文:"string",基础类型:"string",编辑性:"只读",示例值:"pages/task-square/index",数据来源:"由 4.3 页面路径登记页维护，本页只读展示",用途:"运营快速定位 C 端对应页面路径",节编号:"4.2"},
+  {名称:"所属页面",类型原文:"string",基础类型:"string",编辑性:"只读",示例值:"积分小程序>首页>积分任务入口",数据来源:"系统固定",逻辑:"只读",用途:"说明功能在 C 端哪里能找到",节编号:"4.2"},
+  {名称:"更新时间",类型原文:"date",基础类型:"date",编辑性:"只读",新增可见:false,示例值:"2026-12-20 16:30",数据来源:"系统自动记录",逻辑:"yyyy-MM-dd HH:mm",用途:"追溯配置变更时间",节编号:"4.2"}
+];
+window._新增字段分组["4.2"]=[{组名:"基础信息",字段:["功能ID","功能名称","功能简介","所属页面"]},{组名:"功能开关",字段:["功能总开关"]},{组名:"维护信息",字段:["更新时间"]}];
+
+window._表单字段按节["4.3"]=[
+  {名称:"路径ID",类型原文:"number",基础类型:"number",编辑性:"只读",示例值:"1",数据来源:"系统自增生成",逻辑:"只读",用途:"标识不同路径条目",节编号:"4.3"},
+  {名称:"页面名称",类型原文:"string",基础类型:"string",示例值:"积分任务",数据来源:"运营填写",逻辑:"必填，通常填功能对应的页面名",用途:"运营识别",节编号:"4.3"},
+  {名称:"页面路径",类型原文:"string",基础类型:"string",示例值:"pages/task-square/index",数据来源:"运营填写",逻辑:"必填；必须与小程序 app.json 中的 path 严格一致；格式校验",用途:"指向 C 端小程序的真实页面位置",节编号:"4.3"},
+  {名称:"类型",类型原文:"enum",基础类型:"enum",枚举值:"主页面、子页面、抽屉/弹层",示例值:"主页面",数据来源:"运营下拉选择",逻辑:"标记页面层级角色",用途:"帮助运营理解页面结构",节编号:"4.3"},
+  {名称:"更新时间",类型原文:"date",基础类型:"date",编辑性:"只读",新增可见:false,示例值:"2026-12-20 16:30",数据来源:"系统自动记录",用途:"追溯变更时间",节编号:"4.3"}
+];
+window._新增字段分组["4.3"]=[{组名:"路径信息",字段:["页面名称","页面路径","类型"]},{组名:"维护信息",字段:["路径ID","更新时间"]}];
+
+(window._字段总库||[]).push(
+{名称:"任务ID",类型原文:"number",基础类型:"number",编辑性:"只读",数据来源:"系统预置",用途:"识别主键",节编号:"4.1"},
+{名称:"任务名称",类型原文:"string",基础类型:"string",编辑性:"只读",数据来源:"系统预置",用途:"列表主标识 + C 端展示标题",节编号:"4.1"},
+{名称:"任务分组",类型原文:"enum",基础类型:"enum",枚举值:"日常任务、进阶任务",编辑性:"只读",数据来源:"系统预置",用途:"按业务类型筛选",节编号:"4.1"},
+{名称:"积分值",类型原文:"number",基础类型:"number",编辑性:"可编辑",数据来源:"运营在编辑抽屉内填写",逻辑:"必填 ≥0 整数",用途:"完成该任务后获得的积分",节编号:"4.1"},
+{名称:"排序号",类型原文:"number",基础类型:"number",编辑性:"可编辑",数据来源:"运营在编辑抽屉内填写",逻辑:"必填 ≥1 整数，允许重复",用途:"控制 C 端展示顺序",节编号:"4.1"},
+{名称:"状态",类型原文:"enum",基础类型:"enum",枚举值:"启用、停用",编辑性:"可编辑",数据来源:"运营切换开关",逻辑:"停用 = C 端不展示 + 后端不发积分",用途:"临时下线某项任务",节编号:"4.1"},
+{名称:"任务类型",类型原文:"enum",基础类型:"enum",枚举值:"循环任务、一次性任务",编辑性:"可编辑",数据来源:"运营选择",逻辑:"循环任务可反复完成无上限；一次性任务仅触发 1 次",用途:"决定后端积分发放去重逻辑",节编号:"4.1"},
+{名称:"跳转类型",类型原文:"enum",基础类型:"enum",枚举值:"跳转路径、事件",编辑性:"可编辑",数据来源:"运营选择",逻辑:"跳转路径=wx.navigateTo；事件=执行预置 JS（当前仅分享）",用途:"前端决定「去完成」后的行为",节编号:"4.1"},
+{名称:"跳转值",类型原文:"string",基础类型:"string",编辑性:"可编辑",数据来源:"运营填写（选填）",逻辑:"跳转类型=路径时填 pages/xxx/index；跳转类型=事件时固定「分享」；空时不展示按钮",用途:"前端执行跳转/事件时的参数值",节编号:"4.1"},
+{名称:"图标",类型原文:"asset",基础类型:"string",编辑性:"可编辑",数据来源:"运营选择 emoji 或上传 CDN URL，系统预置 9 项默认 emoji",逻辑:"运营可任意替换，支持 emoji 直接填或 CDN URL",用途:"C 端任务卡片左侧图标",节编号:"4.1"},
+{名称:"主标题",类型原文:"string",基础类型:"string",编辑性:"可编辑",数据来源:"运营编辑，默认取任务名称",逻辑:"限 12 字，仅影响 C 端展示不改变任务标识",用途:"C 端任务卡片主标题",节编号:"4.1"},
+{名称:"副标题",类型原文:"string",基础类型:"string",编辑性:"可编辑",数据来源:"运营编辑，3 单里程碑可留空走后端动态",逻辑:"普通任务手填固定文案限 18 字；**3 单里程碑（任务 8、9）留空→后端动态生成进度文案**：0 单→还差 3 单解锁 +80 奖励 / 1 单→已完成 1/3 单还差 2 单 / 2 单→已完成 2/3 单还差 1 单 / ≥3 单→🎉 里程碑已达成（卡片同步变绿）；运营填写则覆盖动态逻辑",用途:"C 端任务卡片副标题，里程碑任务让用户实时感知订单进度",节编号:"4.1"},
+{名称:"更新时间",类型原文:"date",基础类型:"date",编辑性:"只读",新增可见:false,数据来源:"系统自动记录",用途:"追溯最近变更时间",节编号:"4.1"},
+{名称:"功能ID",类型原文:"string",基础类型:"string",编辑性:"只读",数据来源:"系统固定",用途:"后端判断功能是否开启",节编号:"4.2"},
+{名称:"功能名称",类型原文:"string",基础类型:"string",编辑性:"只读",数据来源:"系统固定",用途:"运营侧识别名称",节编号:"4.2"},
+{名称:"功能简介",类型原文:"string",基础类型:"string",编辑性:"可编辑",数据来源:"运营填写 限60字符",用途:"运营团队内部识别与对齐",节编号:"4.2"},
+{名称:"功能总开关",类型原文:"enum",基础类型:"enum",枚举值:"启用、停用",编辑性:"可编辑",数据来源:"运营切换开关",逻辑:"最高层级熔断",用途:"一键关闭整个任务广场",节编号:"4.2"},
+{名称:"对应页面路径",类型原文:"string",基础类型:"string",编辑性:"只读",数据来源:"由 4.3 维护",用途:"运营快速定位页面路径",节编号:"4.2"},
+{名称:"所属页面",类型原文:"string",基础类型:"string",编辑性:"只读",数据来源:"系统固定",用途:"说明功能在 C 端哪里能找到",节编号:"4.2"},
+{名称:"路径ID",类型原文:"number",基础类型:"number",编辑性:"只读",数据来源:"系统自增",用途:"标识不同路径条目",节编号:"4.3"},
+{名称:"页面名称",类型原文:"string",基础类型:"string",编辑性:"可编辑",数据来源:"运营填写",用途:"运营识别",节编号:"4.3"},
+{名称:"页面路径",类型原文:"string",基础类型:"string",编辑性:"可编辑",数据来源:"运营填写",逻辑:"必填；必须与 app.json path 严格一致；格式校验",用途:"指向 C 端小程序真实页面位置",节编号:"4.3"},
+{名称:"类型",类型原文:"enum",基础类型:"enum",枚举值:"主页面、子页面、抽屉/弹层",编辑性:"可编辑",数据来源:"运营下拉选择",用途:"标记页面层级角色",节编号:"4.3"}
+);
+</script>
+</body>
+</html>
