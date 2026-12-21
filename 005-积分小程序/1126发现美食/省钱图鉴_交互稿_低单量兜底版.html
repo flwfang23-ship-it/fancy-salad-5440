@@ -3011,6 +3011,26 @@
   .fc-card-main .friend-rate-line{margin-top:5px;padding:5px 8px;}
   .fc-card-foot{font-size:10px;color:var(--ink-3);margin-bottom:12px;}
 </style>
+<style id="rawq-style">
+/* ==== 明细清洗 · 原始商品名溯源 ==== */
+.rawq{position:relative;z-index:5;display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:3px;
+  border:1px solid #d9c3b0;background:#fffdf9;border-radius:50%;font:700 9px/1 Arial;color:#b06a3a;
+  cursor:pointer;vertical-align:middle;padding:0;transition:.15s;flex:none}
+.rawq:hover{background:#bd5b2c;border-color:#bd5b2c;color:#fff}
+.rawq:focus-visible{outline:2px solid #bd5b2c;outline-offset:1px}
+#rawDialog{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+  background:rgba(24,18,14,.55);padding:20px;font-family:inherit}
+#rawDialog.show{display:flex}
+#rawDialog .rdCard{width:100%;max-width:320px;background:#fff;border-radius:16px;padding:18px 18px 16px;
+  box-shadow:0 16px 44px rgba(0,0,0,.22)}
+#rawDialog .rdHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#rawDialog .rdHead b{font-size:15px;color:#bd5b2c}
+#rawDialog .rdHead button{border:0;background:none;font-size:22px;line-height:1;color:#999;cursor:pointer;padding:0 2px}
+#rawDialog .rdBody p{margin:0 0 8px;padding:10px 12px;background:#fdf6f0;border-radius:10px;
+  font-size:13px;color:#3d3129;line-height:1.55;word-break:break-all}
+#rawDialog .rdFoot{font-size:11px;color:#a08d7f;margin-top:4px}
+#rawDialog .rdTip{font-size:11px;color:#9a8b80;margin-top:10px;line-height:1.5}
+</style>
 </head>
 <body>
 
@@ -8216,6 +8236,100 @@ window.R06API={
       advanceCatBubble();
     }
   }, 2800);
+})();
+</script>
+<script>
+/* ==== 明细清洗 · 原始商品名溯源（复刻自吃喝小报预演页） ==== */
+(function(){
+  // 清洗名 -> 原始（未处理）商品名。稿子为 mock 数据，用一批带规格/备注/配送说明的原始名
+  // 展示"去规格、去营销词、去配送说明"的清洗逻辑；开发可直接替换成接口 goods_title。
+  var RAW_MAP = {
+    '豚骨拉面':    ['豚骨拉面（加溏心蛋、叉烧）大份 不要葱花'],
+    '草莓蛋糕':    ['草莓蛋糕6寸 生日蛋糕 同城配送'],
+    '咖喱虾饭':    ['咖喱虾饭 微辣 多加饭 加茶叶蛋'],
+    '牛肉汉堡':    ['牛肉汉堡套餐 双层 加薯条可乐 0.99元享卤蛋一个'],
+    '鸡肉沙拉':    ['鸡肉沙拉 低脂餐 送到男寝楼下 不要餐具'],
+    '抹茶奶茶':    ['QQ美莓奶茶,米麻薯草莓奶绿（已去噪清洗）'],
+    // R06 契约数据里出现的清洗名，一并覆盖
+    '鸡杂刀削面':  ['鸡杂刀削面,牛肉刀削面（已清洗）'],
+    '三拼霸霸奶茶':['三拼霸霸奶茶,不需要餐具','QQ美莓奶茶,米麻薯草莓奶绿（已去噪清洗）'],
+    '大份隆江猪脚饭':['大份隆江猪脚饭+半个蛋'],
+    '肉酱滑蛋饭':  ['肉酱滑蛋饭,不要葱'],
+    '双人汉堡小食拼':['双人鸡腿汉堡+小食拼盘']
+  };
+
+  function escHtml(s){return String(s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  // 只对"叶子文本恰好等于某个清洗名"挂问号，叙述性整句不会被误伤
+  function decorate(root){
+    if(!root||root.nodeType!==1)return;
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),hit=[],n;
+    while(n=walker.nextNode()){
+      var t=n.nodeValue.trim();
+      if(t && Object.prototype.hasOwnProperty.call(RAW_MAP,t) && n.parentElement &&
+         !n.parentElement.querySelector(':scope > .rawq')) hit.push(n);
+    }
+    hit.forEach(function(tn){
+      var key=tn.nodeValue.trim();
+      var b=document.createElement('button');
+      b.className='rawq'; b.type='button';
+      b.setAttribute('data-rawkey',key);
+      b.textContent='?'; b.title='查看原始商品名';
+      b.setAttribute('aria-label','查看原始商品名：'+key);
+      tn.parentElement.appendChild(b);
+    });
+  }
+
+  function showRawDialog(name){
+    var raws=RAW_MAP[name]||[];
+    var d=document.getElementById('rawDialog');
+    if(!d){d=document.createElement('div');d.id='rawDialog';document.body.appendChild(d);}
+    d.innerHTML='<div class="rdCard" role="dialog" aria-label="原始商品名">'+
+      '<div class="rdHead"><b>原始商品名</b><button type="button" id="rawClose" aria-label="关闭">×</button></div>'+
+      '<div class="rdBody">'+(raws.map(function(r){return '<p>'+escHtml(r)+'</p>';}).join('')||'<p>（无）</p>')+'</div>'+
+      '<div class="rdFoot">小报里显示为：'+escHtml(name)+'</div>'+
+      '<div class="rdTip">商品名已做去规格 / 去备注 / 去配送说明处理，点问号可核对原始名。</div></div>';
+    d.classList.add('show');
+  }
+
+  // capture 阶段拦截，避免被原稿两套 click 监听吞掉
+  document.addEventListener('click',function(ev){
+    var q=ev.target.closest && ev.target.closest('.rawq');
+    if(q){ev.stopPropagation();ev.preventDefault();showRawDialog(q.getAttribute('data-rawkey'));return;}
+    if(ev.target.id==='rawClose' || ev.target.id==='rawDialog'){
+      ev.stopPropagation();ev.preventDefault();
+      var d=document.getElementById('rawDialog');if(d)d.classList.remove('show');
+    }
+  },true);
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'){var d=document.getElementById('rawDialog');if(d)d.classList.remove('show');}
+  });
+
+  // 全页面 DOM 变化后补挂问号：两套渲染系统（#screen 与 r06-root）都能覆盖
+  function scanAll(){
+    ['screen','r06-home','r06-scroll','r06-sheet'].forEach(function(id){
+      var el=document.getElementById(id);if(el)decorate(el);
+    });
+  }
+  scanAll();
+  var mo=new MutationObserver(function(muts){
+    var touched=false;
+    muts.forEach(function(m){
+      if(m.type==='childList'){
+        m.addedNodes.forEach(function(node){
+          if(node.nodeType===1){decorate(node);touched=true;}
+          else if(node.nodeType===3&&node.parentElement){decorate(node.parentElement);touched=true;}
+        });
+      }else if(m.type==='characterData'&&m.target.parentElement){
+        decorate(m.target.parentElement);touched=true;
+      }
+    });
+    // 兜底：整体替换（innerHTML）后，重新扫一遍已知容器
+    if(touched)scanAll();
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  window.__rawqReady=true;
 })();
 </script>
 </body>
