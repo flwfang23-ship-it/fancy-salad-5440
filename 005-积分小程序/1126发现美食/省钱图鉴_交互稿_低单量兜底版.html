@@ -3014,8 +3014,6 @@
   .cover18 .copy18 small{display:block;font-size:clamp(11px,4.4cqw,14px);margin-top:11px;font-weight:650}
   .cover18 .mascot18{position:absolute;bottom:-7%;right:1%;width:28%;filter:drop-shadow(0 3px 3px #18342c16);transform:rotate(-6deg)}
   .cover18 .sprig18{position:absolute;top:29%;left:12%;color:#80a78b;transform:rotate(-17deg)}
-  .hero18 .cover18 .copy18 b{font-size:clamp(22px,8cqw,29px)}
-  .meal18 .hero18 .cover18{aspect-ratio:1.47}
   .cover18.warm18{background:linear-gradient(130deg,#fff4df,#f5dfca);color:#653115}
   .cover18.warm18 .sprig18{color:#cd925e}
   .cover18.warm18 .flag18{border-color:#c98054}
@@ -3029,9 +3027,6 @@
     .bottom-drawer .meal18 .safe18{margin:7px 0 0}
     .bottom-drawer .meal18 .caption18{margin:5px 0;font-size:14px}
     .bottom-drawer .meal18 .wxfoot18{padding-top:5px;margin-top:6px}
-    .hero18 .cover18 .copy18 b{font-size:22px}
-    .meal18 .hero18 .cover18{aspect-ratio:1.6}
-    .meal18 .coupon18{margin-top:9px}
     .meal18 .bar18{padding-block:8px max(10px,env(safe-area-inset-bottom))}
   }
   .meal18 .confirm18 .ghost18{background:#f0f0f0;color:#222}
@@ -3055,20 +3050,23 @@
   .meal18 .bubble18{align-items:flex-start;margin:17px auto 10px;max-width:355px;gap:10px}
   .bubble18 .ticket18{border-radius:6px;margin:0;position:relative;box-shadow:none}
   .bubble18 .ticket18:before{content:"";position:absolute;top:13px;left:-6px;border-right:7px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
-  .meal18 .hero18{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 2px 10px #1d192007}
-  .hero18 .cover18{border-radius:0}
 
-  .meal18 .coupon18{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border-radius:16px;padding:15px 13px;margin-top:12px;text-align:left}
-  .coupon18 .value18{color:#a54618;font-size:12px;font-weight:650;line-height:1.15;flex:none;text-align:center;border-right:1px dashed #e3c6b2;padding:3px 12px 3px 0}
-  .value18 strong{font-size:26px;letter-spacing:-1px}
-  .coupon18 span:nth-child(2){flex:1}
-  .meal18 .link18{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--tc);min-height:44px}
-  .meal18 .call18{padding:0 12px;min-height:34px;display:inline-flex;align-items:center;background:var(--pale);border-radius:50px;color:var(--tc);font-weight:700;font-size:12px}
+  .today19{width:100%;display:flex;align-items:center;text-align:left;gap:11px;padding:11px 14px 11px 11px;background:#fff;border:1px solid #ededf0;border-radius:18px;margin:0 0 14px;color:#202022;box-shadow:0 2px 9px #1a1b2204}
+  .today19:active{background:#f8f8fa}
+  .today19 img{width:50px;height:50px;object-fit:cover;border-radius:13px;flex:none}
+  .today19-copy{display:grid;flex:1;gap:4px;min-width:0}
+  .today19-copy span{color:#65656d;font-size:12px;line-height:1.4}
+  .today19-copy b{font-size:16px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .today19 small{font-size:11px;color:#995024;background:#fff2e8;border-radius:8px;padding:4px 7px;font-weight:650}
+  .today19 svg{color:#87878d}
+  .friend19 .cover18{aspect-ratio:1.55;border-radius:17px}
+  .friend19 .safe18{margin:14px auto 0;font-size:12px;line-height:1.6}
+  @container phone (max-width:345px){.today19{gap:8px}.friend19 .safe18{font-size:11px}}
   .meal18 .mid18{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;margin:auto;max-width:350px;padding:30px 6px}
   .meal18 .pill18{background:#e9f3ed;color:#376346;border-radius:8px;font-weight:650;font-size:12px;padding:4px 8px;display:inline-flex;align-items:center;gap:4px}
   .meal18 .key18{user-select:all;-webkit-user-select:all;font-size:18px;font-weight:750;overflow-wrap:anywhere}
   @container phone (max-width:345px){
-    .meal18 .panel18,.meal18 .scroll18{padding:12px}.meal18 .photo18{width:66px;height:66px}.meal18 .coupon18{gap:8px;padding:12px 10px}
+    .meal18 .panel18,.meal18 .scroll18{padding:12px}.meal18 .photo18{width:66px;height:66px}
     .meal18 .cta18{font-size:14px}.meal18 .bubble18{gap:8px}.meal18 .ticket18{padding:10px}
   }
 </style>
@@ -3104,7 +3102,7 @@
       <div class="s">低单量兜底版 · 底部圆圈神券与吃喝小报全链路</div>
       <div class="rail-meta">
         <span>方案 V1.0</span>
-        <span>HTML R18</span>
+        <span>HTML R19</span>
         <span>2026-12-21</span>
       </div>
       <div class="mode-switch" role="tablist" aria-label="目录模式">
@@ -3979,12 +3977,13 @@ window.R06API={
             { h: "核心抽屉", items: ["sheet-coupons", "sheet-rule", "sheet-date-meals", "sheet-history-orders"] },
             { h: "吃喝小报（近30天）", items: ["sheet-digest-0", "sheet-digest-1", "sheet-digest-2", "sheet-digest-3", "sheet-digest-6", "sheet-digest-detail", "sheet-digest-outside", "sheet-digest-share"] },
             { h: "账单小票（近30天）", items: ["sheet-receipt-empty", "sheet-receipt-ready"] },
-            { h: "复购与分享", items: ["sheet-order-action", "sheet-order-share", "sheet-share-wx"] },
+            { h: "复购与分享", items: ["sheet-order-action", "sheet-order-share", "sheet-friend-sharecard", "sheet-share-wx"] },
             { h: "领券跳转链路", items: ["sheet-copy-kw", "sheet-wx-jump"] }
           ],
           sheets: [
             { key: "sheet-order-action", name: "再来一单（订单操作抽屉）", chg: "modified" },
             { key: "sheet-order-share", name: "分享好友（发送前预览）", chg: "modified" },
+            { key: "sheet-friend-sharecard", name: "好友分享给你的商品（吃同款）", chg: "modified" },
             { key: "sheet-coupons",        name: "神券中心",       chg: "modified" },
             { key: "sheet-rule",           name: "预计已省怎么算", chg: "modified" },
             { key: "sheet-date-meals",     name: "日历单日明细",   chg: "modified" },
@@ -4075,18 +4074,12 @@ window.R06API={
       items: [
         {
           n: "好友分享", k: "friend", tag: "FR",
-          desc: "从朋友发来的餐品卡进入，跟点或领券，再查看自己的首单。",
+          desc: "好友从首页弹窗吃同款，跳转后查看自己的首单。",
           frames: [
-            { key: "friend-order", name: "好友的这一单", kind: "friend", chg: "modified" },
-            { key: "friend-missing", name: "分享失效", kind: "friend", chg: "new" },
             { key: "friend-pending", name: "回流 · 等待同步", kind: "friend", chg: "new" },
             { key: "friend-first", name: "我的第一单", kind: "friend", chg: "new" }
           ],
-          sheets: [
-            { key: "sheet-friend-sharecard", name: "查看朋友原卡", chg: "modified" },
-            { key: "sheet-friend-coupon", name: "同平台可领券", chg: "new" },
-            { key: "sheet-friend-search", name: "同款搜索词", chg: "new" }
-          ]
+          sheets: []
         }
       ]
     },
@@ -4198,7 +4191,7 @@ window.R06API={
       g: "分享拉新 · 新用户",
       items: [
         {
-          id: "F04", n: "好友分享拉新", sub: "分享 → 跟点 → 首单",
+          id: "F04", n: "好友分享拉新", sub: "分享 → 首页吃同款 → 首单",
           start: "按角色查看，虚线分组内可直接定位各状态",
           lanes: [
             { g:"我 · 分享这一单", steps:[
@@ -4209,21 +4202,21 @@ window.R06API={
             ]},
             { g:"好友 · 打开小程序",steps:[
               {t:"聊天里的小程序卡",s:"从好友视角点开整张卡片",k:"wx-share-pop",ext:true},
-              {t:"好友的这一单",s:"免登录浏览，可跟点、先领券或只逛逛",k:"friend-order"},
-              {t:"回看原卡",s:"只读查看，关闭回到同一餐",k:"friend-order",autoSheet:"sheet-friend-sharecard"},
-              {t:"先领券",s:"选同平台券，实际优惠看平台",k:"friend-order",autoSheet:"sheet-friend-coupon"}
+              {t:"首页自动弹出商品",s:"点微信卡片直达图鉴首页，弹出好友分享商品",k:"home-0",tier:0,share:"auto",autoSheet:"sheet-friend-sharecard"},
+              {t:"首页 · 今日入口",s:"关闭后保留入口，今天可反复查看",k:"home-0",tier:0,share:"entry"},
+              {t:"从入口重新打开",s:"同一个商品弹窗，底部仅有吃同款",k:"home-0",tier:0,share:"again",autoSheet:"sheet-friend-sharecard"}
             ]},
-            {g:"好友 · 跟点与回流",steps:[
-              {t:"跟点同款",s:"复制菜名，前往原平台搜索",k:"friend-order",autoSheet:"sheet-friend-search"},
-              {t:"确认跳转",s:"取消返回上一步，允许才离开",k:"friend-order",autoSheet:"sheet-wx-jump"},
+            {g:"好友 · 吃同款与回流",steps:[
+              {t:"搜索词已复制",s:"与再来一单共用弹窗，显示菜名和原平台",k:"home-0",tier:0,share:"copy",autoSheet:"sheet-copy-kw"},
+              {t:"确认跳转",s:"取消返回搜索词弹窗，允许才离开",k:"home-0",tier:0,share:"confirm",autoSheet:"sheet-wx-jump"},
               {t:"外卖平台",s:"预演完成下单或未下单返回",k:"friend-platform",ext:true},
               {t:"等待订单同步",s:"未确认前不增加单量",k:"friend-pending"},
               {t:"我的第一单",s:"只展示新用户自己的确认结果",k:"friend-first"}
             ]},
             {g:"异常与退出",steps:[
-              {t:"复制受限",s:"长按选取，也可重试复制",k:"friend-order",autoSheet:"sheet-friend-search",manual:true},
-              {t:"分享失效",s:"不展示朋友数据，可进入自己的图鉴",k:"friend-missing"},
-              {t:"只逛逛",s:"新客 0 单首页，不导入朋友的记录",k:"home-0",tier:0}
+              {t:"复制受限",s:"长按菜名手动复制",k:"home-0",tier:0,share:"copy",autoSheet:"sheet-copy-kw",manual:true},
+              {t:"次日首页",s:"入口已移除，不再自动弹出",k:"home-0",tier:0,share:"expired"},
+              {t:"已有订单的首页",s:"好友商品入口与本人的订单分开显示",k:"home-has-order",tier:2,share:"entry"}
             ]}
           ]
         }
@@ -4524,7 +4517,7 @@ window.R06API={
     },
     "sheet-copy-kw": {
       sections: [
-        { h: "页面入口", rel: "或", rows: ["在「再来一单」抽屉点击「复制搜索词」", "在好友落地页点击「跟点同款」", "在订单详情点击「领同款外卖神券」复购"] },
+        { h: "页面入口", rel: "或", rows: ["在订单抽屉点击「再来一单」", "在首页好友商品弹窗点击「吃同款」", "在订单详情点击「领同款外卖神券」复购"] },
         { h: "平台锁定", warn: true, rows: ["历史订单已有明确平台来源，只提供「去美团下单」或「去饿了么下单」单一主按钮，不做跨平台选择", "神券中心领券不经过此弹窗，直接弹出微信原生跳转确认"] }
       ],
       items: [
@@ -4534,7 +4527,7 @@ window.R06API={
       modules: [
         {
           name: "模块 1 · 搜索词与锁定平台",
-          rule: "仅历史订单复购路径进入",
+          rule: "复购与好友吃同款共用（规则 / 无 AI）",
           fields: [
             {
               id: "FD-CKW-01",
@@ -4543,7 +4536,7 @@ window.R06API={
               source: "触发订单的菜品名或团券名称（state.copiedKw）",
               display: "焦糖浅底可全选胶囊块，加粗展示",
               fallback: "跳转失败异常态时上方标题变为「请长按下方搜索词复制」",
-              action: "进入抽屉自动写入剪贴板，支持长按手动复制"
+              action: "点击再来一单或吃同款时写入剪贴板，支持长按手动复制"
             },
             {
               id: "FD-CKW-02",
@@ -5731,7 +5724,7 @@ window.R06API={
     orderActionRecId: null,    // 再来一单抽屉当前订单记录 ID
     customScores: {},          // 非 R06 演示入账单评分兜底存储
     ownMeal: null,
-    friendOrder: null, includeRating: true, recipient: 0, friendCoupon: null,
+    friendOrder: null, includeRating: true, recipient: 0, todayShare:null, shareStage:"", friendCopy:false,
     manualCopy: false, backToOrder: false, jumpFrom: null, senderHost: "home-has-order", sourceSheet: null,
     copyRun: 0, friendScore: null
   };
@@ -5991,6 +5984,7 @@ window.R06API={
     }
     if (SHEET_DEFS[key]) { openSheet(key, opts); return; }
     if (ROUTES[key]) {
+      state.friendCopy=false;state.jumpFrom=null;
       const r = ROUTES[key];
       state.current = key;
       state.activePageKey = r.pageKey;
@@ -6016,6 +6010,12 @@ window.R06API={
   function openSheet(sheetKey, opts = {}) {
     if (!SHEET_DEFS[sheetKey]) return;
     /* §4.5 菜单纯净化：打开抽屉绝不修改 state.current（除非流程步明确指定宿主页） */
+    if(sheetKey==="sheet-friend-sharecard"){
+      if(!activeShare()) rememberShare(receivedMeal(),false);
+      state.shareStage=opts.fromEntry?"again":"auto";
+    }
+    state.friendCopy=!!opts.friendCopy;
+    if(!state.friendCopy)state.jumpFrom=null;
     if(sheetKey==="sheet-order-share")document.querySelector(".toast-pill")?.remove();
     if (sheetKey==="sheet-order-action" && state.sheet!=="sheet-order-share") {
       state.sourceSheet=state.sheet==="sheet-history-orders" || state.sheet==="sheet-digest-detail" ? state.sheet : null;
@@ -6045,8 +6045,12 @@ window.R06API={
       state.backToOrder=false;
       return openSheet("sheet-order-action");
     }
-    if (state.sheet==="sheet-wx-jump" && state.current==="friend-order" && state.jumpFrom)
-      return openSheet(state.jumpFrom);
+    if (state.sheet==="sheet-wx-jump" && state.friendCopy && state.jumpFrom)
+      return openSheet(state.jumpFrom,{friendCopy:true,fromOrder:true});
+    if(state.sheet==="sheet-friend-sharecard" || state.friendCopy){
+      state.shareStage=activeShare()?"entry":"expired";
+      state.friendCopy=false;state.jumpFrom=null;
+    }
     if (state.sheet==="sheet-order-action" && state.sourceSheet) {
       const restore=state.sourceSheet;
       state.sourceSheet=null;
@@ -6081,16 +6085,22 @@ window.R06API={
     state.sourceSheet=null; state.backToOrder=false;state.jumpFrom=null;
     if (flowId==="F04" || flowId==="F02") {
       state.orderActionRecId=null;state.orderActionIdx=0;state.senderHost="home-has-order";
-      state.friendOrder=null;state.recipient=0;state.friendCoupon=null;state.includeRating=true;
+      state.friendOrder=null;state.recipient=0;state.includeRating=true;
       state.ownMeal=s.k==="friend-first"?sampleMeal():null;state.manualCopy=!!s.manual;state.friendScore=null;state.exception="normal";
       state.backToOrder=s.autoSheet==="sheet-order-share";
       if(flowId==="F04" && stepIdx>=2){
         state.friendOrder=sampleMeal();
         state.wxPlat=state.friendOrder.platform;state.copiedKw=state.friendOrder.name;
-        state.jumpFrom="sheet-friend-search";
+        if(s.share==="confirm")state.jumpFrom="sheet-copy-kw";
       }
       if(flowId==="F02" && stepIdx>=3){state.wxPlat="美团";state.copiedKw="豚骨拉面";}
     }
+    state.friendCopy=s.share==="copy"||s.share==="confirm";
+    state.shareStage=s.share||"";
+    state.todayShare=null;
+    if(s.share && s.share!=="expired")rememberShare(state.friendOrder,false);
+    if(s.share==="expired")state.friendOrder=null;
+    if(s.share)state.lastTabRoute=s.k;
     if (typeof s.tier === "number") setTier(s.tier);
     if (s.pickedDate) state.selectedDate = s.pickedDate;
     if (s.detailId) state.detailOrderId = s.detailId;
@@ -6337,7 +6347,7 @@ window.R06API={
       <div class="main-scroll has-bottom-fab">
         <section class="hero-banner-wrap">${renderHomeHero(sum)}</section>
         ${exceptionBannerHTML()}
-
+        ${todayEntry()}
         <section class="bento-grid" style="margin-bottom:16px;">
           <button type="button" class="bento-main r06-scope r06-card" data-go="sheet-digest-auto" data-digest-trigger="manual" aria-label="打开吃喝小报">${window.R06API.frontPageInner()}</button>
 
@@ -6578,26 +6588,77 @@ window.R06API={
     `;
   }
 
-  function offers18(m){return OFFERS.filter(o=>o.platform===m.platform);}
-  function coupon18(o,choose=false){
-    if(!o)return "";
-    return `<button class="coupon18" data-meal="${choose?"claim":"coupons"}" data-offer="${o.id}" data-field-id="FR-COUPON-${o.id}">
-      <span class="value18">最高<br>¥<strong>${o.officialText.replace(/\D/g,"")}</strong></span>
-      <span><b style="font-size:14px">${safe18(o.name)}</b><br><small class="desc18">以平台实际可领为准</small></span>
-      <span class="call18">${choose?"去领券":"先领券"}</span></button>`;
+  // 以打开卡片的本地自然日为准，目录定位只用内存样例。
+  const todayKey="food-guide/received-meal/v1";
+  let shareTimer;
+  function dayStamp(){
+    const d=new Date();
+    return [d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");
+  }
+  function activeShare(){
+    const x=state.todayShare;
+    return x && x.day===dayStamp()?x.meal:null;
+  }
+  function rememberShare(m,persist){
+    if(!m?.name || !["美团","饿了么"].includes(m.platform))return;
+    const meal=Object.freeze({
+      name:String(m.name),platform:m.platform,
+      image:Object.values(PHOTO_THUMBS).includes(m.image)?m.image:"./assets/hero_canteen.jpg",
+      rating:["还想再吃","一般般","有点踩雷"].includes(m.rating)?m.rating:""
+    });
+    state.todayShare={day:dayStamp(),meal};
+    if(persist)try{localStorage.setItem(todayKey,JSON.stringify(state.todayShare));}catch{}
+    clearTimeout(shareTimer);
+    const next=new Date();next.setHours(24,0,0,0);
+    shareTimer=setTimeout(checkShareDay,Math.max(1,next.getTime()-Date.now()+50));
+  }
+  function checkShareDay(){
+    if(!state.todayShare || activeShare())return;
+    state.todayShare=null;state.shareStage="expired";
+    try{
+      if(JSON.parse(localStorage.getItem(todayKey))?.day!==dayStamp())localStorage.removeItem(todayKey);
+    }catch{}
+    if(state.sheet==="sheet-friend-sharecard"){state.sheet=null;state.copyRun++;}
+    if(ROUTES[state.current]?.kind==="home")renderAll();
+  }
+  function restoreShare(){
+    try{
+      const x=JSON.parse(localStorage.getItem(todayKey));
+      if(x?.day===dayStamp())rememberShare(x.meal,false);
+      else if(x)localStorage.removeItem(todayKey);
+    }catch{}
+  }
+  function todayEntry(){
+    const m=activeShare();
+    return m?`<button type="button" class="today19" data-public-meal data-meal="reopen" data-field-id="FR-ENTRY" aria-haspopup="dialog">
+      <img src="${m.image}" alt=""><span class="today19-copy">
+        <span>好友分享给你的商品</span><b>${safe18(m.name)}</b>
+      </span><small>仅今日</small>${ico18("right",17)}</button>`:"";
+  }
+  function openReceived(m,fromCard){
+    state.friendOrder=m;
+    if(fromCard){
+      rememberShare(m,true);
+      state.current="home-0";state.lastTabRoute="home-0";state.activePageKey="home";
+      state.sheet=null;state.exception="normal";
+      setTier(0);
+    }else if(!activeShare()){
+      state.current=state.tier?"home-has-order":"home-0";state.activePageKey="home";
+      state.sheet=null;state.shareStage="expired";renderAll();return;
+    }
+    if(!fromCard && ROUTES[state.current]?.kind!=="home"){
+      state.current=state.tier?"home-has-order":"home-0";state.activePageKey="home";
+    }
+    openSheet("sheet-friend-sharecard",{fromEntry:!fromCard});
   }
   function renderFriendOrderView(){
     const m=state.current==="friend-first"?(state.ownMeal||sampleMeal()):receivedMeal(),name=safe18(m.name),platform=safe18(m.platform);
     function page(header,body,footer=""){
       return `<div class="meal18 page18" data-public-meal>${header}<div class="scroll18">${body}</div>${footer?`<div class="bar18">${footer}</div>`:""}</div>`;
     }
-    if(state.current==="friend-missing"){
-      return page(nav18("省钱图鉴","browse"),`<div class="mid18" data-field-id="FR-EMPTY"><img width="125" src="./assets/clay_bubble_list.png" alt=""><h2>这张分享卡已失效</h2><p class="desc18">可以请朋友重新分享，或去图鉴看看今天的外卖券。</p></div>`,cta18("browse","去逛省钱图鉴"));
-    }
     if(state.current==="friend-platform"){
       return page(nav18(platform+"外卖","open"),`<div class="panel18"><span class="pill18">外部平台演示</span>
         <div class="row18" style="margin-top:18px;background:#f5f5f7;border-radius:12px;padding:12px">${ico18("search")}<b>${name}</b></div>
-        ${state.friendCoupon?`<div style="margin-top:15px"><b>${safe18(state.friendCoupon.name)}</b><p class="desc18">在平台领取，结算时确认是否可用。</p></div>`:""}
         <div class="row18" style="margin-top:20px"><img src="${m.image}" class="photo18" alt=""><div><b>${name}</b><p class="desc18">商家、库存和价格以${platform}为准</p></div></div>
       </div>`,cta18("paid","模拟已下单，返回小程序")+`<button class="text18" style="width:100%" data-meal="open">暂不下单，返回</button>`);
     }
@@ -6611,16 +6672,7 @@ window.R06API={
         <div class="rate18" data-field-id="FR-SCORE"><b>${state.friendScore===null?"给你的第一餐盖个章":"已记下你的评价"}</b><div class="rates18">${window.R06API.ratingLabels().map((label,i)=>`<button class="score18" data-meal="score" data-score="${i}" aria-pressed="${state.friendScore===i}">${face18(i)}${label}</button>`).join("")}</div></div>
       </section>`,cta18("open","再看看朋友的分享","card","ghost18"));
     }
-    const offer=offers18(m)[0];
-    return page(nav18("好友的这一单","chat"),`<div class="hero18">
-        <div class="row18 spread18" style="padding:7px 15px"><div class="row18"><span class="avatar18" style="border-radius:50%;background:#fff0d5;width:32px;height:32px;font-size:13px">宁</span><b>阿宁分享给你</b></div>
-          <button class="link18" data-meal="original">查看原卡${ico18("right",14)}</button></div>
-        ${cover18(m)}
-        <div class="row18" style="padding:17px 16px"><span style="display:grid;place-items:center;border-radius:14px;width:42px;height:42px;background:#f5f5f7;flex:none;color:#575963">${ico18("search",21)}</span><div><b>想点同款？</b><p class="desc18" style="margin-top:3px">复制菜名，去${platform}搜索附近门店。</p></div></div>
-      </div>
-      ${coupon18(offer)}
-      <div class="safe18">${ico18('lock',14)}朋友的订单不会计入你的账本</div>`,
-      `<div class="dock18" style="grid-template-columns:0.82fr 1.18fr">${cta18(state.ownMeal?"mine":"browse",state.ownMeal?"我的第一单":"逛逛图鉴",null,"ghost18")}${cta18("follow","我也点这款","search")}</div>`);
+    return "";
   }
 
   async function copyMeal(meal,friend){
@@ -6634,7 +6686,8 @@ window.R06API={
     } catch(_) { /* 不支持或被拒绝时提供手动选择 */ }
     if(id!==state.copyRun || state.current!==host || state.sheet!==from)return;
     state.manualCopy=!ok;state.wxPlat=meal.platform;state.copiedKw=meal.name;
-    openSheet(friend?"sheet-friend-search":"sheet-copy-kw",{fromOrder:true});
+    if(friend)state.friendOrder=meal;
+    openSheet("sheet-copy-kw",{fromOrder:true,friendCopy:friend});
   }
   function act18(btn){
     const action=btn.dataset.meal,m=receivedMeal();
@@ -6647,7 +6700,7 @@ window.R06API={
         state.includeRating=!state.includeRating;
         renderSheet();renderChangelog();document.querySelector('[data-meal="switch"]')?.focus({preventScroll:true});break;
       case "picker":
-        state.friendOrder=currentMeal(); state.friendCoupon=null; state.friendScore=null;state.ownMeal=null;
+        state.friendOrder=currentMeal(); state.friendScore=null;state.ownMeal=null;
         go("wx-picker");break;
       case "select":state.recipient=Number(btn.dataset.contact);go("wx-confirm");break;
       case "reselect":go("wx-picker");break;
@@ -6655,14 +6708,14 @@ window.R06API={
         state.current=state.senderHost;state.activePageKey=ROUTES[state.current].pageKey;
         state.sheet="sheet-order-share";state.backToOrder=true;renderAll();break;
       case "send":case "chat":go("wx-share-pop");break;
-      case "open":go("friend-order");break;
-      case "original":openSheet("sheet-friend-sharecard");break;
-      case "coupons":openSheet("sheet-friend-coupon");break;
-      case "follow":case "claim":case "retry":
-        if(action!=="retry") state.friendCoupon=action==="claim"?offers18(m).find(o=>o.id===btn.dataset.offer):null;
-        copyMeal(m,true);break;
-      case "jump":
-        state.jumpFrom="sheet-friend-search";state.wxPlat=m.platform;openSheet("sheet-wx-jump");break;
+      case "open":
+        openReceived(m,state.current==="wx-share-pop" || !!btn.closest("#clBody"));break;
+      case "reopen":
+        if(!activeShare()){checkShareDay();break;}
+        openReceived(activeShare(),false);break;
+      case "follow":
+        if(!activeShare()){checkShareDay();break;}
+        copyMeal(activeShare(),true);break;
       case "paid":go("friend-pending");break;
       case "refresh":
         // 独立新客回执示例，仅模拟同名餐品成交，不沿用分享者评价或原单。
@@ -6672,8 +6725,7 @@ window.R06API={
       case "score":state.friendScore=Number(btn.dataset.score);renderAll();break;
       case "browse":go("home-0");break;
       case "reset":state.railMode="flow";applyStepState("F04",0);break;
-      case "expired":go("friend-missing");break;
-      case "manual":state.friendCoupon=null;state.manualCopy=true;openSheet("sheet-friend-search");break;
+      case "expired":applyStepState("F04",14);break;
     }
   }
   function sharingNotes(){
@@ -6702,23 +6754,21 @@ window.R06API={
     spec("wx-picker","微信原生能力 · 选择好友",["仅演示选择单个联系人，取消返回预览并保留评价开关。","联系人均为示例，不读取通讯录。"],[recipient]);
     spec("wx-confirm","微信原生能力 · 确认",["核对好友和菜名，取消回列表。点发送后，评审稿切换到接收方视角。","真实发送由微信完成，业务页不判断发送成功，不发奖励。"],[recipient,card[1]]);
     spec("wx-share-pop","接收方的微信会话",["阿宁是示例发送人。点击整张卡打开小程序，返回键可回到发送端预览。","微信页面只演示交互边界，实际样式由客户端决定。"],card);
-    const coupon=f("FR-COUPON","同平台外卖券","美团大额膨胀神券包","已有神券中心的同平台券","展示最高额度，非实付或承诺优惠","无券则隐藏入口","先领券打开列表，去领券带上菜名进入跳转确认");
-    spec("friend-order","新用户免登录预览",["好友从聊天卡进入，单独展示这一餐。不导入朋友的账本、评价或小报。","查看原卡原地打开抽屉。跟点先复制菜名，领券先选同平台券。只逛逛进入新客 0 单首页。","不承诺同一门店、售价或库存。左上返回微信。"],[...card.slice(0,4),coupon,
-      f("FR-FOLLOW","我也点这款","我也点这款","清洗菜名与原平台","固定底栏右侧","复制受限允许手选","复制后仍需确认跳转，无自动下单")]);
-    spec("sheet-friend-sharecard","好友回看",["与收到的原卡一致。不可改评或编辑，关闭回落地页。"],card);
-    spec("sheet-friend-coupon","领券分支",["筛出同平台券。选择后先备好菜名，再去平台领券和搜索。","仅在平台领取，不在点击后显示已领，也不计入已省。"],[coupon]);
-    spec("sheet-friend-search","去原平台前",["复制成功与手动选取两种状态。无论哪种均需主动点按钮唤起微信确认。","取消跳转回本层，关闭回好友页。"],[f("FR-TERM","搜索词","豚骨拉面","公开餐品名","可长按选取","剪贴板拒绝时显示手动复制","再复制时重新请求，成功才显示已复制"),coupon]);
-    spec("friend-platform","外部平台示意",["点击允许后才进入。券、搜索结果、价格、支付由对应平台承接。","未下单返回好友页，模拟已下单进入待同步，不声明真实支付。"],[card[1],card[2],coupon]);
+    const entrance=f("FR-ENTRY","好友分享给你的商品","豚骨拉面 · 仅今日","当日最近打开的好友分享","首页省钱汇总下方，展示缩略图、名称和仅今日标识","次日或没有分享时不占位","整行点开同一个商品弹窗，关闭后仍保留入口");
+    spec("sheet-friend-sharecard","首页 · 好友分享给你的商品",["点微信卡片进入省钱图鉴首页并自动弹出。点击首页当日入口也打开本弹窗。","只读展示好友分享的商品。右上角关闭、点遮罩或 Esc 回到首页。","除关闭外仅有吃同款。复用再来一单的复制与跳转流程。"],[
+      ...card.slice(0,4),f("FR-FOLLOW","吃同款","吃同款","好友分享的商品名和原平台","底部唯一主按钮","复制受限时提示手动复制","复制商品名后展示搜索词已复制，再点去平台下单才出现微信确认"),entrance]);
+    spec("today-entry","首页 · 今日入口",["只保留今日最近打开的一个分享商品。关闭弹窗或再次回首页不自动弹出。","本地自然日结束后入口消失。好友商品不计入本人的历史订单、小报或金额。"],[entrance]);
+    spec("friend-platform","外部平台示意",["点击允许后才进入。搜索结果、价格、支付由对应平台承接。","未下单则返回，模拟已下单进入待同步。"],[card[1],card[2]]);
     spec("friend-pending","回流等待",["暂不增加单量。稍后再看回好友页。演示按钮仅用于切换已确认样例，实际应等待本人订单。"],[f("FR-WAIT","入账状态","正在等你的第一单","新客自己的订单状态","等待提示","未同步保持等待","不展示好友订单作为本人订单")]);
     spec("friend-first","已同步 · 本人首单",["演示新客成功买到同款。此处菜名、平台和配图应来自本人已确认订单。","首单评价在独立样例内保存，不会修改原分享或发送者的评分。"],[
       f("FR-OWN","我的首单","豚骨拉面","本人的新订单示例","已入账，仅一笔","未确认则停留在等待页","可独立盖章或返回看朋友分享"),
       f("FR-SCORE","首单盖章","一般般","新客自行选择","三档单选","默认未评价","只点亮本人的选择，可改评")]);
-    spec("friend-missing","异常 · 无法读取分享",["卡片失效或关键内容缺失时不填充其他人的示例餐品。"],[f("FR-EMPTY","失效提示","这张分享卡已失效","打开结果","插画和提示","不显示菜品与跟点","去逛省钱图鉴进入 0 单首页")]);
+    spec("today-expired","首页 · 次日",["移除前一天的好友商品入口，首页恢复原布局。"],[entrance]);
     return result;
   }
 
   function renderScreen() {
-    const scroll=$("#screen .scroll18"), previousScroll=scroll?.scrollTop || 0;
+    const scroll=$("#screen .scroll18,#screen .main-scroll"), previousScroll=scroll?.scrollTop || 0;
     const sameHost=$("#screen").dataset.host===state.current;
     $("#screen").dataset.host=state.current;
     const routeObj = ROUTES[state.current] || ROUTES["home-has-order"];
@@ -6734,7 +6784,7 @@ window.R06API={
     const bottomOrbHTML = renderBottomCouponOrbHTML(routeObj.kind);
     $("#screen").innerHTML = `${html}${bottomOrbHTML}<div class="drawer-mask" id="drawerMask"></div><div class="bottom-drawer" id="bottomDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"></div><div class="wx-center-modal" id="wxCenterModal" role="alertdialog" aria-modal="true" aria-label="即将打开小程序"></div>`;
     renderSheet();
-    if(sameHost && previousScroll && $("#screen .scroll18"))$("#screen .scroll18").scrollTop=previousScroll;
+    if(sameHost && (activeShare() || $("#screen .scroll18")) && previousScroll && $("#screen .scroll18,#screen .main-scroll"))$("#screen .scroll18,#screen .main-scroll").scrollTop=previousScroll;
   }
 
   /* =========================================================
@@ -7037,7 +7087,7 @@ window.R06API={
       drawer.classList.remove("open");
       drawer.innerHTML = "";
       const jumpFail = state.exception === "jump_fail";
-      const isFriend = state.current==="friend-order";
+      const isFriend=state.friendCopy;
       const appName = state.wxPlat === "饿了么"
         ? "“饿了么丨外卖美食超市生鲜”"
         : "“美团丨外卖团购特价美食酒店电影”";
@@ -7179,11 +7229,11 @@ window.R06API={
         const jumpFail = state.manualCopy || state.exception === "jump_fail";
         const platLabel = state.wxPlat === "饿了么" ? "饿了么" : "美团";
         body = `
-          <div style="text-align:center;padding:6px 0;">
+          <div data-public-meal style="text-align:center;padding:6px 0;">
             <img src="./assets/clay_cheering_cat.png" alt="" width="76" height="76" style="width:76px;height:76px;margin:0 auto 6px;">
             <div style="font-size:15.5px;font-weight:800;">${jumpFail ? "请长按下方搜索词复制" : "搜索词已复制"}</div>
             <div style="font-size:12px;color:var(--ink-3);margin-top:3px;">去${platLabel}粘贴搜索即可下单</div>
-            <div style="margin:12px auto;padding:8px 14px;border-radius:12px;background-color:var(--accent-soft);color:var(--accent-dark);font-size:13px;font-weight:800;user-select:all;-webkit-user-select:all;">${state.copiedKw}</div>
+            <div style="margin:12px auto;padding:8px 14px;border-radius:12px;background-color:var(--accent-soft);color:var(--accent-dark);font-size:13px;font-weight:800;user-select:all;-webkit-user-select:all;">${safe18(state.copiedKw)}</div>
           </div>
         `;
         foot = `<div class="modal-cta-stack"><button type="button" class="btn-primary" data-open-wx="${platLabel}">去${platLabel}下单</button><button type="button" class="text-action" data-close-drawer>暂不下单</button></div>`;
@@ -7297,28 +7347,14 @@ window.R06API={
         foot=`<div class="meal18">${cta18("picker","选择微信好友","share","wx18")}</div>`;
         break;
       }
-      case "sheet-friend-sharecard":
-        title="朋友发来的卡片";
-        body=`<div class="meal18" data-public-meal>${mealCard(receivedMeal())}</div>`;
-        foot=`<div class="meal18">${cta18("follow","我也点这款","search")}</div>`;
-        break;
-      case "sheet-friend-coupon": {
-        const m=receivedMeal(),offers=offers18(m);
-        title=m.platform+"外卖券";
-        body=`<div class="meal18" data-public-meal><div class="desc18">领券后，在${m.platform}搜索「${safe18(m.name)}」。使用门槛和有效期以平台为准。</div>
-          ${offers.map(o=>coupon18(o,true)).join("")||"暂时没有可领的券"}</div>`;
-        foot=`<div class="meal18">${cta18("follow","直接搜同款","search","ghost18")}</div>`;
-        break;
-      }
-      case "sheet-friend-search": {
-        const m=receivedMeal();
-        title=state.manualCopy?"手动复制菜名":"菜名已复制";
-        body=`<div class="meal18" data-public-meal><div class="panel18">
-          <div class="row18 spread18"><div class="key18" data-field-id="FR-TERM">${safe18(m.name)}</div><button class="link18" style="flex:none" data-meal="retry">${ico18("copy",16)}再复制</button></div>
-          <div class="desc18">${state.manualCopy?'剪贴板不可用，长按上方菜名复制。':''}打开${m.platform}后，粘贴到搜索框查找同款。</div>
-          ${state.friendCoupon?`<div class="pill18" style="margin-top:12px">先领券 · ${safe18(state.friendCoupon.name)}</div>`:""}
-        </div></div>`;
-        foot=`<div class="meal18">${cta18("jump","去"+m.platform+(state.friendCoupon?"领券":"搜索"),"right")}</div>`;
+      case "sheet-friend-sharecard": {
+        const m=activeShare();
+        title="好友分享给你的商品";
+        if(!m){body="今天还没有好友分享的商品";foot="";break;}
+        body=`<div class="meal18 friend19" data-public-meal>${cover18(m)}
+          <div class="safe18">${ico18("search",15)}点击吃同款会复制菜名，方便去${safe18(m.platform)}搜索</div>
+        </div>`;
+        foot=`<div class="meal18">${cta18("follow","吃同款")}</div>`;
         break;
       }
       case "sheet-share-wx": {
@@ -7576,8 +7612,13 @@ window.R06API={
 
   function renderChangelog() {
     const activeKey = state.sheet || state.current;
-    const info = (activeKey==="sheet-wx-jump" && state.current==="friend-order")
-      ? {mealReview:true,sections:[{h:"好友确认跳转",rows:["允许后进入外卖平台演示。点取消、遮罩或 Esc 返回菜名确认，保留已选的券。","仅模拟微信跳转，不把打开平台视作领取或付款。"]}],items:[{t:"mod",x:"同平台承接"}],
+    const showToday=!state.sheet && ROUTES[state.current]?.kind==="home" && state.activeFlowId==="F04" && state.railMode==="flow";
+    const info = showToday && (activeShare() || state.shareStage==="expired")
+      ? CHANGELOG[activeShare()?"today-entry":"today-expired"]
+      : state.friendCopy && activeKey==="sheet-copy-kw"
+      ? {...CHANGELOG[activeKey],mealReview:true}
+      : (activeKey==="sheet-wx-jump" && state.friendCopy)
+      ? {mealReview:true,sections:[{h:"好友确认跳转",rows:["允许后进入外卖平台演示。点取消、遮罩或 Esc 返回搜索词已复制弹窗。","仅模拟微信跳转，不把打开平台视作领取或付款。"]}],items:[{t:"mod",x:"同平台承接"}],
          modules:[{name:"跳转目标",rule:"规则 / 无 AI",fields:[{id:"FR-DEST",name:"原平台",sample:receivedMeal().platform,source:"卡片中的外卖平台",display:"微信原生居中弹窗",fallback:"缺失时不唤起",action:"取消或允许"}]}]}
       : CHANGELOG[activeKey];
     const r = ROUTES[state.current] || ROUTES["home-has-order"];
@@ -7728,17 +7769,17 @@ window.R06API={
       </div>
     ` : "");
 
-    const isMeal=!!info?.mealReview || (state.current==="friend-order" && state.sheet==="sheet-wx-jump");
-    const publicInfo=isMeal?(["sheet-order-action","sheet-order-share"].includes(state.sheet)?currentMeal():receivedMeal()):null;
+    const isMeal=!!info?.mealReview;
+    const publicInfo=isMeal?(["sheet-order-action","sheet-order-share"].includes(state.sheet)?currentMeal():activeShare()||receivedMeal()):null;
     const reviewer=isMeal?`<div class="ex-demo-box" data-public-meal>
-      <div class="ex-demo-head"><span>好友分享拉新 · R18</span><em>交互演示</em></div>
+      <div class="ex-demo-head"><span>好友分享拉新 · R19</span><em>交互演示</em></div>
       <div class="ex-pills">
         <button class="ex-pill" data-meal="reset">从分享者开始</button>
         <button class="ex-pill" data-meal="chat">好友收卡</button>
-        <button class="ex-pill" data-meal="open">好友落地页</button>
-        <button class="ex-pill" data-meal="expired">分享失效</button>
+        <button class="ex-pill" data-meal="open">首页商品弹窗</button>
+        <button class="ex-pill" data-meal="expired">次日首页</button>
       </div>
-      <div style="font-size:12px;line-height:1.7;margin-top:10px;color:#636366">${state.current==="friend-missing"?"分享已失效，不展示餐品":(state.sheet==="sheet-order-action" || state.sheet==="sheet-order-share"?"分享预览":"当前分享")+" · "+safe18(publicInfo.name)+" · "+safe18(publicInfo.platform)+" · "+safe18(publicInfo.rating||"不附评价")}<br>微信和外卖平台均为模拟，不会实际发送或下单。</div>
+      <div style="font-size:12px;line-height:1.7;margin-top:10px;color:#636366">${showToday&&!activeShare()?"次日已移除入口":(state.sheet==="sheet-order-action" || state.sheet==="sheet-order-share"?"分享预览":"当前分享")+" · "+safe18(publicInfo.name)+" · "+safe18(publicInfo.platform)+" · "+safe18(publicInfo.rating||"不附评价")}<br>微信和外卖平台均为模拟，不会实际发送或下单。</div>
     </div>`:exBox;
     $("#clBody").toggleAttribute("data-public-meal",isMeal);
     $("#clBody").innerHTML = `${reviewer}${secHTML}${modulesHTML}`;
@@ -7753,7 +7794,9 @@ window.R06API={
     if(state.railMode==="flow" && state.activeFlowId==="F04"){
       const steps=findFlowById("F04").lanes.flatMap(l=>l.steps);
       const idx=steps.findIndex(s=>s.k===state.current && (s.autoSheet||null)===state.sheet &&
-        (s.autoSheet!=="sheet-friend-search" || !!s.manual===!!state.manualCopy));
+        (s.autoSheet!=="sheet-copy-kw" || !!s.manual===!!state.manualCopy) &&
+        (s.autoSheet!=="sheet-friend-sharecard" || s.share===state.shareStage) &&
+        (s.autoSheet || !s.share || s.share===(activeShare()?"entry":"expired")));
       if(idx>=0)state.activeStep=idx;
     }
     renderRail();
@@ -8128,7 +8171,8 @@ window.R06API={
     const openWx = t.closest("[data-open-wx]");
     if (openWx) {
       state.wxPlat = openWx.dataset.openWx;
-      openSheet("sheet-wx-jump");
+      if(state.friendCopy)state.jumpFrom="sheet-copy-kw";
+      openSheet("sheet-wx-jump",{friendCopy:state.friendCopy});
       return;
     }
 
@@ -8352,7 +8396,9 @@ window.R06API={
     const idx=Number(location.hash.split("-")[1]||1)-1;
     state.railMode="flow";applyStepState("F04",idx>=0 && idx<findFlowById("F04").lanes.flatMap(l=>l.steps).length?idx:0);
   }
-  else go("home-has-order");
+  else {restoreShare();go("home-has-order");}
+  window.addEventListener("pageshow",checkShareDay);
+  document.addEventListener("visibilitychange",checkShareDay);
   setInterval(() => {
     if (!state.sheet && (state.current === "home-0" || state.current === "home-has-order")) {
       advanceCatBubble();
