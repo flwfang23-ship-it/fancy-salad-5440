@@ -418,6 +418,11 @@
     font-weight: 700;
   }
 
+  .fc-grpset.share-role .fc-grp {
+    font-size: 13px;
+    color: var(--wb-ink, #202023);
+    letter-spacing: 0;
+  }
   .step {
     width: 100%;
     display: flex;
@@ -3052,9 +3057,9 @@
   .meal18.wechat18,.wechat18 .nav18{background:#ededed}
   .wechat18 .nav18{border-bottom:1px solid #0000000c}
   .meal18 .avatar18{width:41px;height:41px;background:#e0efe7;border-radius:10px;display:grid;place-items:center;flex:none;color:#375643;font-size:16px;font-weight:700}
-  .meal18 .bubble18{align-items:flex-start;margin:17px auto 10px;max-width:355px;gap:10px}
-  .bubble18 .ticket18{border-radius:6px;margin:0;position:relative;box-shadow:none}
-  .bubble18 .ticket18:before{content:"";position:absolute;top:13px;left:-6px;border-right:7px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+  .meal18 .bubble18{align-items:flex-start;justify-content:flex-end;margin:17px 0 10px auto;max-width:355px;gap:10px}
+  .bubble18 .ticket18{min-width:0;border-radius:6px;margin:0;position:relative;box-shadow:none}
+  .bubble18 .ticket18:before{content:"";position:absolute;top:13px;right:-6px;border-left:7px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
 
   .today19{width:100%;display:flex;align-items:center;text-align:left;gap:11px;padding:11px 14px 11px 11px;background:#fff;border:1px solid #ededf0;border-radius:18px;margin:0 0 14px;color:#202022;box-shadow:0 2px 9px #1a1b2204}
   .today19:active{background:#f8f8fa}
@@ -4081,8 +4086,8 @@ window.R06API={
     {
       g: "好友分享",
       items: [{
-        n: "好友微信聊天", k: "friend", tag: "FR",
-        desc: "好友点击聊天中的分享卡片，在首页查看商品弹窗。关闭后可从今日入口再次查看。",
+        n: "微信聊天", k: "friend", tag: "FR",
+        desc: "用户把商品卡片发给好友。点击卡片切换到好友视角，查看首页商品弹窗。",
         frames: [{ key: "wx-share-pop", name: "聊天中的分享卡片", kind: "wx-share", chg: "modified" }],
         sheets: []
       }]
@@ -4193,12 +4198,16 @@ window.R06API={
         {
           id: "F04", n: "好友分享拉新", sub: "分享 → 卡片 → 弹窗 → 今日入口",
           start: "共 4 帧",
-          lanes: [{ g:"分享一单给好友", steps:[
-            {t:"再来一单",s:"点击底部「分享好友」",k:"home-has-order",tier:1,autoSheet:"sheet-order-action"},
-            {t:"好友微信聊天",s:"好友点击聊天里的小程序卡片",k:"wx-share-pop"},
-            {t:"首页商品弹窗",s:"查看好友分享的商品，关闭弹窗回到首页",k:"home-0",tier:0,autoSheet:"sheet-friend-sharecard"},
-            {t:"首页今日入口",s:"当天可重新打开同一商品弹窗",k:"home-0",tier:0}
-          ]}]
+          lanes: [
+            { g:"用户", steps:[
+              {t:"再来一单",s:"点击底部「分享好友」",k:"home-has-order",tier:1,autoSheet:"sheet-order-action"},
+              {t:"微信聊天",s:"发给好友的商品卡片出现在聊天中",k:"wx-share-pop"}
+            ]},
+            { g:"好友", steps:[
+              {t:"首页商品弹窗",s:"好友点开卡片，首页自动弹出商品",k:"home-0",tier:0,autoSheet:"sheet-friend-sharecard"},
+              {t:"首页今日入口",s:"关闭弹窗后，当天可从首页再次打开",k:"home-0",tier:0}
+            ]}
+          ]
         }
       ]
     }
@@ -6412,21 +6421,21 @@ window.R06API={
     return snap?publicMeal(snap):sampleMeal();
   }
   function receivedMeal(){return state.friendOrder||sampleMeal();}
-  function cover18(m){
+  function cover18(m,sender=false){
     return `<span class="cover18 ${m.platform==="饿了么"?"warm18":""}"><img src="${m.image}" alt="" data-field-id="SH-IMG">
       <svg class="sprig18" aria-hidden="true" viewBox="0 0 54 40" width="16%" fill="currentColor"><path d="M15 0C15 12 12 15 0 16c12 1 15 5 15 18 2-13 4-17 16-18C19 15 17 12 15 0M40 18c0 8-2 10-10 11 8 0 10 3 10 11 1-8 4-11 12-11-8-1-11-3-12-11"/></svg>
       <img class="mascot18" src="./assets/clay_cheering_cat.png" alt="">
       <span class="flag18" data-field-id="SH-PLAT">${safe18(m.platform)} · 外卖</span>
       <span class="copy18"><b data-field-id="SH-NAME">${safe18(m.name)}</b>
-      <small data-field-id="SH-QUOTE">${m.rating?'朋友的评价 · '+safe18(m.rating):'朋友分享的一餐'}</small></span></span>`;
+      <small data-field-id="SH-QUOTE">${m.rating?(sender?'我的评价 · ':'朋友的评价 · ')+safe18(m.rating):(sender?'我分享的一餐':'朋友分享的一餐')}</small></span></span>`;
   }
   function mealTitle(m){
     return m.rating==="还想再吃"?"这家我还想再吃，你也尝尝？":m.rating==="有点踩雷"?"这顿有点踩雷，给你提个醒":m.rating==="一般般"?"这顿感觉一般，你吃过吗？":"今天吃了这个，分享给你看看";
   }
   function mealCard(m){
-    return `<button type="button" class="ticket18" data-meal="open" aria-label="打开朋友分享的这一单">
+    return `<button type="button" class="ticket18" data-meal="open" aria-label="以好友视角打开分享卡片">
       <span class="row18 app18"><img src="./assets/clay_cheering_cat.png" alt="">饭小喵 · 省钱图鉴</span>
-      <span class="caption18" data-field-id="SH-TITLE">${mealTitle(m)}</span>${cover18(m)}
+      <span class="caption18" data-field-id="SH-TITLE">${mealTitle(m)}</span>${cover18(m,true)}
       <span class="row18 wxfoot18">${ico18('app',15)}小程序</span></button>`;
   }
   function renderWxSharePopupFrame(){
@@ -6434,7 +6443,7 @@ window.R06API={
       <header class="nav18"><button type="button" data-meal="back" aria-label="返回再来一单">${ico18("back",22)}</button><span>阿宁</span><span></span></header>
       <div class="scroll18">
         <p class="desc18" style="text-align:center;margin-top:12px">15:24</p>
-        <div class="row18 bubble18"><span class="avatar18" style="background:#fff0d5">宁</span>${mealCard(receivedMeal())}</div>
+        <div class="row18 bubble18">${mealCard(receivedMeal())}<span class="avatar18">我</span></div>
       </div>
     </div>`;
   }
@@ -6583,12 +6592,12 @@ window.R06API={
       f("OA-META","平台与下单时间","美团 · 12.08 12:18","当前订单","菜名上方灰字","缺项不补猜","仅本人可见"),
       f("OA-RATE","我的评价","还想再吃 / 一般般 / 有点踩雷","该笔订单已有评价","三选一，高亮当前选择","未评保持全空","点击即保存，与小报同步，可改评，不影响分享和复购"),
       f("OA-REPEAT","左侧复购","再来一单","选中餐品的名称和平台","浅底按钮，最小高度 48","复制失败可长按选取","复制菜名，确认后去原平台"),
-      f("OA-SHARE","右侧分享","分享好友","当前单","焦糖色主按钮","未评价也能分享","直接展示好友微信聊天中的分享卡片")]);
-    spec("wx-share-pop","好友微信聊天",["点「分享好友」后，直接展示好友收到的小程序卡片。点击卡片进入首页，自动打开商品弹窗。","卡片展示菜名、图片、平台和已有评价，隐藏金额、原始商品名和下单时间。仅作演示，不实际发送。"],card);
+      f("OA-SHARE","右侧分享","分享好友","当前单","焦糖色主按钮","未评价也能分享","在微信聊天中展示用户发出的商品卡片")]);
+    spec("wx-share-pop","用户 · 微信聊天",["点「分享好友」后，聊天右侧显示用户发出的卡片。点卡片切换到好友视角，首页自动弹出商品。","卡片展示菜名、图片、平台和已有评价，隐藏金额、原始商品名和下单时间。仅作演示，不实际发送。"],card);
     const entrance=f("FR-ENTRY","好友分享给你的商品","豚骨拉面 · 仅今日","当日最近打开的好友分享","首页省钱汇总下方，展示缩略图、名称和仅今日标识","次日或没有分享时不占位","整行点开同一个商品弹窗，关闭后仍保留入口");
-    spec("sheet-friend-sharecard","首页 · 好友分享给你的商品",["点微信卡片进入省钱图鉴首页并自动弹出。点击首页当日入口也打开本弹窗。","只读展示好友分享的商品。右上角关闭、点遮罩或 Esc 回到首页。","除关闭外仅有吃同款。复用再来一单的复制与跳转流程。"],[
+    spec("sheet-friend-sharecard","好友 · 首页商品弹窗",["点微信卡片进入省钱图鉴首页并自动弹出。点击首页当日入口也打开本弹窗。","只读展示好友分享的商品。右上角关闭、点遮罩或 Esc 回到首页。","除关闭外仅有吃同款。复用再来一单的复制与跳转流程。"],[
       ...card.slice(0,4),f("FR-FOLLOW","吃同款","吃同款","好友分享的商品名和原平台","底部唯一主按钮","复制受限时提示手动复制","复制商品名后展示搜索词已复制，再点去平台下单才出现微信确认"),entrance]);
-    spec("today-entry","首页 · 今日入口",["只保留今日最近打开的一个分享商品。关闭弹窗或再次回首页不自动弹出。","本地自然日结束后入口消失。好友商品不计入本人的历史订单、小报或金额。"],[entrance]);
+    spec("today-entry","好友 · 首页今日入口",["只保留今日最近打开的一个分享商品。关闭弹窗或再次回首页不自动弹出。","本地自然日结束后入口消失。好友商品不计入本人的历史订单、小报或金额。"],[entrance]);
     return result;
   }
 
@@ -7333,12 +7342,12 @@ window.R06API={
       sub.textContent = `${f.sub ? `${f.sub}｜` : ""}${f.start}`;
       let flatIdx = 0;
       body.innerHTML = f.lanes.map(lane => {
-        let stepsHTML = lane.steps.map(s => {
+        let stepsHTML = lane.steps.map((s,laneIdx) => {
           const i = flatIdx++;
           const active = i === state.activeStep;
           const chg = CHANGELOG[s.autoSheet || s.k]?.items?.some(x => x.t === "new") ? "new" : "modified";
           return `
-            ${i > 0 ? '<div class="arrow"></div>' : ""}
+            ${(f.id==="F04" ? laneIdx : i) > 0 ? '<div class="arrow"></div>' : ""}
             <button type="button" class="step ${active ? "on" : ""} ${s.ext ? "ext" : ""}" data-step-idx="${i}">
               <span class="idx">${s.ext ? "◇" : String(i + 1).padStart(2, "0")}</span>
               <span>
@@ -7348,7 +7357,7 @@ window.R06API={
             </button>
           `;
         }).join("");
-        return `<div class="fc-grpset"><div class="fc-grp">${lane.g}</div>${stepsHTML}</div>`;
+        return `<div class="fc-grpset${f.id==="F04"?" share-role":""}" role="group" aria-label="${lane.g}"><div class="fc-grp">${lane.g}</div>${stepsHTML}</div>`;
       }).join("");
       return;
     }
@@ -7420,7 +7429,7 @@ window.R06API={
     sel.value = state.sheet || state.current;
   }
 
-  function renderChangelog(frameTitle) {
+  function renderChangelog(frameTitle,role) {
     const activeKey = state.sheet || state.current;
     const showToday=!state.sheet && ROUTES[state.current]?.kind==="home" && state.activeFlowId==="F04" && state.railMode==="flow";
     const info = showToday && activeShare()
@@ -7432,7 +7441,7 @@ window.R06API={
          modules:[{name:"跳转目标",rule:"规则 / 无 AI",fields:[{id:"FR-DEST",name:"原平台",sample:receivedMeal().platform,source:"卡片中的外卖平台",display:"微信原生居中弹窗",fallback:"缺失时不唤起",action:"取消或允许"}]}]}
       : CHANGELOG[activeKey];
     const r = ROUTES[state.current] || ROUTES["home-has-order"];
-    const activeLabel = frameTitle ? `F04 · 0${state.activeStep+1} ${frameTitle}` : state.sheet ? `${r.pageTag} ${r.pageName}（${SHEET_DEFS[state.sheet]?.name}）` : `${r.pageTag} ${r.pageName}（${r.n.split("（").pop().trim()}）`;
+    const activeLabel = frameTitle ? `${role} · 0${state.activeStep+1} ${frameTitle}` : state.sheet ? `${r.pageTag} ${r.pageName}（${SHEET_DEFS[state.sheet]?.name}）` : `${r.pageTag} ${r.pageName}（${r.n.split("（").pop().trim()}）`;
 
     $("#annotLabel").textContent = activeLabel;
     $("#clTitle").textContent = frameTitle || (state.sheet ? SHEET_DEFS[state.sheet]?.name : r.n);
@@ -7570,18 +7579,18 @@ window.R06API={
       const root = document.getElementById("r06-root");
       if (root) root.hidden = !isDigest(state.sheet);
     }
-    let frameTitle="";
+    let frameTitle="",frameRole="";
     if(state.railMode==="flow" && state.activeFlowId==="F04"){
-      const steps=findFlowById("F04").lanes.flatMap(l=>l.steps);
+      const steps=findFlowById("F04").lanes.flatMap(l=>l.steps.map(step=>({...step,role:l.g})));
       const idx=steps.findIndex(s=>s.k===state.current && (s.autoSheet||null)===state.sheet &&
         (s.k!=="home-0" || activeShare()));
-      if(idx>=0){state.activeStep=idx;frameTitle=steps[idx].t;}
+      if(idx>=0){state.activeStep=idx;frameTitle=steps[idx].t;frameRole=steps[idx].role;}
     }
     renderRail();
     renderFlowCol();
     renderFrameSel();
     renderScreen();
-    renderChangelog(frameTitle);
+    renderChangelog(frameTitle,frameRole);
     if(state.railMode==="flow" && state.activeFlowId==="F04"){
       const step=document.querySelector("#fcBody .step.on");
       if(step)step.scrollIntoView({block:"nearest",inline:"nearest"});
