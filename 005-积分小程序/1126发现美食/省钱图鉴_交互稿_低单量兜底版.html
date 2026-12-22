@@ -3517,7 +3517,7 @@ function frontPage(){
    link='看 '+n+' 单完整小报';
   }
  }
- return button('open','<span class="mast">'+paper+'<b>'+seal+'</b></span><strong>'+headline+'</strong>'+art+'<span class="read-link">'+link+icon('right',15)+'</span>','cover issue'+s.t)
+ return button('open','<span class="mast">'+paper+'<b>'+seal+'</b></span><strong>'+headline+'</strong>'+art+'<span class="read-link">'+link+icon('right',15)+'</span>','cover issue'+s.t,'data-public-meal')
 }
 function renderHome(){
  const n=rows().length;
@@ -3594,6 +3594,8 @@ function draw(){
  if(sheet.hidden){renderHome();sheet.hidden=mask.hidden=false;$('home').inert=true;sheet.focus({preventScroll:true})}
  const main=['read','result'].includes(s.page);
  sheet.classList.toggle('report',isReport()&&main);
+ // 小报正文和分享预览只展示简短菜名，进入订单明细后恢复原名查询。
+ sheet.toggleAttribute('data-public-meal',main||s.page==='share');
  const heading=main?paper:'<h2 style="font-size:19px">'+pageNames[s.page]+'</h2>';
  $('grip').innerHTML='<div class="head"><div id="r06-headTitle">'+heading+'</div><small>'+(s.page==='offer'||s.page==='share'?'仅供预览':s.t?'近 30 天 · 餐饮 '+rows().length+' 单':'今日推荐券')+'</small>'+button('close',icon('close',16),'close','aria-label="关闭抽屉"')+'</div>';
  let body,foot;
