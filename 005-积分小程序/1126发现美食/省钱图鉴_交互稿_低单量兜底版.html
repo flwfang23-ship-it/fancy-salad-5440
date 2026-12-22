@@ -2980,6 +2980,24 @@
   .r06-scope .coupon-grid .limit strong { font-size:20px; }
   .r06-scope .coupon-grid .coupon-name { font-size:13px; }
 }
+.r06-ui-root:has(.coupons) { container-type:size; }
+@container (max-height:785px) {
+  .r06-scope .coupons .edition { display:none; }
+  .r06-scope .coupons .title { font-size:22px; margin:9px 0; }
+  .r06-scope .coupons .stage, .r06-scope .coupons .outside-link { margin-bottom:9px; }
+  .r06-scope .coupon-grid { gap:8px; }
+  .r06-scope .coupon-grid .ticket { min-height:84px; padding:7px 9px; row-gap:3px; }
+  .r06-scope .coupon-grid .coupon-name { padding-top:4px; }
+  .r06-scope .footer:has(.couponNote) { padding-top:6px; padding-bottom:max(10px,env(safe-area-inset-bottom)); }
+}
+@container (max-height:675px) {
+  .r06-scope .coupons .catline { min-height:78px; padding-bottom:4px; }
+  .r06-scope .coupons .cat { height:74px; }
+  .r06-scope .coupons .cat img { max-width:107px; bottom:-18px; }
+  .r06-scope .coupons .bubble { padding:7px 10px; }
+  .r06-scope .coupon-grid .ticket { min-height:78px; padding-block:5px; }
+  .r06-scope .coupon-grid .get { padding-block:2px; }
+}
 .bento-main.r06-card {
   height: 206px; display: block; padding: 0; overflow: hidden;
   background: #fffdf9; text-align: left; border-radius: 18px;
