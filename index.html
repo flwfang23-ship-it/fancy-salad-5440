@@ -910,6 +910,11 @@ function 打开外链(文件索引, el) {
 
 // ═══ 通用打开文档 ═══
 function 打开文档通用(原始路径, f, 面包屑html, el) {
+  if (原始路径 === '005-积分小程序/fanmiao/index.html' &&
+      matchMedia('(max-width: 768px), (pointer: coarse) and (max-width: 1100px)').matches) {
+    location.assign(编码路径('005-积分小程序/fanmiao/'));
+    return;
+  }
   // 高亮
   document.querySelectorAll('.导航子项 a, .简单文件列表 a').forEach(function(a){a.classList.remove('活跃');});
   el.classList.add('活跃');
