@@ -2952,6 +2952,34 @@
 .r06-ui-root .sheet, .r06-ui-root .sheet.report { max-height: calc(100% - 44px); }
 .r06-ui-root .sheet.report { height: calc(100% - 44px); }
 .r06-ui-root .outside-sheet { max-height: calc(100% - 68px); }
+.r06-scope .coupon-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+}
+.r06-scope .coupon-grid .ticket {
+  display:grid; grid-template-columns:1fr auto; gap:5px 4px;
+  padding:10px 12px; min-height:94px; margin:0; border-radius:14px;
+}
+.r06-scope .coupon-grid .ticket::before,
+.r06-scope .coupon-grid .ticket::after {
+  top:49%; left:-5px; width:10px; height:10px; margin:0;
+}
+.r06-scope .coupon-grid .ticket::after { left:auto; right:-5px; }
+.r06-scope .coupon-grid .platform { justify-self:start; margin:0; letter-spacing:0; font-weight:700; }
+.r06-scope .coupon-grid .coupon-name {
+  grid-column:1/-1; grid-row:2; font-size:14px; color:#302b29;
+  border-top:1px dashed #0002; padding-top:6px; line-height:1.35;
+}
+.r06-scope .coupon-grid .limit { font-size:11px; line-height:1; white-space:nowrap; }
+.r06-scope .coupon-grid .limit strong { font:800 23px/1 Arial; letter-spacing:-.6px; }
+.r06-scope .coupon-grid .limit i { font:700 13px Arial; margin-left:2px; }
+.r06-scope .coupon-grid .get { grid-column:1/-1; text-align:center; padding:4px 0; margin:0; font-size:12px; }
+.r06-scope .coupon-grid .blue .get { background:#2678b9; }
+@container (max-width:360px) {
+  .r06-scope .coupon-grid { gap:8px; }
+  .r06-scope .coupon-grid .ticket { padding:8px; gap:4px 2px; }
+  .r06-scope .coupon-grid .limit strong { font-size:20px; }
+  .r06-scope .coupon-grid .coupon-name { font-size:13px; }
+}
 .bento-main.r06-card {
   height: 206px; display: block; padding: 0; overflow: hidden;
   background: #fffdf9; text-align: left; border-radius: 18px;
@@ -3180,6 +3208,16 @@
 </main>
 
 <script>
+  // 神券中心和无单小报共用这六个红包位。
+  const OFFERS = [
+    { id: "elm18", name: "饿了么 10–18元红包", platform: "饿了么", limit: 18, commonSave: 5, sticker: "tea" },
+    { id: "mt99",  name: "美团 大额膨胀神券包", platform: "美团",   limit: 18, commonSave: 5, sticker: "noodle" },
+    { id: "elm20", name: "饿了么 天天超级红包", platform: "饿了么", limit: 20, commonSave: 8, sticker: "burger" },
+    { id: "mt18",  name: "美团 外卖神券包",     platform: "美团",   limit: 15, commonSave: 5, sticker: "rice" },
+    { id: "elmst", name: "饿了么 叠加满减券",   platform: "饿了么", limit: 12, commonSave: 5, sticker: "salad" },
+    { id: "mthot", name: "美团 甄选好店立减",   platform: "美团",   limit: 10, commonSave: 3, sticker: "coffee" }
+  ].map(o => ({ ...o, officialText: `最高 ¥${o.limit}` }));
+
 (() => {
 
 const $=id=>document.getElementById('r06-'+id);
@@ -3212,7 +3250,7 @@ const orders=[
 ].map(([name,key,paid,save,date,time,platform,slot])=>({name,key,paid,save,date,time,platform,slot}));
 const tiers=['0 单','1 单','2 单','3–5 单','6+ 单'];
 const variants=[
- ['暂无订单','仅其他 3 单','美团红包','饿了么红包'],
+ ['暂无订单','仅其他 3 单','美团优先','饿了么优先'],
  ['午餐正餐','下午茶饮','深夜外卖'],
  ['正餐＋饮品','同款复购','两顿正餐'],
  ['3 单 · 复购','4 单 · 混搭','5 单 · 尝鲜'],
@@ -3406,7 +3444,7 @@ function report(share=false){
 }
 function title(){
  if(isReport())return analyze().persona;
- if(!s.t)return ['今天先领哪张券？','今天先领哪张券？','美团的券在这儿','饿了么的券在这儿'][s.v];
+ if(!s.t)return ['今天先领哪张券？','今天先领哪张券？','先看看美团红包','先看看饿了么红包'][s.v];
  if(s.t===1)return ready()?['这单还有下一集！','这单，平平过关','这单先不约了'][s.picked]:['这碗拉面，值得再来吗？','这一杯，合你口味吗？','深夜这顿，吃得咋样？'][s.v];
  if(!ready())return ['拉面和奶茶，谁上头版？','两碗拉面，哪次更香？','这两顿，谁上头版？'][s.v];
  if(s.picked===2)return '今天，双主角！';
@@ -3418,7 +3456,7 @@ function reply(){
  let line;
  if(!s.t){
  return [
- ['老大，咪把两家的大红包都叼来了。今天在哪家点？','老大，这个月买了 3 单，愣是没一单能让咪闻闻香味。','美团这两张，咪先把膨胀券放前面啦。看看能膨到多少？','饿了么这两张，天天超级红包最高 20 元。能领多少，点开瞧瞧。'][s.v],
+ ['老大，咪把两家的大红包都叼来了。今天在哪家点？','老大，这个月买了 3 单，愣是没一单能让咪闻闻香味。','咪把美团的 3 张券放前面啦。先看看神券能膨胀多少？','咪把饿了么的 3 张券放前面啦。天天超级红包最高 20 元喵。'][s.v],
  '老大，咪圈出来的是最高面额。看看满多少才能用喵。',
  '券先瞧瞧，不合适就回来。咪给你看着钱包。'
  ][s.talk]
@@ -3455,22 +3493,27 @@ function visual(sharing=false){
 function money(){
  return button('detail','<span>'+rows().length+' 单实付 <b>'+fmt(total())+'</b></span><span>预估省 <b class="save">¥'+save()+'</b></span><span class="detail-link">明细与打分'+icon('right',14)+'</span>','money','aria-label="查看订单明细与打分"')
 }
-const coupons=[
- ['美团','大额膨胀神券包',18,'先看看红包能膨胀多少'],
- ['饿了么','天天超级红包',20,'先看看今天的红包'],
- ['美团','外卖神券包',15,'外卖下单前领券'],
- ['饿了么','10–18 元红包',18,'进入平台查看面额']
-];
+const coupons=OFFERS.map(o=>({...o,shortName:o.name.slice(o.platform.length).trim()}));
 function ticket(i,preview=false){
- const [platform,name,limit,note]=coupons[i];
+ const {platform,shortName:name,limit}=coupons[i];
  const style='ticket'+(platform==='美团'?'':' blue');
- const copy='<span class="face">最高<strong><i>¥</i>'+limit+'</strong></span><span class="ticketname"><span class="platform">'+platform+'</span><br><b>'+name+'</b><small>'+note+'</small></span>';
- return preview?'<div class="'+style+'">'+copy+'</div>':button('coupon'+i,copy+'<span class="get">去领取</span>',style,'aria-label="去'+platform+'领取'+name+'"')
+ const badge='<span class="platform">'+platform+'</span>';
+ const amount='最高<strong><i>¥</i>'+limit+'</strong>';
+ if(preview)return '<div class="'+style+'"><span class="face">'+amount+'</span><span class="ticketname">'+badge+'<br><b>'+name+'</b><small>进入平台查看领取条件</small></span></div>';
+ const copy=badge+'<span class="limit">'+amount+'</span><b class="coupon-name">'+name+'</b><span class="get">去领取</span>';
+ return button('coupon'+i,copy,style,'aria-label="去'+platform+'领取'+name+'，最高'+limit+'元"')
 }
-const couponIds=()=>s.v===2?[0,2]:s.v===3?[1,3]:[0,1];
+function couponIds(){
+ const ranked=coupons.map((_,i)=>i).sort((a,b)=>coupons[b].limit-coupons[a].limit);
+ const mt=ranked.filter(i=>coupons[i].platform==='美团');
+ const elm=ranked.filter(i=>coupons[i].platform==='饿了么');
+ if(s.v===2)return mt.concat(elm);
+ if(s.v===3)return elm.concat(mt);
+ return mt.flatMap((id,i)=>[id,elm[i]]);
+}
 function couponStory(){
  const list=couponIds().map(i=>ticket(i)).join('');
- return ['<section class="coupons"><div class="edition">领券特刊</div><h1 class="title">'+title()+'</h1><div class="stage">'+catline()+'</div>'+outsideLink()+list+'</section>','<p class="couponNote">示例券 · 实际面额和使用门槛以平台页面为准</p>'];
+ return ['<section class="coupons"><div class="edition">领券特刊</div><h1 class="title">'+title()+'</h1><div class="stage">'+catline()+'</div>'+outsideLink()+'<div class="coupon-grid" data-field-id="FD-R0-02">'+list+'</div></section>','<p class="couponNote">示例券 · 实际面额和使用门槛以平台页面为准</p>'];
 }
 function story(){
  if(!s.t)return couponStory();
@@ -3492,9 +3535,9 @@ function frontPage(){
  let seal,headline,art,link;
  if(!n){
   seal='待拆';headline='今天的外卖券';
-  const ids=couponIds(),limit=Math.max(...ids.map(i=>coupons[i][2]));
-  art='<span class="voucher-art"><span>最高 <b>¥'+limit+'</b></span><i>'+['双平台','双平台','美团','饿了么'][s.v]+'</i></span>';
-  link='拆开看两张券';
+  const limit=Math.max(...coupons.map(o=>o.limit));
+  art='<span class="voucher-art"><span>最高 <b>¥'+limit+'</b></span><i>'+['双平台','双平台','美团优先','饿了么优先'][s.v]+'</i></span>';
+  link='拆开看'+coupons.length+'个红包';
  }else if(n===1){
   const r=list[0],score=scoreFor(r);
   seal='号外';headline=r.name;
@@ -3610,7 +3653,7 @@ function draw(){
  foot=cta('back','返回小报',true);
  }
  if(s.page==='offer'){
- const platform=coupons[s.coupon][0];
+ const platform=coupons[s.coupon].platform;
  body='<div class="edition">去'+platform+'领券</div><h1 class="title">即将打开'+platform+'</h1>'+ticket(s.coupon,true)+'<p class="tip">仅演示跳转，不会打开外部平台或领取优惠券。</p>';foot=cta('back','返回挑券',true);
  }
  if(s.page==='share'){
@@ -3652,7 +3695,7 @@ function action(a,b){
  if(a==='open'||a==='back')s.page=ready()?'result':'read';
  if(a==='receipt'||a==='album')s.page=a;
  if(a==='undo'){s.picked=null;s.talk=0;s.page='read';s.random=false}
- if(a.startsWith('coupon')){s.coupon=+a.slice(-1);s.page='offer';return draw()}
+ if(a.startsWith('coupon')){s.coupon=Number(a.slice(6));s.page='offer';return draw()}
  if(isReport()&&(a==='detail'||a==='share')){
  s.offset=$('scroll').scrollTop;s.expanded=Array.from(document.querySelectorAll('.proof[open]'),e=>e.id);
  }
@@ -3846,15 +3889,6 @@ window.R06API={
     if (a < 30) return 5;
     return 8;
   }
-
-  const OFFERS = [
-    { id: "elm18", name: "饿了么 10–18元红包", platform: "饿了么", officialText: "最高 ¥18", commonSave: 5, sticker: "tea" },
-    { id: "mt99",  name: "美团 大额膨胀神券包", platform: "美团",   officialText: "最高 ¥18", commonSave: 5, sticker: "noodle" },
-    { id: "elm20", name: "饿了么 天天超级红包", platform: "饿了么", officialText: "最高 ¥20", commonSave: 8, sticker: "burger" },
-    { id: "mt18",  name: "美团 外卖神券包",     platform: "美团",   officialText: "最高 ¥15", commonSave: 5, sticker: "rice" },
-    { id: "elmst", name: "饿了么 叠加满减券",   platform: "饿了么", officialText: "最高 ¥12", commonSave: 5, sticker: "salad" },
-    { id: "mthot", name: "美团 甄选好店立减",   platform: "美团",   officialText: "最高 ¥10", commonSave: 3, sticker: "coffee" }
-  ];
 
   const BRAND_DEALS = [
     { id: "bd1", brand: "瑞幸咖啡",   title: "生椰拿铁大杯兑换券",     cat: "drink", sellPrice: 9.9,  origPrice: 29, sold: "10000+", sticker: "coffee", platform: "美团" },
@@ -4172,7 +4206,7 @@ window.R06API={
           id: "F03", n: "吃喝小报成长", sub: "五档封面 → 报表 → 可选分支", start: "0单领券特刊 → 首单盖章 → 头版争夺 → 趣味分析 → 完整小报 →（可选）打分 / 吃喝之外 / 分享",
           lanes: [
             { g: "R06 五档主链路", steps: [
-              { t: "01 0单领券特刊",      s: "待拆角标 + 今天的外卖券 + 双券展示，仅推荐外卖优惠券", k: "home-0", tier: 0, autoSheet: "sheet-digest-0" },
+              { t: "01 0单领券特刊",      s: "待拆角标 + 今天的外卖券 + 6 个红包位（两列三行），仅推荐外卖优惠券", k: "home-0", tier: 0, autoSheet: "sheet-digest-0" },
               { t: "02 首单下单回流",     s: "外部下单后切回，按当前单量自动弹出对应档位小报（盖章 / 选头版 / 看报表）", k: "ext-return", tier: 1 },
               { t: "03 1单单餐盖章",      s: "真实餐品与日期，用户主动盖章评价，可重新盖章与分享", k: "home-has-order", tier: 1, autoSheet: "sheet-digest-1" },
               { t: "04 2单头版争夺战",    s: "双餐品 VS、选头版 / 两顿都选 / 咪抽签，可重新选择", k: "home-has-order", tier: 2, autoSheet: "sheet-digest-2" },
@@ -4877,15 +4911,15 @@ window.R06API={
     {
       "h": "页面定位与展示规则",
       "rows": [
-        "0 单只展示外卖优惠券，不展示餐品、人格、报表；仅有非餐饮订单时同样走本档，并展示「吃喝之外」入口。",
-        "字段样例：待拆 / 今天的外卖券 / 最高 ¥18 / 拆开看两张券。",
+        "0 单展示 6 个红包位，美团、饿了么各 3 个，按两列三行排列，不展示餐品、人格、报表；仅有非餐饮订单时同样走本档，并展示「吃喝之外」入口。",
+        "字段样例：待拆 / 今天的外卖券 / 最高 ¥20 / 拆开看6个红包。",
         "固定文案：咪气泡按人设口吻轮播——不评判、只提醒、可爱但不拿数据卖萌。"
       ]
     },
     {
       "h": "数据来源与实现方式",
       "rows": [
-        "券列表（规则 / 无 AI）：读券源配置的「综合推荐 / 美团 / 饿了么」三组样本，面额上限、券名、平台、有效期由券池接口返回。",
+        "券列表（规则 / 无 AI）：与神券中心共用 6 张券，平台优先样本只调整顺序，面额上限、券名、平台、有效期由券池接口返回。",
         "领券动作：复用省钱图鉴既有微信领券跳转链路，不在小报内新造跳转、不落库到账单。",
         "咪气泡（AI 人格层 · 可选）：如需动态生成，输入=当前单量档位 + 券摘要，输出=1 句提醒文案；必须遵守人设「不编造金额、不评判」，接口失败回退到预置文案池。"
       ]
@@ -4894,7 +4928,7 @@ window.R06API={
       "h": "异常状态与交互",
       "rows": [
         "无券源时隐藏券列表，仅保留咪气泡；券已领完按钮置灰并提示。",
-        "点气泡切换下一句；点整张券进入领券链路；点平台胶囊只切换券列表，不改变单量。"
+        "点气泡切换下一句；点整张券进入领券链路；切换平台优先样本时保留全部 6 个红包位。"
       ]
     }
   ],
@@ -4923,18 +4957,18 @@ window.R06API={
           "name": "券名称与面额",
           "sample": "美团 大额膨胀神券包 · 最高 ¥18",
           "source": "券源接口 / 券池配置：面额上限、券名、平台、有效期；非用户订单数据",
-          "display": "券票左侧大字面额，右侧平台标签 + 券名",
+          "display": "两列三行，单卡展示平台、最高面额、券名和「去领取」",
           "fallback": "平台缺失隐藏标签，券名缺失兜底「外卖红包」",
           "action": "点整张券进入既有微信领券链路"
         },
         {
           "id": "FD-R0-03",
-          "name": "平台筛选",
-          "sample": "综合推荐 / 美团 / 饿了么",
-          "source": "券源返回的平台标签去重生成，前端筛选（规则 / 无 AI）",
-          "display": "三档胶囊按钮，当前档深色高亮",
-          "fallback": "无标签时默认「综合推荐」",
-          "action": "切换只更新券列表，不改变单量"
+          "name": "红包排列顺序",
+          "sample": "综合推荐 / 美团优先 / 饿了么优先",
+          "source": "当前演示样本和神券中心券列表",
+          "display": "默认左列美团、右列饿了么。选定平台优先时，该平台的 3 张券排在前面",
+          "fallback": "默认双平台综合推荐",
+          "action": "切换样本只调整顺序，保留全部 6 张券"
         }
       ],
       "note": "只推荐外卖优惠券，不推荐具体餐品；券面额以券源实时返回为准。"
@@ -5521,7 +5555,7 @@ window.R06API={
         {
           "id": "FD-RA-03",
           "name": "底部引导",
-          "sample": "拆开看两张券 / 给这顿盖章 / 选谁上头版 / 谁是本期最爱 / 看 N 单完整小报",
+          "sample": "拆开看6个红包 / 给这顿盖章 / 选谁上头版 / 谁是本期最爱 / 看 N 单完整小报",
           "source": "R06 档位文案 + 当前状态（规则 / 无 AI）",
           "display": "暖色链接区 + 箭头",
           "fallback": "状态变化即时更新",
@@ -5611,7 +5645,7 @@ window.R06API={
         {
           "id": "FD-H0-R06",
           "name": "吃喝小报卡（0 单）",
-          "sample": "待拆 / 今天的外卖券 / 最高 ¥18",
+          "sample": "待拆 / 今天的外卖券 / 最高 ¥20",
           "source": "R06 当前样本（规则 / 无 AI）",
           "display": "五档差异化封面（0 单领券特刊）",
           "fallback": "0 单兜底为券封面",
