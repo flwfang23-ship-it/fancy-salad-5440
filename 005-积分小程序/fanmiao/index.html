@@ -806,15 +806,36 @@ function installFinal(){
    title:entry.title,images:[key],author:entry.brand,category:0,
    specialty:entry.category||channels[idx+1],motto:entry.brand,
    tag:entry.expired?'已失效':entry.badge||'联名限定',date:entry.timeText||entry.date,
-   body:entry.body||entry.condition,tip:entry.steps?.join(' · ')||entry.hashtags?.join(' · ')||entry.brand,
+   body:entry.body||entry.condition,tip:entry.condition?entry.timeText:entry.hashtags?.join(' · ')||entry.brand,
    likes:entry.likes,savedCount:entry.collects,expired:entry.expired,price:'—',score:'—'})
  }))
  scripts[route('review')]=scripts[route('review')]
   .replace('filter(p=>(!tab','filter(p=>(p.channel||0)===(this.channel||0)&&(!tab')
- scripts[route('review-detail')]=scripts[route('review-detail')].replace('taste(){',"taste(){if(this.data.p.expired)return toast('本期活动已结束')")
+ // The final review detail offers reading and social actions only.
+ const detail=route('review-detail')
+ scripts[detail]=scripts[detail].replace(/ taste\(\)\{[\s\S]*?(?= onShareAppMessage\()/,'')
  const extra=d.createElement('style')
- extra.textContent='.final-channels{display:flex;align-items:center;height:13vw;padding:0 1.1vw 1vw}.final-channels button{font-family:inherit;cursor:pointer}.final-channels .group:last-child{margin-right:0}.final-channels .chosen{color:#231f18}.square .grid{margin-top:0}.final-mount{display:block}.square .final-mount{padding:2vw 0 3vw}.final-mine #head,.final-mine .status{background:#f5f5f7!important}.final-mine #screen{background:#f5f5f7}.final-mine #title{font-size:5.3vw;font-weight:750;margin-right:auto;padding-left:5vw;color:#252522}.final-mine #title:after{content:"✦";color:#ffcf1b;font-size:3.4vw;margin-left:5px}.final-mine #head #title{display:block}.final-sheet{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;background:#0006;z-index:88}.final-sheet section{background:#fff;padding:20px 18px 30px;border-radius:24px 24px 0 0;max-height:78%;overflow:auto}.final-sheet h3{display:flex;justify-content:space-between;font-size:18px;margin:0 0 16px}.final-sheet button{display:block;background:#f5f5f7;padding:11px 14px;border-radius:14px;color:#242424;margin:8px 0;width:100%;font-size:14px}.final-sheet input{display:block;width:100%;padding:12px;background:#f5f5f7;border-radius:10px;margin:12px 0}.final-sheet button.primary{background:#ffda46;font-weight:700}.final-sheet h3 button{font-size:20px;width:32px;height:32px;line-height:30px;margin:0;padding:0;border-radius:50%}'
+ extra.textContent='.final-channels button{font-family:inherit;cursor:pointer}.final-channels .group:last-child{margin-right:0}.final-channels .chosen{color:#231f18}.square .grid{margin-top:0}.final-mount{display:block}.square .final-mount{padding:2vw 0 3vw}.final-mine #screen,.final-mine #screen page{background:#f6f6f6}.final-mine #title{font-size:5.3vw;font-weight:750;margin-right:auto;padding-left:5vw;color:#252522}.final-mine #title:after{content:"✦";color:#ffcf1b;font-size:3.4vw;margin-left:5px}.final-mine #head #title{display:block}.final-sheet{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;background:#0006;z-index:88}.final-sheet section{background:#fff;padding:20px 18px 30px;border-radius:24px 24px 0 0;max-height:78%;overflow:auto}.final-sheet h3{display:flex;justify-content:space-between;font-size:18px;margin:0 0 16px}.final-sheet button{display:block;background:#f5f5f7;padding:11px 14px;border-radius:14px;color:#242424;margin:8px 0;width:100%;font-size:14px}.final-sheet input{display:block;width:100%;padding:12px;background:#f5f5f7;border-radius:10px;margin:12px 0}.final-sheet button.primary{background:#ffda46;font-weight:700}.final-sheet h3 button{font-size:20px;width:32px;height:32px;line-height:30px;margin:0;padding:0;border-radius:50%}'
  extra.textContent+='#screen .article .author{top:88px}.final-channels .group{line-height:1.5}.final-channels .group.chosen{font-weight:750}'
+ extra.textContent+=`
+ .final-home .square::before{height:25vw}
+ .final-home .square .action:not(.done),.final-home .primary{background:#ffda40;color:#252522}
+ .final-home .square .action.done{background:#f4f4f5;color:#929292}
+ .final-home .square .task .taskName{color:#252522}
+ .final-review #title{display:flex;align-items:center;margin-left:auto;margin-right:109px;min-width:0;max-width:calc(100% - 120px)}
+ .final-channels{display:flex;align-items:center;justify-content:flex-end;gap:clamp(8px,3.4vw,17px);height:44px}
+ .final-channels .group{display:block;margin:0;font-size:clamp(12px,3.92vw,16px);font-weight:600;color:#88857f;line-height:1.5;padding:0;white-space:nowrap}
+ .final-channels .group.chosen{font-size:clamp(13px,4.53vw,18px);font-weight:750;color:#231f18}
+ .final-channels .group:after{position:absolute;inset:-8px -4px;content:""}
+ @media(max-width:355px){.final-review #title{margin-right:103px;max-width:calc(100% - 111px)}.final-channels{gap:2.4vw}}
+ .final-review .searchHead{padding-top:1.2vw}
+ .final-review .cats .picked{background:#ffdf52;color:#24231e}
+ .final-slogan{flex:1;display:flex;align-items:center;justify-content:flex-start;white-space:nowrap;padding-left:1.3vw;color:#252522;font-size:3.75vw;font-weight:650;letter-spacing:.03em;line-height:1.6}
+ .final-slogan b{position:relative;isolation:isolate;font-weight:780}
+ .final-slogan b:before{content:"";position:absolute;z-index:-1;left:-.2em;right:-.2em;bottom:.16em;height:.46em;background:#ffdc4b;border-radius:8px;transform:rotate(-3deg)}
+ .final-detail .bottom{min-height:14vw}
+ .final-detail .article{padding-bottom:calc(19vw + env(safe-area-inset-bottom))}
+ `
  d.head.appendChild(extra)
  function panel(title,rows,fields=[]){
   const layer=d.createElement('div');layer.className='final-sheet'
@@ -897,9 +918,13 @@ function installFinal(){
   }
   render.call({data},el,t=>parentNode.append(d.createTextNode(t??'')))
   if(index===0)page.replaceChildren(page.querySelector('.wallet'))
+  if(index===3)css.textContent+='.cf-page.mine{background:linear-gradient(#fff9e1,#fff5d1 84px,#fffaf0 175px,#f6f6f6 300px);min-height:100%}'
   return host
  }
  window.composeFinal=(root,p)=>{
+  d.body.classList.toggle('final-home',p.route===route('square'))
+  d.body.classList.toggle('final-review',p.route===route('review'))
+  d.body.classList.toggle('final-detail',p.route===detail)
   d.body.classList.toggle('final-mine',p.route===route('mine'))
   if(p.route===route('square'))root.querySelector('.hero').replaceWith(soft(0,p))
   if(p.route===route('mine'))root.replaceChildren(soft(3,p))
@@ -912,14 +937,19 @@ function installFinal(){
      const badge=d.createElement('text');badge.textContent=label;tags.append(badge)
     }
    }
-   root.querySelector('.saving')?.remove()
-   root.querySelector('.direct')?.remove()
-   const cta=root.querySelector('.tasteBar')
-   if(cta&&item.expired){cta.disabled=true;cta.textContent='活动已结束'}
+  }
+  if(p.route===detail){
+   root.querySelectorAll('.direct,.saving').forEach(n=>n.remove())
+   const slogan=d.createElement('span')
+   slogan.className='final-slogan'
+   slogan.innerHTML='今天吃什么，先问<b>饭小喵</b>。'
+   root.querySelector('.tasteBar')?.replaceWith(slogan)
+   root.querySelectorAll('[tap="taste"],[tap="order"]').forEach(n=>n.remove())
+   root.querySelectorAll('.article *').forEach(n=>{if(!n.children.length&&n.textContent.includes('吃同款'))n.remove()})
   }
   if(p.route===route('review')){
    const header=root.querySelector('.searchHead')
-   const tabs=d.createElement('div');tabs.className='final-channels'
+   const tabs=d.createElement('div');tabs.className='final-channels';tabs.setAttribute('aria-label','测评频道')
    const selected=p.channel||0
    channels.forEach((title,i)=>{
     const b=d.createElement('button');b.textContent=title
@@ -928,16 +958,16 @@ function installFinal(){
     b.onclick=()=>{if(i===selected)return;p.channel=i;p.clear();$('screen').scrollTop=0}
     tabs.append(b)
    })
-   header.prepend(tabs)
+   $('title').replaceChildren(tabs)
    if(selected){
     header.querySelector('.cats')?.remove()
     header.querySelector('input').placeholder=selected===1?'搜索品牌、优惠或商品':'搜索联名品牌或周边'
-    const list=p.data.columns.flat()
+   }
+   const list=p.data.columns.flat()
     root.querySelectorAll('.post').forEach((post,i)=>{
      const label=post.querySelector('.postTag')
      if(label)label.textContent=list[i]?.tag||channels[selected]
     })
-   }
   }
  }
 }
